@@ -1,0 +1,6 @@
+* 1.8 V sampling/transfer transmission gate, 4x the base of tg_1v8_sch.spice (nfet 2.0/0.15, pfet 6.0/0.15, one device each) = TG_WN/TG_WP defaults of common/amp_core.py at DEVSET=1v8.
+* Chosen from the sampling-branch test in model/switch (docs/SWITCH_FINDING.md). The LAYOUT of this size is not drawn yet (tg_mf/ holds the 3.3 V cells and the 1.8 V base only).
+.subckt tg_1v8_x4 a b en enb vdd vss
+XMN a en b vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.15 nf=1
+XMP a enb b vdd sky130_fd_pr__pfet_01v8 w=6.0 l=0.15 nf=1
+.ends
