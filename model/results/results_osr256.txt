@@ -1,0 +1,53 @@
+S8a: OTA DC gain (leak 1-1/A), a1=a2=0.5, sat 1.5, Cs 4 pF, OSR 256
+  gain   13:  63.3 dB   <- standard-cell inverter range
+  gain   18:  67.8 dB   <- standard-cell inverter range
+  gain   24:  72.6 dB   <- standard-cell inverter range
+  gain   30:  75.6 dB
+  gain   60:  85.4 dB
+  gain  100:  90.1 dB
+  gain  117:  91.5 dB
+  gain  300:  93.0 dB
+S8b: Cs (kT/C), gain 117; SE / differential
+  Cs  0.5 pF:  84.7 /  87.4
+  Cs  1.0 pF:  87.4 /  89.5
+  Cs  2.0 pF:  89.5 /  91.5
+  Cs  4.0 pF:  91.5 /  93.1
+  Cs  8.0 pF:  93.1 /  93.3
+S8c: coefficients and integrator swing, Cs 4 pF, gain 117
+  a1=0.50 a2=0.50 sat 1.5:  91.5
+  a1=0.50 a2=0.50 sat 1.0:  43.7
+  a1=0.35 a2=0.50 sat 1.0:  90.6
+  a1=0.35 a2=0.50 sat 0.8:  35.4
+  a1=0.25 a2=0.25 sat 1.0:  85.4
+  a1=0.25 a2=0.25 sat 0.8:  85.4
+S8d: input amplitude (a1=a2=0.5, sat 1.5, Cs 4 pF)
+  amp 0.10 (-20.0 dBFS):  78.2
+  amp 0.25 (-12.0 dBFS):  86.1
+  amp 0.50 (-6.0 dBFS):  91.5
+  amp 0.60 (-4.4 dBFS):  92.4
+  amp 0.70 (-3.1 dBFS):  90.5
+  amp 0.80 (-1.9 dBFS):  89.6
+S8e: white reference noise, rms volts per clock, Cs 4 pF
+  sref   0 uV:  91.5
+  sref  50 uV:  89.1
+  sref 100 uV:  85.3
+  sref 200 uV:  80.7
+  sref 500 uV:  73.3
+S8f: comparator/DC offset (units of Vref, 2nd integrator input), gain 117, Cs 4 pF
+  offset 0.00: 90.9506557617733
+  offset 0.01: 90.43982940336423
+  offset 0.05: 89.27576727335115
+  offset 0.10: 85.31319225748715
+S8g: OTA settling+slew (ASSUMED gm 0.5 mS, I 36 uA, CL 5 pF, beta 0.7, 45 percent of period), a1=a2=0.5, sat 1.5, gain 117, kT/C with nfac 2
+  1.024 MHz, 2 kHz band (primary)      Cs 2 pF gm 0.5 mS:  87.4
+  1.024 MHz, 2 kHz band (primary)      Cs 2 pF gm 1.0 mS:  87.4
+  1.024 MHz, 2 kHz band (primary)      Cs 4 pF gm 0.5 mS:  89.5
+  1.024 MHz, 2 kHz band (primary)      Cs 4 pF gm 1.0 mS:  89.5
+  1.024 MHz, 2 kHz band (primary)      Cs 8 pF gm 0.5 mS:  91.5
+  1.024 MHz, 2 kHz band (primary)      Cs 8 pF gm 1.0 mS:  91.5
+  2.048 MHz, 4 kHz band (later test)   Cs 2 pF gm 0.5 mS:  87.4
+  2.048 MHz, 4 kHz band (later test)   Cs 2 pF gm 1.0 mS:  87.4
+  2.048 MHz, 4 kHz band (later test)   Cs 4 pF gm 0.5 mS:  89.6
+  2.048 MHz, 4 kHz band (later test)   Cs 4 pF gm 1.0 mS:  89.5
+  2.048 MHz, 4 kHz band (later test)   Cs 8 pF gm 0.5 mS:  90.8
+  2.048 MHz, 4 kHz band (later test)   Cs 8 pF gm 1.0 mS:  91.5

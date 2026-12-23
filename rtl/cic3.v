@@ -1,11 +1,11 @@
 // 3rd-order CIC decimator for a 1-bit delta-sigma bitstream (generalises ../1v8 rtl/cic2.v).
-// Hogenauer register width: Bmax = Bin + N*log2(R) = 1 + 3*9 = 28 bits (R = 512, N = 3).
+// Hogenauer register width: Bmax = Bin + N*log2(R) = 1 + 3*8 = 25 bits (R = 256, N = 3).
 // din: 1-bit modulator output, 1 = high. Integrators and combs use modular two's-complement arithmetic,
 // so integrator overflow is harmless as long as the final word fits W bits.
-// dout = sum of the last 3R-2 input bits weighted by the CIC3 impulse response, range 0 .. R^3 (2^27 for an all-ones input).
+// dout = sum of the last 3R-2 input bits weighted by the CIC3 impulse response, range 0 .. R^3 (2^24 for an all-ones input at R = 256).
 module cic3 #(
-    parameter LOG2R = 9,                 // R = 2**LOG2R
-    parameter W     = 3*LOG2R + 1        // register width (28 for R = 512)
+    parameter LOG2R = 8,                 // R = 2**LOG2R (8 -> R = 256)
+    parameter W     = 3*LOG2R + 1        // register width (25 for R = 256)
 ) (
     input  wire         clk,
     input  wire         rst_n,           // active-low synchronous reset

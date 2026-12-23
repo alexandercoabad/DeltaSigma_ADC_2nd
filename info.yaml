@@ -3,9 +3,9 @@ project:
   title:        "TODO: 2nd-order SC delta-sigma ADC + CIC3 decimator"
   author:       "Alexander Co Abad"
   discord:      ""
-  description:  "TODO: 2nd-order 1-bit switched-capacitor delta-sigma modulator, OSR 512, 4 kHz band, CIC3 decimator, 1.8 V"
+  description:  "TODO: 2nd-order 1-bit switched-capacitor delta-sigma modulator, OSR 256, 2 kHz band (12 bit), CIC3 decimator R=256, 1.8 V"
   language:     "Analog"
-  clock_hz:     0          # TODO: about 4.1 MHz in the behavioural plan
+  clock_hz:     1024000          # TODO: 1024000 primary; 2048000 later test
   tiles: "TODO"            # 1x2 is probably too small for about 18 to 20 pF of capacitors; 2x2 to be checked (layout/tile2x2 existed in the 1.8 V repo)
   analog_pins: 6           # TODO
   uses_vapwr: false

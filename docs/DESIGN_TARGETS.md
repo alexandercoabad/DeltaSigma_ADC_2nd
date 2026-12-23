@@ -1,30 +1,39 @@
-# Design targets from the behavioural study (model/, results in model/results/)
+# Design targets: 12 bit, OSR 256, R = 256, 1.024 MHz clock, 2 kHz band
 
-All numbers are from behavioural models, not circuit simulations. The loop is the 2nd-order 1-bit SC loop of `model/dsm2_behav.py`
-(everything normalised to Vref = 0.4 V, -6 dBFS tone at 10 % of the band, median of 3 seeds, Hann FFT). They are ceilings: the first-order
-tile of the 1.8 V project lost 5 to 15 dB against its behavioural loop once extracted, and the clock-generator netlist alone moved it by up to 19 dB.
+Primary target: a 2nd-order 1-bit switched-capacitor delta-sigma loop with a CIC3 decimator (R = 256), **12 bit = about 74 dB SNDR**, clocked at **1.024 MHz** for a **2 kHz band** (4 kS/s out).
+Later test (same OSR 256, same R = 256, only the clock doubles): **2.048 MHz, 4 kHz band, 8 kS/s out**. Nothing below is measured. Behavioural models only, N = 65536, -6 dBFS, median of 3 seeds, Vref 0.4 V single-ended, Hann FFT.
+Scripts: `model/sweeps/s8_osr256.py` (results `model/results/results_osr256.txt`), `model/sweeps/s9_cic_osr256.py` (`results_cic_osr256.txt`). The OSR 512 version of this file is `DESIGN_TARGETS_OSR512_old.md`.
 
-## Working point that gives about 95 dB in the model
-| Parameter | Value | Evidence |
+## Margin over 74 dB
+The 1.8 V first-order project lost 5 to 15 dB against its behavioural loop once extracted, and its clock-generator netlist alone moved it by up to 19 dB, with erratic run-to-run spread. Ask the behavioural model for 85 to 90 dB so that a 10 to 15 dB loss still leaves about 74.
+
+## Working point (behavioural, OSR 256)
+| Parameter | Value | Result |
 |---|---|---|
-| Order, quantizer | 2nd order, 1 bit | |
-| OSR, clock | 512, 4.096 MHz (8 kS/s out, 4 kHz band) | OSR 128: 83 dB whatever Cs; OSR 256: 90 to 93; OSR 512: 94 to 99 (Cs 2 to 8 pF) |
-| Cs | 4 pF single-ended (differential = same noise as single-ended at 2x Cs, same total area) | S1 |
-| a1, a2 | 0.35, 0.5. a2 had no effect on SNDR in the model (the comparator sees only the sign of x2). To be confirmed on a schematic. | S2 |
-| Integrator limit | at least +-1.0 Vref (a1 = 0.35: 94.8 dB; a1 = 0.5 needs +-1.5 Vref, or falls to 45 dB at +-1.0). +-0.8 fails for both. | S2 |
-| OTA DC gain | about 60 for 90 dB, 100 for 96 dB. The standard-cell inverter (gain 18) gives 71 dB. | S3 |
-| Usable input | about 0.7 Vref | S2b |
-| Reference noise | white, per clock: 50 uV rms 93.3 dB, 100 uV 89.3, 200 uV 83.7 (OSR 512) | S4 |
-| Decimator | CIC3, R = 512, 28-bit registers. CIC2 loses about 1 dB at this OSR, CIC3 none, CIC4 gains 0.6 dB. | `model/sweeps/s4.py` |
+| Loop | 2nd order, 1 bit, a1 = a2 = 0.5, integrator limit +-1.5 Vref | 91.5 dB (Cs 4 pF, gain 117, -6 dBFS) |
+| Cs | 4 pF single-ended | 0.5 / 1 / 2 / 4 / 8 pF: 84.7 / 87.4 / 89.5 / 91.5 / 93.1 dB. Differential is about +2 dB at the same Cs. |
+| Integrator limit | a1 = 0.5 needs +-1.5 Vref (43.7 dB at +-1.0). a1 = 0.35, a2 = 0.5 works at +-1.0 (90.6 dB, 35.4 at +-0.8). a1 = a2 = 0.25 works at +-0.8 (85.4). | S8c |
+| OTA DC gain | 13 / 18 / 24 / 30 / 60 / 100 / 117 / 300: 63.3 / 67.8 / 72.6 / 75.6 / 85.4 / 90.1 / 91.5 / 93.0 dB | S8a |
+| Input | -12 / -6 / -4.4 / -3.1 / -1.9 dBFS: 86.1 / 91.5 / 92.4 / 90.5 / 89.6. Usable up to about 0.7 Vref. | S8d |
+| Reference noise (white, per clock) | 0 / 50 / 100 / 200 / 500 uV: 91.5 / 89.1 / 85.3 / 80.7 / 73.3 dB. Keep it below about 100 uV rms. | S8e |
+| Comparator offset (of Vref) | 0 / 1 / 5 / 10 %: 91.0 / 90.4 / 89.3 / 85.3 dB. Not a concern. | S8f |
+| OTA settling (ASSUMED OTA: gm 0.5 to 1 mS, 36 to 72 uA, CL 5 pF, beta 0.7, 45 % of the period) | 1.024 MHz and 2.048 MHz are the same: 89.5 dB at Cs 4 pF. Settling is not the limit at either clock under these assumptions. | S8g |
 
-## OTA settling (ASSUMED OTA: gm 0.5 mS, 36 uA, CL 5 pF, feedback factor 0.7, 45 % of the period for integration)
-4.1 MHz: 92.7 dB (ideal OTA 93.1). 8.2 MHz: 68.4 dB. Slewing sets the bias floor (18 uA fails even at gm 0.5 mS); CL of 10 pF collapses it (68.4 dB).
-The model said 2 MHz is fine (89.3 dB) while the 1.8 V first-order schematic lost tones above 1.5 MHz, so the model is optimistic or something else limits (clock dead time, comparator).
-Excess OTA noise factor 1 / 2 / 4: 94.8 / 93.1 / 90.9 dB.
+## Standard-cell inverter as the OTA
+The self-biased standard-cell inverter measured DC gain 13 to 24 (ngspice, TT/SS/FF), against 107 to 125 for the custom 20/20 um, L 0.5 um OTA.
+At OSR 256 that gives 63 to 73 dB ideal, **below the 74 dB target before any extraction loss**. Gain 30 is marginal (75.6 dB), gain 60 or more is needed for 85 dB. A standard-cell integrator needs more gain (cascode or a two-stage chain of inverters) to meet 12 bit. Only DC gain was measured; settling and noise of that inverter were not.
+
+## Output code width
+CIC3, R = 256: 25-bit registers (3 log2 R + 1), word range 0 .. 2^24. On a noiseless ideal loop the CIC3 words give 129 / 115 / 105 dB over the lowest 1/4, 1/2 and all of the 0 .. 2 kHz band at -6 dBFS, so the decimator is not the limit (CIC4 adds about 3 dB at the band edge at -6 dBFS and nothing at -3 dBFS).
+**The code width is the limit.** A truncated 12-bit code gives 73.7 / 71.9 / 68.5 dB over the same three sub-bands at -6 dBFS (75.7 / 73.1 / 70.3 at -3.1 dBFS), because an ideal 12-bit quantiser is 74 dB at full scale and 68 dB at -6 dBFS. A 14-bit code gives 85 / 83 / 80 dB. So 12 bits of output only reaches 74 dB near full scale; if 74 dB must hold at -6 dBFS, use 13 or 14 bits (`OUTW` parameter of `rtl/cic3_adc_out.v`, `OUTW=14 make cic3` also passes).
+A Tiny Tapeout tile has 8 digital outputs, so 12 or 14 bits need a mux or serializer (open).
+
+## 2.048 MHz / 4 kHz later test
+Same OSR, so the behavioural numbers above carry over unchanged, and the RTL is unchanged (R = 256, 8 kS/s). Only the clock changes (`tb/tb_cic3.v`: half-period 488 ns for 1.024 MHz, 244 ns for 2.048 MHz). What can differ is analog: settling, clock-generator dead time and comparator speed. The 1.8 V first-order schematic lost tones above 1.5 MHz, so treat 2.048 MHz as an open question to test, not as a prediction.
 
 ## Open items (nothing below has been measured)
-1. Real OTA output swing, gm, load and bias at 1.8 V (the reused 20/20 um, L 0.5 OTA has gain 117 at TT, 36 uA in the 1.8 V project).
-2. Capacitor area: about 18 to 20 pF (about 13,000 to 15,000 um2 at the 1.8 V project's array density) and the tile size.
-3. Clock generator timing at 4 MHz.
-4. Output format: CIC3 gives a 28-bit word; a Tiny Tapeout tile has 8 digital outputs (see rtl/cic3_adc_out.v).
-5. Decimator macro size: not estimated (no synthesis run yet; yosys was not available when this skeleton was made).
+1. Real OTA output swing, gm, load and bias at 1.8 V and its gain: the 20/20 um, L 0.5 OTA has gain 117 at TT and 36 uA in the 1.8 V project.
+2. Capacitor area at Cs 4 pF (about 18 to 20 pF in total) and the tile size.
+3. Clock generator timing at 1.024 MHz and 2.048 MHz.
+4. Output format: 12 vs 13/14 bits, and the 8-output limit.
+5. Decimator macro size: no synthesis run yet.

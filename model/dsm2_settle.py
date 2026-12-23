@@ -8,10 +8,11 @@ import numpy as np
 from math import exp
 from multiprocessing import Pool
 K = 1.380649e-23 * 300
+FBAND = 8e3   # output-rate-sized band: fclk = OSR*FBAND. 8e3 -> 4 kHz band; set 4e3 for a 2 kHz band at the same OSR
 def run(args):
     (N, OSR, Cs, gm, I, CL, beta, a1, a2, A, sat, nfac, amp, seed) = args
     rng = np.random.default_rng(seed); vref = 0.4
-    fclk = OSR * 8e3; Tint = 0.45 / fclk; tau = CL / (beta * gm); SR = I / CL; srt = SR * tau
+    fclk = OSR * FBAND; Tint = 0.45 / fclk; tau = CL / (beta * gm); SR = I / CL; srt = SR * tau
     nb = int(N / (2 * OSR)); M = int(nb * 0.1) | 1
     u = amp * np.sin(2 * np.pi * M * np.arange(N) / N)
     vn = np.sqrt(nfac * K / Cs) / vref * np.sqrt(2)
