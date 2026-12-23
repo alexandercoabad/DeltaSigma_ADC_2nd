@@ -1,36 +1,14 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg)
+# DeltaSigma_ADC_2nd (skeleton)
 
-# Tiny Tapeout Analog Project Template
+2nd-order, 1-bit switched-capacitor delta-sigma ADC with a CIC3 decimator, Sky130, 1.8 V, aimed at a Tiny Tapeout analog tile. Successor to DeltaSigma_ADC_1v8 (1st order, CIC2).
 
-- [Read the documentation for project](docs/info.md)
+**Status: skeleton.** There is a behavioural study and a verified CIC3 RTL. There is no schematic, no layout and no tile yet. Target: about 90 dB SNDR in a 4 kHz band; the behavioural model gives about 95 dB, and extraction is expected to cost several dB (see `docs/DESIGN_TARGETS.md`).
 
-## What is Tiny Tapeout?
+| What | Where | Works now |
+|---|---|---|
+| Behavioural loop, sweeps, OTA settling model | `model/`, `model/sweeps/`, results in `model/results/` | `make behav`, `make settle` |
+| CIC3 decimator RTL (R = 512, 28-bit), testbench and bit-exact Python model | `rtl/`, `tb/`, `model/cic_model.py` | `make cic3` (Icarus Verilog) |
+| Cell generators and checks copied from the 1.8 V project | `layout/`, `tile_tools/` | not run here; see `docs/REUSE_MAP.md` |
+| CI templates | `ci_templates/` | not active |
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital designs manufactured on a real chip.
-
-To learn more and get started, visit https://tinytapeout.com.
-
-## Analog projects
-
-For specifications and instructions, see the [analog specs page](https://tinytapeout.com/specs/analog/).
-
-## Enable GitHub actions to build the results page
-
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
-
-## Resources
-
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-
-## What next?
-
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+Start with `docs/DESIGN_TARGETS.md` (what the model says and what is still open) and `docs/REUSE_MAP.md` (what was copied and what has to change).
