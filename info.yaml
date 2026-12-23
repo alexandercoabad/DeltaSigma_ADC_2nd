@@ -1,14 +1,53 @@
-# Tiny Tapeout project information. TEMPLATE: every TODO must be settled before a gds run.
+# Tiny Tapeout project information
 project:
-  title:        "TODO: 2nd-order SC delta-sigma ADC + CIC3 decimator"
-  author:       "Alexander Co Abad"
-  discord:      ""
-  description:  "TODO: 2nd-order 1-bit switched-capacitor delta-sigma modulator, OSR 256, 2 kHz band (12 bit), CIC3 decimator R=256, 1.8 V"
-  language:     "Analog"
-  clock_hz:     1024000          # TODO: 1024000 primary; 2048000 later test
-  tiles: "TODO"            # 1x2 is probably too small for about 18 to 20 pF of capacitors; 2x2 to be checked (layout/tile2x2 existed in the 1.8 V repo)
-  analog_pins: 6           # TODO
-  uses_vapwr: false
-  top_module:  "TODO"
+  title:        "CIC3 decimator (R=256) for a 2nd-order delta-sigma ADC"
+  author:       "Alexander Co Abad"      # TODO: replace
+  discord:      "alexandercoabad_25756"
+  description:  "3rd-order CIC decimator (R=256, 25-bit word): 1-bit delta-sigma bitstream to a 16-bit code sent serially (SDO, FS) at fclk/256, plus the standard-cell two-phase clock generator of the modulator"
+  language:     "Verilog"
+  clock_hz:     1024000       # 1.024 MHz: bitstream clock (OSR 256, 2 kHz band, 4 kS/s); 2.048 MHz (4 kHz band) is a later test
+
+  tiles: "1x2"             # size of this macro as hardened (about 11,400 um2 of cells after synthesis: about 70 % of a 1x1 core, too dense for 1x1 at the 60 % target density). The analog tile it goes into is 2x2; see docs/CIC3_NOTES.md
+
+  # Used as a macro inside the analog tile the name does not have to be unique; for a stand-alone shuttle submission make it unique, e.g. tt_um_<user>_cic3_decimator (then update test/tb.v too)
+  top_module:  "tt_um_cic3_decimator"
+
   source_files:
-    - "project.v"          # TODO
+    - "project.v"
+    - "cic3.v"
+    - "cic3_adc_out.v"
+    - "clkgen_sc.v"
+
+pinout:
+  # Inputs
+  ui[0]: "DIN: 1-bit delta-sigma bitstream"
+  ui[1]: "CLKGEN_IN: clock of the clock generator (same clock as clk)"
+  ui[2]: ""
+  ui[3]: ""
+  ui[4]: ""
+  ui[5]: ""
+  ui[6]: ""
+  ui[7]: ""
+
+  # Outputs
+  uo[0]: "SDO: 16-bit code, MSB first, one bit per clock (idle 0)"
+  uo[1]: "FS: frame sync, high during the MSB"
+  uo[2]: "0 (unused)"
+  uo[3]: "0 (unused)"
+  uo[4]: "0 (unused)"
+  uo[5]: "0 (unused)"
+  uo[6]: "0 (unused)"
+  uo[7]: "0 (unused)"
+
+  # Bidirectional pins
+  uio[0]: "unused (input)"
+  uio[1]: "unused (input)"
+  uio[2]: "p1a: early sampling phase"
+  uio[3]: "p1ab: complement of p1a"
+  uio[4]: "p1: late sampling phase"
+  uio[5]: "p1b: complement of p1"
+  uio[6]: "p2: transfer phase"
+  uio[7]: "p2b: complement of p2 (cc, the comparator clock, leaves on the uio_oe[7] pin)"
+
+# Do not change!
+yaml_version: 6
