@@ -1,0 +1,50 @@
+name: pex-1x2
+# Extracted (parasitic capacitance) closed-loop SNDR of the 1x2 tile: analog part of layout/tile1x2/tile.gds (OTA, Cs/Ci, 6 TGs, vcm replica, StrongARM comparator, all routing) with the
+# standard-cell clock generator (schematic) and ideal sources. See layout/tile1x2/pex/README.md. Manual run only. About 2 h per case on a hosted runner.
+on:
+  workflow_dispatch:
+    inputs:
+      cases:
+        description: 'cases (JSON list of <corner>_<bin>; corner tt ss ff sf fs t110 tm40, any coherent bin, e.g. 5 to 13; optional _a<amplitude V>, _v<vref V>, _n (no extracted parasitic capacitors), e.g. tt_9_a0.199, tt_9_v0.401, tt_9_n)'
+        default: '["tt_9","tt_8","tt_10","tt_5","ff_9","sf_9"]'
+jobs:
+  eda:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: ~/openeda
+          key: openeda-${{ hashFiles('tools/setup_open_pdks.sh') }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update && sudo apt-get install -y tcl-dev tk-dev libx11-dev libcairo2-dev libgl1-mesa-dev libglu1-mesa-dev m4
+          bash tools/setup_open_pdks.sh $HOME/openeda
+  run:
+    needs: eda
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        case: ${{ fromJSON(inputs.cases) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: find . -name '*.sh' -exec chmod +x {} +
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/openeda
+          key: openeda-${{ hashFiles('tools/setup_open_pdks.sh') }}
+          fail-on-cache-miss: true
+      - run: sudo apt-get update && sudo apt-get install -y tcl-dev tk-dev libx11-dev libcairo2-dev libgl1-mesa-dev libglu1-mesa-dev m4 klayout ngspice python3-numpy python3-scipy
+      - run: make pdk
+      - run: bash layout/tile1x2/pex/run_pex.sh extract ${{ matrix.case }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pex-${{ matrix.case }}
+          path: |
+            layout/tile1x2/pex/sim/*
+            layout/tile1x2/pex/tile_pex.spice
+          if-no-files-found: warn

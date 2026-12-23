@@ -1,0 +1,41 @@
+name: ci
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  reproduce:            # simulation + RTL, a few minutes
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: find . -name '*.sh' -exec chmod +x {} +   # zip uploads lose the executable bit
+      - run: sudo apt-get update && sudo apt-get install -y ngspice iverilog yosys python3-numpy python3-scipy python3-matplotlib
+      - run: make reproduce
+  layout-signoff:       # DISABLED in the 1.8 V repo: these are the 3.3 V cell generators (see docs/PORT_STATUS.md); pipeline.yml builds the ported cells
+    if: false
+    # builds Magic + Sky130A (about 6 min), then DRC/LVS of every cell
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: find . -name '*.sh' -exec chmod +x {} +   # zip uploads lose the executable bit
+      - run: sudo apt-get update && sudo apt-get install -y ngspice python3-numpy python3-scipy tcl-dev tk-dev libx11-dev libcairo2-dev libgl1-mesa-dev libglu1-mesa-dev m4 klayout netgen-lvs
+      - run: bash tools/setup_open_pdks.sh $HOME/openeda
+      - run: |
+          export PATH=$HOME/openeda/magicinst/bin:$PATH PDK_ROOT=$HOME/openeda/pdk/share/pdk PDK=sky130A
+          make layout-tg-mf layout-ota layout-mim layout-comp layout-comp-compact layout-vcm layout-clkgen layout-levelshift layout-top-compact
+          python3 tools/collect_signoff.py
+  tile:                 # DISABLED in the 1.8 V repo until the 1.8 V tile exists (3.3 V tile check)
+    if: false
+    # 2x2 tile: DRC (Magic + KLayout), flat LVS with negatives, extracted closed loop at tt/ss/ff
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: find . -name '*.sh' -exec chmod +x {} +   # zip uploads lose the executable bit
+      - run: sudo apt-get update && sudo apt-get install -y ngspice python3-numpy python3-scipy tcl-dev tk-dev libx11-dev libcairo2-dev libgl1-mesa-dev libglu1-mesa-dev m4 klayout netgen-lvs
+      - run: bash tools/setup_open_pdks.sh $HOME/openeda
+      - run: make pdk
+      - run: make tile-check tile-loop
+  container:            # same flow inside the pinned Dockerfile
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: find . -name '*.sh' -exec chmod +x {} +   # zip uploads lose the executable bit
+      - run: docker pull ubuntu:24.04 && docker inspect --format='base image digest {{index .RepoDigests 0}}' ubuntu:24.04   # copy this into the Dockerfile FROM line to pin it
+      - run: docker build -t smacd-dsm . && docker run --rm -v $PWD:/work -w /work smacd-dsm make reproduce

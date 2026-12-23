@@ -1,0 +1,63 @@
+name: pex-tests
+# The new linearity / power / sensitivity tests on the EXTRACTED 1x2 tile (layout/tile1x2/pex/tile_pex.spice, capacitance only, schematic standard-cell clock generator, ideal vin/vrp/vrn).
+# Cases: see layout/tile1x2/pex/pex_tests.py. Manual run only. 'power' takes about 6 min, every other case about 2 h (inl_<i> about 1.2 h) on a hosted runner.
+# A case may carry a corner: <case>@<tt|ss|ff|sf|fs|t110|tm40>, e.g. ["power@tm40","power@t110","twotone@ss","inl_3@ff"] (default tt). Results are named ptest_<case>_<corner>_<T>_<VDD>.
+# No Magic is needed: tile_pex.spice is committed (run 'pex-1x2' or 'bash layout/tile1x2/pex/run_pex.sh extract' if tile.gds changes).
+# Voice-band test (8 tones 500 to 3250 Hz, speech-like level): ["speech_12","speech_20","speech_30"] (L = dB below a full-scale sine's RMS; about 2 h each). Ideal first-order loop for the same stimulus (median of 40 runs): 55.4 / 42.0 / 28.2 dB over 4 kHz.
+# Default list now: the long-hold / dithered re-measurement of the INL levels around 0 V (inlhold_<i>, inldith_<i>, about 1.5 h each; level index i = 0..16 of the +-0.39 V sweep, 8 = 0 V); the first 28-job list is in the comment below it. GitHub runs 20 at a time. Edit the list in the run dialog to trim it. Results: artifact pex-tests-<case> (layout/tile1x2/pex/sim/ptest_*), plus the merged INL in artifact pex-tests-collected.
+on:
+  workflow_dispatch:
+    inputs:
+      cases:
+        description: 'cases (JSON list)'
+        default: '["inlhold_7","inlhold_8","inlhold_9","inldith_7","inldith_8","inldith_9"]'
+        # first run (done): power twotone idle psrr ampsweep_{0.025,0.05,0.1,0.283,0.35} level_{0.283,0.04,0.004} inl_0..inl_5 leak_{1e12,1e14} fclk_{500,1500,2000,2500} sens_a{0.1995,0.2005} sens_v{0.3990,0.4010}
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        case: ${{ fromJSON(inputs.cases) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice python3-numpy python3-scipy
+      - run: make pdk
+      - name: run
+        run: |
+          export REPO=$PWD SKY130PR=$PWD/pdk/skywater-pdk-libs-sky130_fd_pr SIMTMP=$PWD/.simtmp DEVSET=1v8
+          mkdir -p $SIMTMP layout/tile1x2/pex/sim
+          case='${{ matrix.case }}'; c=${case%@*}; k=${case#*@}; [ "$k" = "$case" ] && k=tt          # 'power@tm40' = case power at the corner tm40
+          declare -A CR=([tt]="tt 27 1.8" [ss]="ss 125 1.62" [ff]="ff -40 1.98" [sf]="sf 27 1.8" [fs]="fs 27 1.8" [t110]="tt 110 1.8" [tm40]="tt -40 1.8")
+          python3 layout/tile1x2/pex/pex_tests.py $c ${CR[$k]}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pex-tests-${{ matrix.case }}
+          path: layout/tile1x2/pex/sim/ptest_*
+          if-no-files-found: warn
+  collect:
+    needs: run
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y python3-numpy
+      - uses: actions/download-artifact@v4
+        with: { path: all, pattern: 'pex-tests-*' }
+      - run: |
+          python3 layout/tile1x2/pex/pex_merge.py all | tee merged_inl.txt || true
+          python3 - <<'P'
+          import glob, json, os
+          rows = ['| case | SNDR dB | SFDR dB | HD2 dBc | HD3 dBc | other |', '|---|---|---|---|---|---|']
+          for f in sorted(glob.glob('all/*/ptest_*.json')):
+              r = json.load(open(f)); n = os.path.basename(f)[6:-5]
+              if 'SNDR_dB' in r and 'inl' not in n: rows.append('| %s | %.2f | %s | %s | %s | %s |' % (n, r['SNDR_dB'], '%.2f' % r['SFDR_dB'] if 'SFDR_dB' in r else '', '%.1f' % r['HD2_dBc'] if r.get('HD2_dBc') is not None else '', '%.1f' % r['HD3_dBc'] if r.get('HD3_dBc') is not None else '', 'IM3 %.1f/%.1f dBc' % (r['IM3_5_dBc'], r['IM3_11_dBc']) if 'IM3_5_dBc' in r else ('speech: 1 to 3.5 kHz SNDR %.1f dB, crest %.1f dB' % (r['SNDR_voice_dB'], r['crest_dB']) if 'SNDR_voice_dB' in r else '')))
+              elif 'P_uW' in r: rows.append('| %s | | | | | %.1f uA, %.1f uW |' % (n, r['I_avg_uA'], r['P_uW']))
+              elif 'PSRR_dB' in r: rows.append('| %s | %.2f | | | | PSRR %.1f dB |' % (n, r['SNDR_dB_with_ripple'], r['PSRR_dB']))
+              elif 'max_line_0_10kHz_dBFS' in r: rows.append('| %s | | | | | idle max line %.1f dBFS at bin %d, density %.3f |' % (n, r['max_line_0_10kHz_dBFS'], r['max_line_bin'], r['density']))
+          open(os.environ['GITHUB_STEP_SUMMARY'], 'w').write('\n'.join(rows) + '\n\n```\n' + (open('merged_inl.txt').read() if os.path.exists('merged_inl.txt') else '') + '\n```\n')
+          P
+      - uses: actions/upload-artifact@v4
+        with: { name: pex-tests-collected, path: 'all', if-no-files-found: warn }
