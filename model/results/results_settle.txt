@@ -1,0 +1,18 @@
+Base: OSR 512 (4.1 MHz), Cs 4 pF, a1 0.35, sat 1.0, gain 117, CL 5 pF, beta 0.7, gm 0.5 mS, I 36 uA, nfac 2 -> 92.7
+   same with ideal OTA (gm 1 S, I 1 A), nfac 2: 93.1  nfac 1: 94.8  nfac 4: 90.9
+
+S5: clock rate (OSR x 8 kHz), OTA gm 0.5 mS, I 36 uA  [tau = 14.3 ns, SR = 7.2 V/us]
+OSR  128  1.0 MHz  Tint/tau 30.8  SNDR 81.4
+OSR  256  2.0 MHz  Tint/tau 15.4  SNDR 89.3
+OSR  512  4.1 MHz  Tint/tau 7.7  SNDR 92.7
+OSR 1024  8.2 MHz  Tint/tau 3.8  SNDR 68.4
+
+S6: OSR 512 (4.1 MHz): gm (rows, mS) x bias current (cols, uA)
+gm\I      18     36     72    144
+0.25   68.4   92.4   92.3   92.3
+0.50   88.3   92.7   93.5   93.5
+1.00   93.1   92.9   93.1   93.1
+2.00   93.1   93.1   93.1   93.1
+
+S7: CL (pF) at gm 0.5 mS, I 36 uA, OSR 512: {2: 93.1, 5: 92.7, 10: 68.4, 20: 51.4}
+S7b: OSR 256 (2.0 MHz) same OTA: 89.3  OSR 256, Cs 8 pF: 90.6
