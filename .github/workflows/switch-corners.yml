@@ -1,0 +1,55 @@
+name: switch-corners
+# Sampling-switch width x corner sweep (model/switch/swtb.py; the same cases run locally with model/switch/run_all.py). Manual start only. One job per case, so one hung ngspice run does not stop the others.
+on:
+  workflow_dispatch:
+    inputs:
+      tone_N:
+        description: "tone = fs/N (1024 -> 1 kHz at 1.024 MHz; 256 is 4x faster to run)"
+        default: "256"
+jobs:
+  sweep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        corner: [tt, ss, ff]
+        temp: [-40, 27, 125]
+        sc: [1, 2, 4, 8]
+        exclude:
+          - {corner: ss, temp: -40}
+          - {corner: ff, temp: 125}
+          - {corner: tt, temp: -40}
+          - {corner: tt, temp: 125}
+          - {corner: ss, temp: 27}
+          - {corner: ff, temp: 27}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run case
+        working-directory: model/switch
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          NN: ${{ inputs.tone_N }}
+          MM: "1"
+        run: python3 run_case.py sc${{ matrix.sc }}_${{ matrix.corner }}_${{ matrix.temp }} ${{ matrix.sc }} ${{ matrix.corner }} ${{ matrix.temp }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: switch-${{ matrix.corner }}-${{ matrix.temp }}-sc${{ matrix.sc }}
+          path: model/switch/*.json
+  collect:
+    needs: sweep
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: res, pattern: "switch-*", merge-multiple: true}
+      - run: |
+          python3 - <<'P' >> "$GITHUB_STEP_SUMMARY"
+          import glob,json
+          rows=sorted((json.load(open(f)) for f in glob.glob("res/*.json")),key=lambda r:(r["corner"],r["temp"],r["sc"]))
+          print("| corner | T (C) | width x | HD2 dBc | HD3 dBc | other dBc | max step V |\n|---|---|---|---|---|---|---|")
+          for r in rows: print(f"| {r['corner']} | {r['temp']:.0f} | {r['sc']:g} | {r['HD2_dBc']:.1f} | {r['HD3_dBc']:.1f} | {r['rest_dBc']:.1f} | {r['max_step_V']:.3f} |")
+          P
