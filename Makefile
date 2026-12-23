@@ -11,7 +11,7 @@ settle:   ## OTA settling and slewing, nfac, load (about 10 s); the OTA numbers 
 osr256:   ## primary target: OSR 256, 1.024 MHz, 2 kHz band, 12 bit: gain, Cs, swing, reference noise, offset, settling (1.024 vs 2.048 MHz) and the CIC3 R = 256 code-width study (about 2 min)
 	python3 model/sweeps/s8_osr256.py | tee model/results/results_osr256.txt
 	python3 model/sweeps/s9_cic_osr256.py | tee model/results/results_cic_osr256.txt
-cic3:     ## CIC3 R = 256 RTL vs bit-exact model (Icarus), 12-bit code, fails if not bit-exact; OUTW=14 make cic3 for a 14-bit code
+cic3:     ## CIC3 R = 256 RTL vs bit-exact model (Icarus), 16-bit code and its serial stream, fails if not bit-exact; OUTW=12 make cic3 for a 12-bit code
 	python3 model/run_check3.py results/cic3
 test: cic3
 	@echo "test: OK"

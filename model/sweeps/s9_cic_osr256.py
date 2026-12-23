@@ -1,7 +1,7 @@
 import sys; import os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 """CIC3 R=256 on a 2nd-order modulator bit stream (OSR 256: 2 kHz band at 1.024 MHz, 4 kS/s out; same ratios at 2.048 MHz / 4 kHz / 8 kS/s).
 SNDR of the decimated words over the whole output Nyquist band (0 .. fout/2 = the band edge), CIC droop and aliasing included,
-and after truncation to a 12-bit / 14-bit code. Coherent: the stimulus is periodic over exactly the K analysed words, periodic Hann window (np.hanning is symmetric and leaks at K = 512).
+and after truncation to a 12-, 14- and 16-bit code. Coherent: the stimulus is periodic over exactly the K analysed words, periodic Hann window (np.hanning is symmetric and leaks at K = 512).
 Noiseless ideal loop (a1=a2=0.5, sat 1.5): this isolates the decimator and the code width, not the analog non-idealities."""
 import numpy as np, cic_model as m
 R=256; LOG2R=8; K=512; N=R*K; a=.5; LEAD=8
@@ -23,5 +23,6 @@ for amp in (0.5,0.7):
         # order 4 word range is R^4 = 2^32; words are compared at full resolution, then truncated to 12 / 14 bits of that range
         for lab,vals in (('words',[float(v) for v in ws]),
                          ('12-bit',[m.code(v,LOG2R,order,12) for v in ws]),
-                         ('14-bit',[m.code(v,LOG2R,order,14) for v in ws])):
+                         ('14-bit',[m.code(v,LOG2R,order,14) for v in ws]),
+                         ('16-bit',[m.code(v,LOG2R,order,16) for v in ws])):
             print('%.2f (%5.1f)  CIC%d  %-8s       %5.1f               %5.1f         %5.1f' % (amp,20*np.log10(amp),order,lab,sndr(vals,Mt,.25),sndr(vals,Mt,.5),sndr(vals,Mt,1.0)))

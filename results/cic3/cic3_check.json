@@ -2,9 +2,11 @@
  "R": 256,
  "order": 3,
  "width_bits": 25,
- "out_bits": 12,
+ "out_bits": 16,
  "words": 128,
  "rtl_bit_exact": true,
  "code_bit_exact": true,
+ "serial_stream_matches_codes": true,
+ "serial_words": 127,
  "all_ones_word_is_R3_and_code_saturates": true
 }

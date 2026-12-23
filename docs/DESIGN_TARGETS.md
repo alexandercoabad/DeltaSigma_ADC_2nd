@@ -1,8 +1,12 @@
 # Design targets: 12 bit, OSR 256, R = 256, 1.024 MHz clock, 2 kHz band
 
-Primary target: a 2nd-order 1-bit switched-capacitor delta-sigma loop with a CIC3 decimator (R = 256), **12 bit = about 74 dB SNDR**, clocked at **1.024 MHz** for a **2 kHz band** (4 kS/s out).
+Primary target: a 2nd-order 1-bit switched-capacitor delta-sigma loop with a CIC3 decimator (R = 256), **12 bit = about 74 dB SNDR (the loop is asked for more; the output code is 16 bit)**, clocked at **1.024 MHz** for a **2 kHz band** (4 kS/s out).
 Later test (same OSR 256, same R = 256, only the clock doubles): **2.048 MHz, 4 kHz band, 8 kS/s out**. Nothing below is measured. Behavioural models only, N = 65536, -6 dBFS, median of 3 seeds, Vref 0.4 V single-ended, Hann FFT.
 Scripts: `model/sweeps/s8_osr256.py` (results `model/results/results_osr256.txt`), `model/sweeps/s9_cic_osr256.py` (`results_cic_osr256.txt`). The OSR 512 version of this file is `DESIGN_TARGETS_OSR512_old.md`.
+
+## Decisions (24 Dec 2026)
+1. **OTA: the custom 20/20 um, L 0.5 um self-biased inverter OTA of the 1.8 V project** (gain 107 to 125 over TT/SS/FF, 36 uA). The standard-cell inverter (gain 13 to 24) is out: 63 to 73 dB ideal.
+2. **Output code wider than 12 bit, sent serially.** Default `OUTW = 16` (`rtl/cic3_adc_out.v`), shifted out MSB first with a frame sync by `rtl/cic3_serial.v` (one 16-bit word per 256 clocks, so it fits in the 4 kS/s frame at 1.024 MHz and at 2.048 MHz). 12 bit stays available (`OUTW=12`) and the check passes for 12, 14 and 16.
 
 ## Margin over 74 dB
 The 1.8 V first-order project lost 5 to 15 dB against its behavioural loop once extracted, and its clock-generator netlist alone moved it by up to 19 dB, with erratic run-to-run spread. Ask the behavioural model for 85 to 90 dB so that a 10 to 15 dB loss still leaves about 74.
@@ -25,8 +29,8 @@ At OSR 256 that gives 63 to 73 dB ideal, **below the 74 dB target before any ext
 
 ## Output code width
 CIC3, R = 256: 25-bit registers (3 log2 R + 1), word range 0 .. 2^24. On a noiseless ideal loop the CIC3 words give 129 / 115 / 105 dB over the lowest 1/4, 1/2 and all of the 0 .. 2 kHz band at -6 dBFS, so the decimator is not the limit (CIC4 adds about 3 dB at the band edge at -6 dBFS and nothing at -3 dBFS).
-**The code width is the limit.** A truncated 12-bit code gives 73.7 / 71.9 / 68.5 dB over the same three sub-bands at -6 dBFS (75.7 / 73.1 / 70.3 at -3.1 dBFS), because an ideal 12-bit quantiser is 74 dB at full scale and 68 dB at -6 dBFS. A 14-bit code gives 85 / 83 / 80 dB. So 12 bits of output only reaches 74 dB near full scale; if 74 dB must hold at -6 dBFS, use 13 or 14 bits (`OUTW` parameter of `rtl/cic3_adc_out.v`, `OUTW=14 make cic3` also passes).
-A Tiny Tapeout tile has 8 digital outputs, so 12 or 14 bits need a mux or serializer (open).
+**The code width was the limit at 12 bits.** A truncated 12-bit code gives 73.7 / 71.9 / 68.5 dB over the same three sub-bands at -6 dBFS (75.7 / 73.1 / 70.3 at -3.1 dBFS), because an ideal 12-bit quantiser is 74 dB at full scale and 68 dB at -6 dBFS. A 14-bit code gives 85 / 83 / 80 dB and a **16-bit code gives 98 / 95 / 92 dB** at -6 dBFS (85.5 / 83.6 / 83.0 at -3.1 dBFS, where the loop itself limits), so 16 bits no longer limits anything the loop can deliver. A 12-bit code only reaches 74 dB near full scale.
+A Tiny Tapeout tile has 8 digital outputs, so the code leaves through `rtl/cic3_serial.v` (`sdo`, `fs`; clocked by the same clk). `make cic3` compares the serial stream with the parallel codes (127 words) and fails if they differ (checked by breaking the serializer).
 
 ## 2.048 MHz / 4 kHz later test
 Same OSR, so the behavioural numbers above carry over unchanged, and the RTL is unchanged (R = 256, 8 kS/s). Only the clock changes (`tb/tb_cic3.v`: half-period 488 ns for 1.024 MHz, 244 ns for 2.048 MHz). What can differ is analog: settling, clock-generator dead time and comparator speed. The 1.8 V first-order schematic lost tones above 1.5 MHz, so treat 2.048 MHz as an open question to test, not as a prediction.
@@ -35,5 +39,5 @@ Same OSR, so the behavioural numbers above carry over unchanged, and the RTL is 
 1. Real OTA output swing, gm, load and bias at 1.8 V and its gain: the 20/20 um, L 0.5 OTA has gain 117 at TT and 36 uA in the 1.8 V project.
 2. Capacitor area at Cs 4 pF (about 18 to 20 pF in total) and the tile size.
 3. Clock generator timing at 1.024 MHz and 2.048 MHz.
-4. Output format: 12 vs 13/14 bits, and the 8-output limit.
+4. Serial pin assignment on the tile (sdo, fs, plus dvalid if wanted) and whether a bit clock output is needed; not decided.
 5. Decimator macro size: no synthesis run yet.

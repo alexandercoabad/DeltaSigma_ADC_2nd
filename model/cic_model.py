@@ -13,5 +13,5 @@ def cic(bits, log2r=8, order=3):
                 nxt = (v - dly[k]) & mask; dly[k] = v; v = nxt
             out.append(v)
     return out
-def code(w, log2r=8, order=3, outw=12):
+def code(w, log2r=8, order=3, outw=16):
     return min(w >> (order * log2r - outw), (1 << outw) - 1)
