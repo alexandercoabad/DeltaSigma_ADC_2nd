@@ -1,0 +1,30 @@
+"""Run the 2nd-order SC loop in ngspice and measure SNDR (coherent FFT, periodic Hann).
+usage: python3 sim/run_dsm2.py [corner] [N] [M] [out.json] [key=val ...]     keys: cs1 ci1 cs2 ci2 tg_scale vref vin_amp rleak ota_scale2 temp vdd
+Needs SKY130PR (skywater-pdk-libs-sky130_fd_pr checkout) and ngspice."""
+import os, sys, json, time, numpy as np
+os.environ.setdefault('DEVSET', '1v8')
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, 'common'))
+import dsm2_sc, simlib
+corner = sys.argv[1] if len(sys.argv) > 1 else 'tt'; N = int(sys.argv[2]) if len(sys.argv) > 2 else 8192; M = int(sys.argv[3]) if len(sys.argv) > 3 else 3
+outf = sys.argv[4] if len(sys.argv) > 4 else 'dsm2_result.json'
+kw = {k: float(v) for k, v in (a.split('=') for a in sys.argv[5:])}
+temp = kw.pop('temp', 27.0); vdd = kw.pop('vdd', 1.8); osr = int(kw.pop('osr', 256)); fclk = kw.pop('fclk', 1.024e6); skip = int(kw.pop('skip', 128))
+fin = M*fclk/N; T = 1/fclk; ncyc = N + skip + 2
+body = dsm2_sc.netlist(fclk=fclk, vdd=vdd, fin=fin, **kw) + f"""
+.options method=gear reltol=1e-4 abstol=1e-13 vntol=1e-7
+.control
+tran {T/200:.6g} {ncyc*T:.6g} 0 {T/200:.6g}
+wrdata OUT v(q) v(out1) v(out2) v(vcm)
+.endc
+"""
+t0 = time.time(); a, so = simlib.run(body, corner=corner, temp=temp, tag='dsm2', timeout=int(os.environ.get('SIMTIMEOUT', 3000)))
+t = a[:, 0]; q = a[:, 1]; o1 = a[:, 3]; o2 = a[:, 5]; vcm = a[:, 7]
+idx = (np.arange(skip, skip+N) + 0.4)*T
+bits = np.where(np.interp(idx, t, q) > vdd/2, 1.0, -1.0)
+x = bits - bits.mean(); w = np.hanning(N+1)[:-1]; P = np.abs(np.fft.rfft(x*w))**2; P[0] = 0
+nb = N//(2*osr); sig = P[M-3:M+4].sum(); noise = P[1:nb+1].sum() - P[M-3:min(M+3, nb)+1].sum()
+sndr = 10*np.log10(sig/noise); msk = t > skip*T
+res = dict(corner=corner, temp=temp, vdd=vdd, N=N, M=M, osr=osr, fclk=fclk, fin=fin, band_bins=nb, **kw, SNDR_dB=float(sndr), ENOB=float((sndr-1.76)/6.02),
+           vcm=float(vcm[-1]), out1_min=float(o1[msk].min()), out1_max=float(o1[msk].max()), out2_min=float(o2[msk].min()), out2_max=float(o2[msk].max()),
+           out1_swing_vref=float((o1[msk].max()-o1[msk].min())/2/kw.get('vref', 0.4)), out2_swing_vref=float((o2[msk].max()-o2[msk].min())/2/kw.get('vref', 0.4)), sim_s=round(time.time()-t0, 1))
+print(json.dumps(res)); json.dump(res, open(outf, 'w'), indent=1); np.save(outf.replace('.json', '_P.npy'), P); np.save(outf.replace('.json', '_bits.npy'), bits.astype(np.int8))
