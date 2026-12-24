@@ -1,0 +1,95 @@
+name: dsm2-loop
+# Transistor-level 2nd-order loop (sim/dsm2_sc.py, ngspice, Sky130 01v8, OSR 256, 1.024 MHz). Manual start only. One job per case, so one slow run does not stop the others.
+# Suites (jobs): corners = SNDR at tt/27, ss/125, ff/-40 with the vcm decoupling cap and 4x switches; cvcm = decoupling-cap sweep; width = switch-width sweep with the cap.
+on:
+  workflow_dispatch:
+    inputs:
+      N:
+        description: "clocks per run for the corners job (8192 = 2 kHz band resolved, about 10 min on a fast runner; 2048 = quick, use the HD columns)"
+        default: "8192"
+      cvcm_pF:
+        description: "vcm decoupling capacitor (pF) used in the corners and width jobs"
+        default: "50"
+      tg_scale:
+        description: "switch width multiple (base nfet 0.5 / pfet 1.5 um) used in the corners and cvcm jobs"
+        default: "4"
+jobs:
+  corners:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {corner: tt, temp: 27}
+          - {corner: ss, temp: 125}
+          - {corner: ff, temp: -40}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "8000"
+          OMP_NUM_THREADS: "1"
+        run: |
+          mkdir -p out
+          python3 sim/run_dsm2.py ${{ matrix.corner }} ${{ inputs.N }} 3 out/corner_${{ matrix.corner }}_${{ matrix.temp }}.json osr=256 tg_scale=${{ inputs.tg_scale }} cvcm=${{ inputs.cvcm_pF }}e-12 temp=${{ matrix.temp }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "corner-${{ matrix.corner }}-${{ matrix.temp }}", path: out/}
+  cvcm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        cvcm: [0, 5, 10, 20, 50, 100]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "5000"
+          OMP_NUM_THREADS: "1"
+        run: |
+          mkdir -p out
+          python3 sim/run_dsm2.py tt 2048 3 out/cvcm_${{ matrix.cvcm }}pF.json osr=256 tg_scale=${{ inputs.tg_scale }} cvcm=${{ matrix.cvcm }}e-12
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "cvcm-${{ matrix.cvcm }}", path: out/}
+  width:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        tg: [1, 2, 4, 8]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "5000"
+          OMP_NUM_THREADS: "1"
+        run: |
+          mkdir -p out
+          python3 sim/run_dsm2.py tt 2048 3 out/width_x${{ matrix.tg }}.json osr=256 tg_scale=${{ matrix.tg }} cvcm=${{ inputs.cvcm_pF }}e-12
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "width-${{ matrix.tg }}", path: out/}
+  collect:
+    needs: [corners, cvcm, width]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res, merge-multiple: false}
+      - run: python3 sim/collect_diag.py res >> "$GITHUB_STEP_SUMMARY"
