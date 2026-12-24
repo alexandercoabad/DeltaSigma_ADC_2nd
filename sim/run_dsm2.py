@@ -1,5 +1,5 @@
 """Run the 2nd-order SC loop in ngspice and measure SNDR (coherent FFT, periodic Hann).
-usage: python3 sim/run_dsm2.py [corner] [N] [M] [out.json] [key=val ...]     keys: cs1 ci1 cs2 ci2 tg_scale vref vin_amp rleak ota_scale2 temp vdd
+usage: python3 sim/run_dsm2.py [corner] [N] [M] [out.json] [key=val ...]     keys: cs1 ci1 cs2 ci2 tg_scale vref vin_amp rleak ota_scale2 temp vdd real_latch lat_vos cvcm comp_gain nfac sref seed (nfac = kT/C noise factor, 0 = noiseless; sref = reference noise in V)
 Needs SKY130PR (skywater-pdk-libs-sky130_fd_pr checkout) and ngspice."""
 import os, sys, json, time, numpy as np
 os.environ.setdefault('DEVSET', '1v8')
@@ -10,7 +10,7 @@ outf = sys.argv[4] if len(sys.argv) > 4 else 'dsm2_result.json'
 kw = {k: float(v) for k, v in (a.split('=') for a in sys.argv[5:])}
 temp = kw.pop('temp', 27.0); vdd = kw.pop('vdd', 1.8); osr = int(kw.pop('osr', 256)); fclk = kw.pop('fclk', 1.024e6); skip = int(kw.pop('skip', 128))
 fin = M*fclk/N; T = 1/fclk; ncyc = N + skip + 2
-body = dsm2_sc.netlist(fclk=fclk, vdd=vdd, fin=fin, **kw) + f"""
+body = dsm2_sc.netlist(fclk=fclk, vdd=vdd, fin=fin, ncyc=ncyc, **kw) + f"""
 .options method=gear reltol=1e-4 abstol=1e-13 vntol=1e-7
 .control
 tran {T/200:.6g} {ncyc*T:.6g} 0 {T/200:.6g}

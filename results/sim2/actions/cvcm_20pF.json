@@ -1,0 +1,23 @@
+{
+ "corner": "tt",
+ "temp": 27.0,
+ "vdd": 1.8,
+ "N": 2048,
+ "M": 3,
+ "osr": 256,
+ "fclk": 1024000.0,
+ "fin": 1500.0,
+ "band_bins": 4,
+ "tg_scale": 4.0,
+ "cvcm": 2e-11,
+ "SNDR_dB": Infinity,
+ "ENOB": Infinity,
+ "vcm": 0.684290391,
+ "out1_min": 0.236417342,
+ "out1_max": 1.0785774,
+ "out2_min": 0.372464631,
+ "out2_max": 0.972050174,
+ "out1_swing_vref": 1.0527000724999998,
+ "out2_swing_vref": 0.7494819287500001,
+ "sim_s": 90.6
+}

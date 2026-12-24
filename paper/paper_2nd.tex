@@ -1,0 +1,100 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{graphicx,booktabs,amsmath,cite,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+% Single-blind review: authors are named. Check the target venue template/guidelines before submitting.
+\begin{document}
+\title{A Second-Order Switched-Capacitor Delta-Sigma ADC at OSR 256 with CIC3 Decimation in Sky130: Transistor-Level Loop Results and What Limited Them}
+\author{\IEEEauthorblockN{Alexander Co Abad}
+\IEEEauthorblockA{\textit{Department of Electronics, Computer and Electrical Engineering}\\
+\textit{Gokongwei College of Engineering, De La Salle University}\\
+2401 Taft Ave., Manila, Philippines\\
+alexander.abad@dlsu.edu.ph}}
+\maketitle
+\begin{abstract}
+My first-order 1.8\,V converter~\cite{v1paper} is a 10-bit design built for study. This paper moves to a higher resolution target: a second-order single-bit switched-capacitor loop at OSR 256 (1.024\,MHz clock, 2\,kHz band) followed by a 3rd-order CIC decimator ($R=256$, 25-bit word, 16-bit serial output), aimed at 12 bits (about 74\,dB) and more. The integrators use the same self-biased 20/20\,\textmu m inverter OTA as the first design. A behavioural model predicts about 91\,dB for an ideal loop and shows that the 13 to 24 gain of a standard-cell inverter OTA would cap it at 63 to 73\,dB, so I use the custom OTA. At transistor level (ngspice, Sky130 01v8, 8192 clocks) the first loop gave only 53.5\,dB. Two causes were found: charge from the sampling capacitors moved the undecoupled replica-biased common-mode node every cycle (fixed with 4$\times$ wider switches and 50\,pF on that node, 84.2\,dB), and, at the SS/125\,\textdegree C corner, one metastable sample of a behavioural comparator (50.5\,dB; found in the author's own workflow runs). With a StrongARM latch the loop gives 85.0, 80.0 and 83.1\,dB (13.8, 13.0 and 13.5 effective bits) at TT, SS/125\,\textdegree C and FF/$-40$\,\textdegree C. These runs are noiseless; behavioural kT/C and reference noise are added as a separate step and reported with their limits. The 90\,dB design target is not reached at any corner, and nothing has been measured on silicon.
+\end{abstract}
+\begin{IEEEkeywords}
+delta-sigma ADC, second-order modulator, CIC decimator, open-source PDK, Sky130, Tiny Tapeout
+\end{IEEEkeywords}
+
+\section{Introduction}
+The first-order converter of~\cite{v1paper} (OSR 128, 10-bit code) follows my thesis~\cite{abad} and is, by its architecture, a teaching design: a first-order single-bit loop cannot give much more than 10 bits at this oversampling ratio~\cite{schreier}. This paper takes the next step toward a converter that is useful as a 12-bit instrument-grade block: a second-order loop of the classic double-integration type~\cite{boser}, OSR 256, 2\,kHz signal band at a 1.024\,MHz clock (4\,kS/s output). A second operating point, 2.048\,MHz with a 4\,kHz band (8\,kS/s) uses the same loop and RTL and only changes the clock; it is a later test and is not reported here.
+
+The contributions are (i) a behavioural design study that fixes capacitor ratios, integrator limits and the amplifier gain needed; (ii) a transistor-level loop in Sky130 (two switched-capacitor integrators on the inverter OTA, transmission-gate switches, replica common-mode, one-bit DAC, comparator) with its closed-loop SNDR at three corners; (iii) two failure causes that look like circuit-limit problems and are not (common-mode node bounce and a comparator sample), with the evidence; and (iv) a noise step with its limits stated. The decimator is a 3rd-order CIC~\cite{hog} with a serializer. Repository: \texttt{github.com/\allowbreak alexandercoabad/\allowbreak DeltaSigma\_\allowbreak ADC\_\allowbreak 2nd}. All numbers are from simulation; the layout of this loop is not drawn and nothing is fabricated.
+
+\section{Architecture}
+Fig.~\ref{fig:arch} shows the loop. Each integrator is a delaying switched-capacitor stage, $V_{o1}[n{+}1]=V_{o1}[n]+a_1(V_\mathrm{in}-V_\mathrm{dac}[n])$ and $V_{o2}[n{+}1]=V_{o2}[n]+a_2V_{o1}[n{+}1]$ with $a_1=C_{s1}/C_{i1}=3.5/10=0.35$ and $a_2=C_{s2}/C_{i2}=2/4=0.5$. Reference levels are $\pm0.4$\,V around $V_\mathrm{cm}$, the input is 0.2\,V ($-6$\,dBFS) and integrator outputs are limited to about $\pm1.0\,V_\mathrm{ref}$ by the circuit. The OTA is the 20/20\,\textmu m, $L=0.5$\,\textmu m self-biased inverter core of the first converter; $V_\mathrm{cm}$ comes from a replica at 1/4 size. The supply is 1.8\,V, devices are 01v8 only.
+\begin{figure}[t]\centering
+\begin{tikzpicture}[>=Stealth,node distance=5mm,blk/.style={draw,minimum height=7mm,minimum width=11mm,font=\scriptsize,inner sep=2pt},sm/.style={circle,draw,inner sep=0.5pt,font=\scriptsize}]
+\node[sm](s){$\Sigma$};
+\node[blk,right=of s](i1){$\int a_1$};
+\node[blk,right=of i1](i2){$\int a_2$};
+\node[blk,right=of i2](q){1 bit};
+\node[blk,right=5mm of q](d){CIC3};
+\node[right=3mm of d,font=\scriptsize,align=left](o){16-bit\\serial};
+\draw[<-](s)--++(-8mm,0)node[left,font=\scriptsize]{$V_\mathrm{in}$};
+\draw[->](s)--(i1);\draw[->](i1)--(i2);\draw[->](i2)--(q);\draw[->](q)--(d);\draw[->](d)--(o);
+\draw[->](q.south)--++(0,-6mm)-|(s.south)node[pos=0.25,below,font=\scriptsize]{DAC $\pm V_\mathrm{ref}$};
+\end{tikzpicture}
+\caption{Second-order loop, 1-bit quantizer, CIC3 decimator ($R=256$).}\label{fig:arch}\end{figure}
+
+\emph{Decimator.} A 3rd-order CIC with $R=256$ has a 25-bit word (range $0$ to $2^{24}$). With an ideal noiseless loop, the CIC3 output over the lowest quarter, half and all of the 0 to 2\,kHz band gives 129, 115 and 105\,dB at $-6$\,dBFS (behavioural), so the filter is not the limit. The output code is wider than 12 bits and leaves through a serializer (MSB first, \texttt{sdo}, \texttt{fs}), default 16 bits. A 12-bit code would limit SNDR to 73.7, 71.9 and 68.5\,dB over the same three bands at $-6$\,dBFS, 14 bits to 85, 83 and 80\,dB, and 16 bits to 98, 95 and 92\,dB, so 16 bits no longer limits what the loop delivers.
+
+\section{Behavioural Design Study}
+A Python model of the loop (finite OTA gain and settling, integrator limits, kT/C and reference noise) was used before any transistor simulation. Spectra use a periodic Hann window (the symmetric \texttt{np.hanning} leaks at small $N$ and produced a 69\,dB artefact in an early check), $N=8192$, tone at 375\,Hz (bin 3), SNDR over 0 to 2\,kHz. Single runs, noiseless unless noted (Table~\ref{tab:beh}).
+\begin{table}[t]\caption{Behavioural study, OSR 256 ($C_s=4$\,pF, $a=0.5/0.5$, gain 117 unless varied).}\label{tab:beh}\centering\scriptsize
+\begin{tabular}{@{}p{0.22\columnwidth}p{0.3\columnwidth}p{0.36\columnwidth}@{}}\toprule Parameter & Values & SNDR (dB)\\\midrule
+OTA gain & 13, 18, 24, 30, 60, 100, 117, 300 & 63.3, 67.8, 72.6, 75.6, 85.4, 90.1, 91.5, 93.0\\
+$C_s$ (pF) & 0.5, 1, 2, 4, 8 & 84.7, 87.4, 89.5, 91.5, 93.1\\
+Reference noise ($\mu$V rms) & 0, 50, 100, 200, 500 & 91.5, 89.1, 85.3, 80.7, 73.3\\\bottomrule\end{tabular}\\[2pt]
+{\footnotesize The standard-cell inverter OTA (gain 13 to 24) gives 63 to 73\,dB ideal and was rejected. Offset up to 10\,\% is not a concern. For the assumed OTA ($g_m$ 0.5 to 1\,mS, $C_L$ 5\,pF) settling is the same at 1.024 and 2.048\,MHz.}\end{table}
+With the chosen capacitors (3.5/10 and 2/4\,pF) and limit $\pm1.0V_\mathrm{ref}$ the noiseless model gives 90.7\,dB at gain 117 and 90.1\,dB with kT/C at $C_{s1}=3.5$\,pF (91.5\,dB at gain 30000), so thermal noise of the sampling capacitors is not what limits the loop; the OTA gain and the reference are.
+
+\section{Transistor-Level Loop}
+The netlist (\texttt{sim/dsm2\_sc.py}, ngspice, Sky130 01v8) has two integrators on the OTA, transmission-gate switches (base nfet 0.5\,\textmu m, pfet 1.5\,\textmu m, $L=0.15$\,\textmu m), the $V_\mathrm{cm}$ replica, a one-bit DAC multiplexer and a comparator. Clock phases are ideal pulses (non-overlap 0.02 to 0.47\,$T$ and 0.52 to 0.97\,$T$, latch 0.10 to 0.20\,$T$), sources are ideal and referenced to $V_\mathrm{cm}$, capacitors have no parasitics, 10\,G$\Omega$ resistors leak-bias floating nodes. Layout parasitics, mismatch and device noise are not modelled. The comparator is either behavioural (tanh of out2$-V_\mathrm{cm}$ with a hold, gain 300 or 30000) or a StrongARM latch with a NAND SR hold.
+
+\emph{Common-mode bounce.} The first transistor-level loop gave 53.5\,dB against the model's 84 to 90\,dB. Wider switches made it worse. The replica-biased $V_\mathrm{cm}$ node had no capacitor: charge from the sampling capacitors moved it every cycle by an amount that depends on the signal, giving distortion (HD2/HD3 at TT, $N=2048$, tone 1.5\,kHz, in dBc; single bins carry about $\pm5$\,dB):
+\begin{table}[h]\caption{Harmonics against switch width and $V_\mathrm{cm}$ capacitor (TT).}\label{tab:hd}\centering\scriptsize
+\begin{tabular}{@{}p{0.45\columnwidth}p{0.45\columnwidth}@{}}\toprule Case & HD2 / HD3\\\midrule
+Ideal switches & $-75$ / $-80$\\ Real 1$\times$ / 2$\times$ / 4$\times$ / 8$\times$, no capacitor & $-53/-73$, $-52/-56$, $-41/-44$, $-39/-38$\\
+50\,pF on $V_\mathrm{cm}$, 1$\times$ / 2$\times$ / 4$\times$ / 8$\times$ & $-55/-62$, $-77/-75$, $-82/-79$, $-78/-74$\\
+4$\times$ with 0 / 5 / 10 / 20 / 50 / 100\,pF & $-40.5/-43.6$, $-74.8/-78.2$, $-75.8/-74.1$, $-68.2/-69.8$, $-82.4/-78.7$, $-77.8/-83.4$\\\bottomrule\end{tabular}\end{table}
+4$\times$ switches with 50\,pF on $V_\mathrm{cm}$ raised the TT SNDR from 53.5 to 84.2\,dB (noiseless, behavioural comparator gain 300). A 50\,pF MOS capacitor is large (about 6000\,\textmu m$^2$); 10\,pF was no worse than 20\,pF within run-to-run variation, so the value was not optimised (Fig.~\ref{fig:loop}b,c).
+
+\emph{Comparator sample.} With that comparator the SS/125\,\textdegree C run fell to 50.5\,dB and FF/$-40$\,\textdegree C to 71.6\,dB. The author's runs showed that the SS/125\,\textdegree C result came from a single metastable sample: the behavioural comparator (gain 300, no regeneration) produced a bit that disagreed with the DAC feedback, a flat white floor near $-60$\,dBc per bin, not a property of the loop. With the comparator gain raised to 30000 and with a StrongARM latch the loop gives the results of Table~\ref{tab:res}, with zero bit/feedback mismatches. (My first reading, DAC inter-symbol interference, was wrong.)
+\begin{table}[t]\caption{Transistor-level SNDR, 0 to 2\,kHz, $N=8192$, 4$\times$ switches, 50\,pF on $V_\mathrm{cm}$, noiseless, StrongARM latch (author's Actions runs).}\label{tab:res}\centering\scriptsize
+\begin{tabular}{@{}p{0.3\columnwidth}p{0.2\columnwidth}p{0.15\columnwidth}p{0.2\columnwidth}@{}}\toprule Case & SNDR (dB) & ENOB & swing out1/out2 ($V_\mathrm{ref}$)\\\midrule
+TT / 27\,\textdegree C & 85.0 & 13.82 & 1.23 / 0.93\\ SS / 125\,\textdegree C & 80.0 & 13.00 & 1.20 / 0.95\\ FF / $-40$\,\textdegree C & 83.1 & 13.51 & 1.31 / 0.97\\
+SS, offset $-20$ / $+20$ / $+50$\,mV & 78.7 / 79.7 / 80.0 & 12.8 / 12.9 / 13.0 & 1.19--1.21 / 0.94--0.96\\\bottomrule\end{tabular}\\[2pt]
+{\footnotesize Behavioural comparator with gain 300 for comparison: SS 50.5\,dB, FF 71.6\,dB (metastable samples).}\end{table}
+Reducing the swing helps the corners: at SS/125\,\textdegree C, $V_\mathrm{ref}$ of 0.5, 0.4, 0.3 and 0.25\,V gives 76.1, 80.0, 82.9 and 83.2\,dB, and $V_\mathrm{ref}=0.3$\,V narrows the corner spread from 5 to 1.6\,dB (author's \texttt{docs/SWING.md}). Offsets of the latch up to $\pm50$\,mV cost at most 1.3\,dB, which is expected for a one-bit quantizer behind two integrators. SS is still 5\,dB below TT; the OTA gain (98 against 116) and a higher HD2 are candidates, not tested.
+
+\begin{figure*}[t]\centering\includegraphics[width=\textwidth]{fig_loop_2nd.pdf}
+\caption{(a) Output spectra, $N=8192$: noiseless TT, TT with kT/C noise (one seed), SS/125\,\textdegree C with the metastable comparator. (b) HD2/HD3 against the capacitor on $V_\mathrm{cm}$ (4$\times$ switches). (c) HD3 against switch width with and without that capacitor. Single runs.}\label{fig:loop}\end{figure*}
+
+\section{Noise Step}
+ngspice transient analysis includes no MOS noise, so thermal noise is injected as sources: kT/C of each sampling capacitor, one Gaussian value per clock held through the cycle (rms $\sqrt{n_\mathrm{fac}kT/C_s}$, $T=300$\,K) in series with $V_\mathrm{in}$ and with the second integrator input, and optional rms noise on $V_\mathrm{ref\pm}$. $n_\mathrm{fac}=2$ is my estimate of the total for sampling plus OTA noise and $n_\mathrm{fac}=4$ is pessimistic. Not modelled: 1/f noise, comparator noise, parasitics, mismatch. Table~\ref{tab:noise} lists the runs (TT/27\,\textdegree C, $N=8192$, 4$\times$ switches, 50\,pF, comparator gain 30000).
+\begin{table}[t]\caption{Noisy transistor-level runs (TT, 0 to 2\,kHz).}\label{tab:noise}\centering\scriptsize
+\begin{tabular}{@{}p{0.5\columnwidth}p{0.28\columnwidth}p{0.12\columnwidth}@{}}\toprule Case & SNDR (dB) & mism.\\\midrule
+No noise & 84.5 & 0\\
+kT/C, $n_\mathrm{fac}=2$, seeds 1/2/3 & 83.3 / 84.1 / 82.1 (mean 83.2) & 0\\
+kT/C, $n_\mathrm{fac}=4$, seed 1 & 84.1 & 0\\
+$n_\mathrm{fac}=2$ + 100\,\textmu V reference noise, seed 1 & 82.9 & 0\\
+\bottomrule\end{tabular}\\[2pt]
+{\footnotesize Seeds are different noise realisations of the same loop; the spread is a sample of three, not a confidence interval. The workflow \texttt{dsm2-noise} runs the three corners with four seeds each.}\end{table}
+With kT/C noise at $n_\mathrm{fac}=2$ the TT SNDR is 82.1 to 84.1\,dB (mean 83.2\,dB) against 84.5\,dB without noise; $n_\mathrm{fac}=4$ gives 84.1\,dB and 100\,\textmu V of reference noise 82.9\,dB. The differences are of the size of the spread between seeds, and the loop is chaotic (changing noise by tens of microvolts changes the bit stream after a few tens of clocks), so these runs show that kT/C and 100\,\textmu V of reference noise cost at most a few dB here, not a precise penalty. This agrees with the behavioural model (about 90\,dB with or without kT/C at $C_{s1}=3.5$\,pF, and 85.3\,dB at 100\,\textmu V of reference noise for the earlier $C_s=4$\,pF case). Corner and latch runs with noise are not done locally; the \texttt{dsm2-noise} workflow does them.
+
+\section{Limitations}
+All results are single simulations with ideal clocks and sources, ideal capacitors (no parasitics or mismatch), no device noise beyond the injected kT/C and reference noise, and no layout. The design target of about 90\,dB is not reached at any corner even without noise (80 to 85\,dB). The 50\,pF capacitor on $V_\mathrm{cm}$ is large for a Tiny Tapeout tile. The comparator offset study is systematic only. The 2.048\,MHz point and the OTA settling at transistor level were not simulated. Nothing is measured on silicon.
+
+\section{Conclusion}
+A second-order, OSR 256 loop with the 20/20\,\textmu m inverter OTA and CIC3 decimation reaches 80 to 85\,dB SNDR (13.0 to 13.8 bits) over three corners in noiseless transistor-level simulation, which meets the 12-bit target on paper with 6 to 11\,dB margin before layout parasitics and noise. The path there ran through two non-obvious causes, an undecoupled common-mode node and a metastable comparator sample, each of which looked like a circuit limit until isolated. The next steps are the 2.048\,MHz point, device noise and a layout.
+
+\begin{thebibliography}{9}
+\bibitem{v1paper} A.~C. Abad, ``A first-order switched-capacitor delta-sigma ADC with CIC decimator on a 1.8\,V Sky130 Tiny Tapeout tile,'' repository \texttt{DeltaSigma\_ADC\_1v8}, 2026.
+\bibitem{abad} A.~C. Abad, ``A 0.35\,\textmu m low voltage ADC using delta-sigma modulator with CIC decimation filter,'' M.Sc. thesis, De La Salle Univ., Manila, 2011.
+\bibitem{boser} B.~E. Boser and B.~A. Wooley, ``The design of sigma-delta modulation analog-to-digital converters,'' \emph{IEEE J. Solid-State Circuits}, vol.~23, no.~6, pp. 1298--1308, Dec. 1988.
+\bibitem{hog} E.~B. Hogenauer, ``An economical class of digital filters for decimation and interpolation,'' \emph{IEEE Trans. Acoust., Speech, Signal Process.}, vol.~ASSP-29, no.~2, pp. 155--162, Apr. 1981.
+\bibitem{schreier} R.~Schreier and G.~C. Temes, \emph{Understanding Delta-Sigma Data Converters}. Wiley-IEEE Press, 2005.
+\end{thebibliography}
+\end{document}

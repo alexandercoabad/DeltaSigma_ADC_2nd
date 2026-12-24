@@ -6,7 +6,10 @@ Integrator 2 samples the output of integrator 1 in phi1, so it sees the old x1 (
 TRANSISTOR LEVEL: both OTAs (core + header/footer), the vcm replica, every switch, the DAC mux, the bit latch switch and buffers.
 IDEAL / BEHAVIOURAL (declared): clock phases (PULSE sources) in the default run, comparator decision (tanh of out2 - vcm), Vin and +-Vref sources
 (referenced to the replica vcm), capacitors (no parasitics), 10 GOhm leak resistors from each OTA output to its input (stand-in for a pseudo-resistor).
-Not modelled: thermal / kT/C noise (ngspice transient has none), layout parasitics, mismatch."""
+Noise (optional, added 24 Dec): ngspice transient has no MOS noise, so noise is injected behaviourally as pre-sampled Gaussian values held for one clock each:
+  nfac  : input-referred kT/C noise of the first integrator, rms sqrt(nfac kT / Cs1) added in series with the input, and sqrt(nfac kT / Cs2) in series with the second sampling path
+          (nfac = 2: kT/C sampled in both phases; larger values stand in for OTA and switch noise); sref : rms reference noise in V (added to vref, same on both references); seed.
+Not modelled: 1/f noise, comparator noise, layout parasitics, mismatch."""
 import os, sys
 os.environ.setdefault('DEVSET', '1v8')
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'common'))
@@ -23,10 +26,19 @@ def phases(T, vdd, a_end=0.44, b_end=0.47, p2_start=0.52):
     return s
 
 def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12, rleak=1e10, vref=0.4, vin_amp=0.2, fin=375.0,
-            comp_gain=30000.0, tg_scale=2.0, vin_levels=None, hold_cycles=1024, ota_scale2=1.0, ideal_sw=0.0, ideal_ota=0.0, cvcm=0.0, real_latch=0.0, lat_vos=0.0, a_end=0.44, b_end=0.47, p2_start=0.52):
+            comp_gain=30000.0, tg_scale=2.0, vin_levels=None, hold_cycles=1024, ota_scale2=1.0, ideal_sw=0.0, ideal_ota=0.0, cvcm=0.0, real_latch=0.0, lat_vos=0.0, a_end=0.44, b_end=0.47, p2_start=0.52, nfac=0.0, sref=0.0, seed=1, ncyc=0, temp_k=300.0):
     # DEBUG options: ideal_sw = Ron in ohm of ideal voltage-controlled switches replacing every transmission gate (0 = real TGs);
     # ideal_ota = gain of an ideal inverting amplifier around vcm (soft limit +-0.9 V) replacing both OTAs (0 = real inverter OTAs)
     T = 1.0/fclk
+    KB = 1.380649e-23
+    def held(name, n1, n0, rms, sd):
+        # PWL voltage source n1-n0: one Gaussian value (rms) per clock, held over the clock (changes at the clock boundary, when no sampling switch is closing)
+        import numpy as _np
+        v = _np.random.default_rng(sd).normal(0.0, rms, int(ncyc) + 2)
+        pts = [f"{k*T:.9g} {v[k]:.9e} {(k+1)*T-3e-9:.9g} {v[k]:.9e}" for k in range(len(v))]
+        out = f"V{name} {n1} {n0} PWL(\n"
+        for i in range(0, len(pts), 4): out += "+ " + " ".join(pts[i:i+4]) + "\n"
+        return out + "+ )\n"
     def tg(name, a, b, en, enb, sc=None):
         if ideal_sw and not any(name.startswith(r) for r in os.environ.get('REALSW', '').split(',') if r):   # REALSW=sin,st1,... keeps those switch groups as real TGs (bisection)
             return f"S{name} {a} {b} {en} 0 swm{name}\n.model swm{name} sw vt={vdd/2} vh=0.05 ron={ideal_sw} roff=1e13\n"
@@ -42,7 +54,8 @@ def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12
     s += amp_core.mos("rp", 'p','vcm','vcm','rcp','rcp', amp_core.WP/k, amp_core.L)
     s += amp_core.mos("rn", 'n','vcm','vcm','rcn','0',   amp_core.WN/k, amp_core.L)
     s += amp_core.mos("rhn",'n','rcn','vdda','0','0',    amp_core.FTR_W/k, 0.5)
-    for i, (cs, ci, vin_node, sc) in enumerate(((cs1, ci1, 'vin', 1.0), (cs2, ci2, 'out1', ota_scale2)), start=1):
+    n2 = bool(nfac)
+    for i, (cs, ci, vin_node, sc) in enumerate(((cs1, ci1, 'vin', 1.0), (cs2, ci2, 'in2' if nfac else 'out1', ota_scale2)), start=1):
         g, out, t, b = f"g{i}", f"out{i}", f"t{i}", f"b{i}"
         if ideal_ota:
             s += f"Bota{i} {out} 0 V = v(vcm) - 0.9*tanh({ideal_ota}*(v({g})-v(vcm))/0.9)\n"
@@ -57,12 +70,19 @@ def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12
         s += tg(f"sb2{i}", "dac", b, "p2", "p2b")
         s += tg(f"st2{i}", t, g, "p2", "p2b")
     s += tg("dp","vrp","dac","q","qb") + tg("dn","vrn","dac","qb","q")
+    vn1 = f" + v(nz1)" if nfac else ""
+    if nfac:
+        s += held("nz1", "nz1", "0", (nfac*KB*temp_k/cs1)**0.5, 1000*int(seed)+1)
+        s += held("nz2", "in2", "out1", (nfac*KB*temp_k/cs2)**0.5, 1000*int(seed)+2)
+    vnr = ""
+    if sref:
+        s += held("nzr", "nzr", "0", sref, 1000*int(seed)+3); vnr = "nzr"
     if vin_levels is not None:
         H = hold_cycles/fclk; pts = ",".join(f"{j*H:.9g},{l:.6f},{(j+1)*H-2e-9:.9g},{l:.6f}" for j, l in enumerate(vin_levels))
         s += f"Bvin vin 0 V = v(vcm) + pwl(time,{pts})\n"
     else:
-        s += f"Bvin vin 0 V = v(vcm) + {vin_amp}*sin(2*3.14159265358979*{fin}*time)\n"
-    s += f"Bvrp vrp 0 V = v(vcm) + {vref}\nBvrn vrn 0 V = v(vcm) - {vref}\n"
+        s += f"Bvin vin 0 V = v(vcm) + {vin_amp}*sin(2*3.14159265358979*{fin}*time){vn1}\n"
+    s += (f"Bvrp vrp 0 V = v(vcm) + {vref} + v(nzr)\nBvrn vrn 0 V = v(vcm) - {vref} - v(nzr)\n" if sref else f"Bvrp vrp 0 V = v(vcm) + {vref}\nBvrn vrn 0 V = v(vcm) - {vref}\n")
     if real_latch:
         # TRANSISTOR-LEVEL comparator (replaces tanh + hold switch): StrongARM dynamic latch, clocked by 'pl' (evaluate 0.10 T to 0.20 T, reset otherwise),
         # then a NAND SR latch that holds the decision until the next evaluation, then the same two inverters. lp falls when out2 > vcm (+ decision).
