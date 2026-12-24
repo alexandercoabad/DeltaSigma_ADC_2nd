@@ -1,6 +1,7 @@
 name: dsm2-ss-diagnose
 # Why does the 2nd-order loop fall from 84 dB (tt/27) to 50 dB (ss/125)? Manual start. Each job is one ss/125 run of the transistor-level loop
 # (sim/dsm2_sc.py, N = 2048 by default: read the HD columns, not SNDR; the 2 kHz band is only 4 bins at N = 2048).
+# Result of the first run (24 Dec): the 50 dB ss/125 N = 8192 record was ONE metastable comparator/latch sample (see docs/SS_CORNER_FINDING.md); run_dsm2.py now counts such samples (n_feedback_mismatch, n_latch_midlevel).
 # Cases isolate: switch Ron (ideal switches, wider switches), the vcm node (bigger decoupling capacitor), the OTA (ideal OTA), the input and top-plate switches alone (REALSW), amplitude dependence.
 on:
   workflow_dispatch:
@@ -30,6 +31,8 @@ jobs:
           - {name: x4_c200,        args: "tg_scale=4 cvcm=200e-12",                         realsw: ""}
           - {name: x4_c50_amp0p1,  args: "tg_scale=4 cvcm=50e-12 vin_amp=0.1",              realsw: ""}
           - {name: only_sin_st,    args: "tg_scale=4 cvcm=50e-12 ideal_sw=1000",            realsw: "sin,st1,st2"}
+          - {name: ref_gain3000,   args: "tg_scale=4 cvcm=50e-12 comp_gain=3000",           realsw: ""}
+          - {name: ref_gain30000,  args: "tg_scale=4 cvcm=50e-12 comp_gain=30000",          realsw: ""}
           - {name: only_dac,       args: "tg_scale=4 cvcm=50e-12 ideal_sw=1000",            realsw: "sb2,dp,dn,lat"}
     steps:
       - uses: actions/checkout@v4
