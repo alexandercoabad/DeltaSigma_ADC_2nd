@@ -1,0 +1,61 @@
+name: dsm2-vcm
+# Move the common mode up to centre the swing: change the inverter ratio of the OTAs AND the vcm replica together (OTA_WP / OTA_WN apply to both; the integrators need vcm = the OTA trip point, so vcm cannot be set independently).
+# DC check beforehand (sim/ota_gain.py, tt/27 and ss/125): base 20/20 gives vcm 0.684 / 0.718 V; WP 40 / WN 20: 0.705 / 0.756; WP 40 / WN 14: 0.721 / 0.779 (Iq 57 / 110 uA against 45 / 86). The lever is weak (log dependence of the trip point on the ratio), so expect +40 to +60 mV, not 0.9 V.
+# Read: SNDR_dB, vcm, out1 minimum (the low-side headroom), supply current is not simulated here (Iq above).
+on:
+  workflow_dispatch:
+    inputs:
+      N: {description: "clocks per run", default: "8192"}
+jobs:
+  vcm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: ss_base,      corner: ss, temp: 125, wp: "20", wn: "20"}
+          - {name: ss_wp30,      corner: ss, temp: 125, wp: "30", wn: "20"}
+          - {name: ss_wp40,      corner: ss, temp: 125, wp: "40", wn: "20"}
+          - {name: ss_wp40_wn14, corner: ss, temp: 125, wp: "40", wn: "14"}
+          - {name: ss_wp60_wn14, corner: ss, temp: 125, wp: "60", wn: "14"}
+          - {name: tt_wp40_wn14, corner: tt, temp: 27,  wp: "40", wn: "14"}
+          - {name: ff_wp40_wn14, corner: ff, temp: -40, wp: "40", wn: "14"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "18000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: ${{ matrix.wp }}
+          OTA_WN: ${{ matrix.wn }}
+        run: |
+          mkdir -p out
+          python3 sim/ota_gain.py ${{ matrix.corner }}:${{ matrix.temp }} | tee out/${{ matrix.name }}_ota.txt
+          python3 sim/run_dsm2.py ${{ matrix.corner }} ${{ inputs.N }} 3 out/${{ matrix.name }}.json osr=256 temp=${{ matrix.temp }} tg_scale=4 cvcm=50e-12 real_latch=1
+          python3 sim/find_glitch.py out/${{ matrix.name }}_bits.npy 3 16 | tee out/${{ matrix.name }}_glitch.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "vcm-${{ matrix.name }}", path: out/}
+  collect:
+    needs: [vcm]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: |
+          python3 - <<'P' | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob,json
+          print("| case | vcm V | SNDR 2 kHz dB | out1 min..max V | out2 min..max V | out1 / out2 swing (Vref) | bit != feedback |\n|---|---|---|---|---|---|---|")
+          for f in sorted(glob.glob("res/*/*.json")):
+              r=json.load(open(f))
+              print(f"| {f.split('/')[1]} | {r['vcm']:.3f} | {r['SNDR_dB']:.1f} | {r['out1_min']:.2f}..{r['out1_max']:.2f} | {r['out2_min']:.2f}..{r['out2_max']:.2f} | {r['out1_swing_vref']:.2f} / {r['out2_swing_vref']:.2f} | {r.get('n_feedback_mismatch')} |")
+          P
+      - uses: actions/upload-artifact@v4
+        with: {name: vcm-summary, path: summary.md}
