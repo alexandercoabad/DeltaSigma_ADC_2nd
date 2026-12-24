@@ -15,18 +15,19 @@ os.environ.setdefault('DEVSET', '1v8')
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'common'))
 import amp_core
 
-def phases(T, vdd, a_end=0.44, b_end=0.47, p2_start=0.52):
+def phases(T, vdd, a_end=0.44, b_end=0.47, p2_start=0.52, gb=0.0):
     tr = T/400
     def pul(name, a, b, hi=vdd, lo=0.0):
         td, pw = a*T, (b-a)*T - tr
         return f"V{name} {name} 0 PULSE({lo} {hi} {td:.6g} {tr:.3g} {tr:.3g} {pw:.6g} {T:.6g})\n"
-    s  = pul('p1a', 0.02, a_end) + pul('p1', 0.02, b_end) + pul('p2', p2_start, 0.97) + pul('pl', 0.10, 0.20)
-    s += pul('p1ab', 0.02, a_end, hi=0, lo=vdd) + pul('p1b', 0.02, b_end, hi=0, lo=vdd)
-    s += pul('p2b', p2_start, 0.97, hi=0, lo=vdd) + pul('plb', 0.10, 0.20, hi=0, lo=vdd)
+    # gb = gate boost in V (TEST ONLY): the sampling and transfer switch gates swing from -gb to vdd+gb instead of 0 to vdd (nfet gate high = vdd+gb, pfet gate low = -gb); stresses 1.8 V devices above 1.8 V.
+    s  = pul('p1a', 0.02, a_end, hi=vdd+gb) + pul('p1', 0.02, b_end, hi=vdd+gb) + pul('p2', p2_start, 0.97, hi=vdd+gb) + pul('pl', 0.10, 0.20)
+    s += pul('p1ab', 0.02, a_end, hi=-gb, lo=vdd) + pul('p1b', 0.02, b_end, hi=-gb, lo=vdd)
+    s += pul('p2b', p2_start, 0.97, hi=-gb, lo=vdd) + pul('plb', 0.10, 0.20, hi=0, lo=vdd)
     return s
 
 def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12, rleak=1e10, vref=0.4, vin_amp=0.2, fin=375.0,
-            comp_gain=30000.0, tg_scale=2.0, vin_levels=None, hold_cycles=1024, ota_scale2=1.0, ideal_sw=0.0, ideal_ota=0.0, cvcm=0.0, real_latch=0.0, lat_vos=0.0, a_end=0.44, b_end=0.47, p2_start=0.52, nfac=0.0, sref=0.0, seed=1, ncyc=0, temp_k=300.0):
+            comp_gain=30000.0, tg_scale=2.0, vin_levels=None, hold_cycles=1024, ota_scale2=1.0, ideal_sw=0.0, ideal_ota=0.0, cvcm=0.0, real_latch=0.0, lat_vos=0.0, a_end=0.44, b_end=0.47, p2_start=0.52, nfac=0.0, sref=0.0, gboost=0.0, seed=1, ncyc=0, temp_k=300.0):
     # DEBUG options: ideal_sw = Ron in ohm of ideal voltage-controlled switches replacing every transmission gate (0 = real TGs);
     # ideal_ota = gain of an ideal inverting amplifier around vcm (soft limit +-0.9 V) replacing both OTAs (0 = real inverter OTAs)
     T = 1.0/fclk
@@ -47,7 +48,7 @@ def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12
             if '=' in kv and name.startswith(kv.split('=')[0]): sc = float(kv.split('=')[1])
         amp_core.TG_WN, amp_core.TG_WP = amp_core.TG_BASE_WN*sc, amp_core.TG_BASE_WP*sc
         return amp_core.tg(name, a, b, en, enb)
-    s = f"Vdda vdda 0 {vdd}\n" + phases(T, vdd, a_end, b_end, p2_start)
+    s = f"Vdda vdda 0 {vdd}\n" + phases(T, vdd, a_end, b_end, p2_start, gboost)
     if cvcm: s += f"Cvcm vcm 0 {cvcm}\n"        # decoupling capacitor on the common-mode node
     k = 4.0                                                          # vcm replica = 1/4 of the OTA
     s += amp_core.mos("rhp",'p','rcp','0','vdda','vdda', amp_core.HDR_W/k, 0.5)
