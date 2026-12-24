@@ -7,6 +7,7 @@ rows = [('base', 'all switches real, 2x width (tg_scale 2)'), ('tg1', 'all real,
         ('r_sin', 'only the input sampling switch real (2x)'), ('r_top', 'only top-plate switches st1, st2 real (2x)'), ('r_dac', 'only DAC mux, bottom switch sb2, latch real (2x)'),
         ('r_A', 'sin + st1 + st2 real (2x)'), ('r_B', 'all real except sin (2x)'), ('r_C', 'sin + DAC group real (2x)'),
         ('s8_nosin', 'all real except sin, 8x'), ('s8_A', 'sin + st1 + st2 real, 8x'),
+        ('c50_x1', '1x switches + 50 pF on vcm'), ('c50_x2', '2x switches + 50 pF on vcm'), ('c50_x4', '4x switches + 50 pF on vcm'), ('c20_x4', '4x + 20 pF on vcm'), ('c10_x4', '4x + 10 pF on vcm'),
         ('w_sin4', 'all 1x except sin 4x'), ('w_top4', 'all 1x except st1, st2 4x'), ('w_st2x4', 'all 1x except st2 4x')]
 print('%-9s %-52s %7s %7s %9s %9s' % ('run', 'case', 'HD2', 'HD3', 'out1 pk', 'out2 pk')); print('(units: dBc; peak swing in Vref)')
 for n, c in rows:
