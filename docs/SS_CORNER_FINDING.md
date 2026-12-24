@@ -1,4 +1,28 @@
-# ss/125 C corner: 50.5 dB against 84.2 dB at tt/27 (analysis of the corner, cvcm and width runs; corrected 24 Dec)
+# ss/125 C corner: the 50.5 dB record was one metastable comparator sample (root cause found 24 Dec)
+
+**Result.** The ss/125 N = 8192 run (50.5 dB) contains a single bad sample, number 2529 of the analysed record. At that clock the comparator input out2 - vcm is -5.6 mV at 0.15 T and -0.6 mV at 0.20 T, when the latch closes. The behavioural comparator (`tanh`, gain 300, `dsm2_sc.py`) has no regeneration, so the latch node `h` holds a mid-level 0.76 V. The bit buffer then reads it as low (q = 0.018 V, the bit the decimator sees, -1) while the DAC multiplexer is only partly switched (dac = 0.967 V against 0.317 / 1.119 V for a clean -1 / +1, so the feedback is about +0.6). One sample where the output bit and the feedback disagree by about 1.6 is a spectral impulse: a flat floor of -60.5 dBc per N = 8192 bin, with a perfectly linear phase (residual 0.045 rad) that places it at sample 2528.8.
+
+**Evidence** (my re-simulation of this run with ngspice 42 and the Sky130 models reproduced your bit stream exactly up to that point):
+* flipping that one bit takes the record from 50.5 to 66.2 dB, and the floors from -54.5 / -53.9 dBc per bin to -69.1 / -64.5 (8-16 / 16-32), the same as the healthy runs;
+* the waveforms at that sample show the mismatch; it is the only one in 2545 samples (46 samples have a mid-level latch node, all but this one resolved correctly).
+The remaining gap to tt (66.2 against 84.2 dB) is not explained by this event.
+
+**Not a switch, OTA or vcm problem.** The nine ss/125 N = 2048 cases show healthy floors for the real 4x switches, ideal switches, 8x switches, 200 pF and only-input / only-DAC switches. Phase-linearity analysis of the cvcm-0, 1x and 4x records shows real, spread-out degradation there (no impulse). `sim/find_glitch.py` separates the two cases.
+
+**Other flat-floor results (x16, amp0p1, idealota in the 24 Dec summary)**: their floors are flat between 8-16 and 16-32, the impulse signature, so they may be the same kind of event. Not shown: I do not have their bit streams. Run `python3 sim/find_glitch.py <run>_bits.npy`, or read the new `latch` column of the summary.
+
+**What changed in this patch**
+* `sim/run_dsm2.py` now saves `v(dac)` and `v(h)` and reports `n_feedback_mismatch`, `n_latch_midlevel` and the first mismatching sample numbers in the result JSON.
+* `sim/find_glitch.py`: impulse detector for a saved bit stream (position from the phase slope, best single-bit repair, SNDR before and after).
+* `sim/summarize_ss.py`: adds the floor columns and the mismatch counts.
+* Workflow `dsm2-ss-diagnose`: cases `ref_gain3000` and `ref_gain30000` (the existing `comp_gain` option) test whether a sharper comparator removes the event. Not verified yet: my own runs of that are still going at the time of writing.
+
+**Fix options**
+1. Model: a regenerative latch (cross-coupled inverters) or a much higher `comp_gain`. A higher gain narrows the metastable window but cannot remove it.
+2. Always: report SNDR together with the mismatch count and never let a record with a mismatched sample stand as a corner result; repair or rerun with a different tone/N.
+3. Design: a real latch resolves to a rail, so the decimator and the feedback agree and the error is only a wrong decision, which noise shaping handles. The first-order tile's comparator does not use this behavioural model.
+
+## Earlier analysis (kept for reference; the harmonic reading in it was wrong)
 
 Source: the `dsm2-loop` corner runs (transistor-level 2nd-order loop, 4x switches, 50 pF on vcm, N = 8192, tone bin 3), bit streams analysed with `sim/diag_metrics.py` and `sim/summarize_ss.py`. Nothing was re-simulated.
 
