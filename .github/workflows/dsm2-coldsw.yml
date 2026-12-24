@@ -1,0 +1,79 @@
+name: dsm2-coldsw
+# Cold corners (tt/-40 57 dB, ss/-40 36 dB): a wider OTA did NOT help (dsm2-cold: 58 and 59 dB at 2x and 4x the current), and the StrongARM latch decides in 7 to 18 ns at cold (window 100 ns), so neither is the cause.
+# Suspect: the 1.8 V transmission gate has a hole at mid-supply when both devices are weak. DC check (sim/tg_ron.py, 4x width): Ron near vin = 1.0 V is 4 kohm at tt/27, 21 kohm at tt/-40 and 127 kohm at ss/-40 (ff/-40: 4.7 kohm).
+# The loop's DAC high level (vcm + Vref = 1.06 V) and the first-stage output swing sit in that hole. With 3.5 pF this gives tau of 150 ns (tt/-40) to about 1 us (ss/-40) against a 430 ns window.
+# Cases at the two cold corners:
+#   ideal    ideal 1 kohm switches (confirms that the switches are the cause)
+#   s8, s16  switch width 8x, 16x (Ron scales 1/W)
+#   v03s8    Vref 0.3 V, input 0.15 V with 8x switches (lower DAC level: 0.96 V)
+#   gb04     gate boost +0.4 V on the switch gates, 4x width (TEST ONLY: gate swing -0.4 to 2.2 V stresses 1.8 V devices; shows what a boosted or bootstrapped switch could give)
+# Regression at tt/27 and ss/125: 16x switches (clock load and charge injection are larger).
+on:
+  workflow_dispatch:
+    inputs:
+      N: {description: "clocks per run", default: "8192"}
+jobs:
+  ron:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - env: {SKY130PR: "${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr"}
+        run: |
+          for w in 4 8 16; do python3 sim/tg_ron.py $w; done | tee ron.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: coldsw-ron, path: ron.txt}
+  sw:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: ideal_tt_m40, c: tt, t: -40, a: "ideal_sw=1000"}
+          - {name: ideal_ss_m40, c: ss, t: -40, a: "ideal_sw=1000"}
+          - {name: s8_tt_m40,    c: tt, t: -40, a: "tg_scale=8"}
+          - {name: s8_ss_m40,    c: ss, t: -40, a: "tg_scale=8"}
+          - {name: s16_tt_m40,   c: tt, t: -40, a: "tg_scale=16"}
+          - {name: s16_ss_m40,   c: ss, t: -40, a: "tg_scale=16"}
+          - {name: v03s8_tt_m40, c: tt, t: -40, a: "tg_scale=8 vref=0.3 vin_amp=0.15"}
+          - {name: v03s8_ss_m40, c: ss, t: -40, a: "tg_scale=8 vref=0.3 vin_amp=0.15"}
+          - {name: gb04_tt_m40,  c: tt, t: -40, a: "gboost=0.4"}
+          - {name: gb04_ss_m40,  c: ss, t: -40, a: "gboost=0.4"}
+          - {name: s16_tt_27,    c: tt, t: 27,  a: "tg_scale=16"}
+          - {name: s16_ss_125,   c: ss, t: 125, a: "tg_scale=16"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "18000"
+          OMP_NUM_THREADS: "1"
+        run: |
+          mkdir -p out
+          # tg_scale default 4 unless the case sets it; cvcm 50 pF, StrongARM latch
+          A="${{ matrix.a }}"; case "$A" in *tg_scale=*) ;; *) A="tg_scale=4 $A";; esac
+          python3 sim/run_dsm2.py ${{ matrix.c }} ${{ inputs.N }} 3 out/${{ matrix.name }}.json osr=256 temp=${{ matrix.t }} cvcm=50e-12 real_latch=1 $A
+          python3 sim/find_glitch.py out/${{ matrix.name }}_bits.npy 3 16 | tee out/${{ matrix.name }}_glitch.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "coldsw-${{ matrix.name }}", path: out/}
+  collect:
+    needs: [sw]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: |
+          python3 - <<'P' | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob,json,os
+          print("| case | corner | T (C) | SNDR 2 kHz dB | out1 / out2 swing (Vref) | bit != feedback |\n|---|---|---|---|---|---|")
+          for f in sorted(glob.glob("res/*/*.json")):
+              r=json.load(open(f)); print(f"| {os.path.basename(f)[:-5]} | {r['corner']} | {r['temp']:.0f} | {r['SNDR_dB']:.1f} | {r['out1_swing_vref']:.2f} / {r['out2_swing_vref']:.2f} | {r.get('n_feedback_mismatch')} |")
+          P
+      - uses: actions/upload-artifact@v4
+        with: {name: coldsw-summary, path: summary.md}
