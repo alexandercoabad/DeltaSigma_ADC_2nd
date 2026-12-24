@@ -31,4 +31,9 @@ sndr = 10*np.log10(sig/noise); msk = t > skip*T
 res = dict(corner=corner, temp=temp, vdd=vdd, N=N, M=M, osr=osr, fclk=fclk, fin=fin, band_bins=nb, **kw, SNDR_dB=float(sndr), ENOB=float((sndr-1.76)/6.02),
            vcm=float(vcm[-1]), out1_min=float(o1[msk].min()), out1_max=float(o1[msk].max()), out2_min=float(o2[msk].min()), out2_max=float(o2[msk].max()),
            out1_swing_vref=float((o1[msk].max()-o1[msk].min())/2/kw.get('vref', 0.4)), out2_swing_vref=float((o2[msk].max()-o2[msk].min())/2/kw.get('vref', 0.4)), sim_s=round(time.time()-t0, 1), n_feedback_mismatch=n_mismatch, n_latch_midlevel=n_mid, mismatch_samples=[int(i) for i in np.nonzero(fb != bits)[0][:20]])
+# clipping / slew diagnostics (added 25 Dec): out1 and out2 sampled at the end of phase 2 (0.95 T); fraction of cycles inside 0.15 V of either rail; a 64-cycle full-resolution waveform is saved as *_wave.npz
+for nm, v in (('out1', o1), ('out2', o2)):
+    e = np.interp(idx + 0.55*T, t, v); res[nm + '_frac_low'] = float((e < 0.15).mean()); res[nm + '_frac_high'] = float((e > vdd - 0.15).mean()); res[nm + '_p01'] = float(np.percentile(e, 1)); res[nm + '_p99'] = float(np.percentile(e, 99))
+mid = (t > (skip + N//2)*T) & (t < (skip + N//2 + 64)*T)
+np.savez_compressed(outf.replace('.json', '_wave.npz'), t=t[mid], out1=o1[mid], out2=o2[mid], vcm=vcm[mid], dac=dacv[mid], q=q[mid])
 print(json.dumps(res)); json.dump(res, open(outf, 'w'), indent=1); np.save(outf.replace('.json', '_P.npy'), P); np.save(outf.replace('.json', '_bits.npy'), bits.astype(np.int8))
