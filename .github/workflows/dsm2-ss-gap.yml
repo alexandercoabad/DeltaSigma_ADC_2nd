@@ -1,0 +1,59 @@
+name: dsm2-ss-gap
+# Where do the 18 dB between tt/27 (84 dB) and ss/125 (66 dB after repairing the one metastable sample) come from?
+# The comparator gain is 30000 in every case (no mid-level latch samples, so no glitch). N = 8192 resolves the 2 kHz band (16 bins).
+# Discriminating cases (ss/125 unless noted):
+#   ref          4x switches, 50 pF on vcm                                          -> is the gap reproduced with a clean comparator?
+#   tt_ref       the same at tt/27                                                  -> control
+#   slow_clk     half the clock (512 kHz, OSR 128, same 2 kHz band)                 -> gap shrinks = settling / dynamic limit; unchanged = static (levels, gain, offsets)
+#   idealsw      ideal 1 kohm switches                                              -> switches (Ron at ss/125) or not
+#   ota2         second OTA 2x wider (ota_scale2=2)                                 -> second stage dynamic limit
+#   a_end        sampling phase ends earlier (a_end 0.40): more settling in phase 2 -> timing margin
+#   vref_small   vref 0.3 V, input 0.15 V                                           -> output swing / OTA large-signal limit (gain falls to 54 at out-vcm -0.4 V at ss/125)
+# Result: the table (SNDR, mismatch count, floors) in the run summary and artifact ss-gap-summary.
+on:
+  workflow_dispatch:
+    inputs:
+      N: {description: "clocks per run", default: "8192"}
+jobs:
+  gap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: ref,        corner: ss, temp: 125, fclk: 1.024e6, osr: 256, args: "tg_scale=4 cvcm=50e-12 comp_gain=30000"}
+          - {name: tt_ref,     corner: tt, temp: 27,  fclk: 1.024e6, osr: 256, args: "tg_scale=4 cvcm=50e-12 comp_gain=30000"}
+          - {name: slow_clk,   corner: ss, temp: 125, fclk: 0.512e6, osr: 128, args: "tg_scale=4 cvcm=50e-12 comp_gain=30000"}
+          - {name: idealsw,    corner: ss, temp: 125, fclk: 1.024e6, osr: 256, args: "tg_scale=4 cvcm=50e-12 comp_gain=30000 ideal_sw=1000"}
+          - {name: ota2,       corner: ss, temp: 125, fclk: 1.024e6, osr: 256, args: "tg_scale=4 cvcm=50e-12 comp_gain=30000 ota_scale2=2"}
+          - {name: a_end,      corner: ss, temp: 125, fclk: 1.024e6, osr: 256, args: "tg_scale=4 cvcm=50e-12 comp_gain=30000 a_end=0.40 b_end=0.43"}
+          - {name: vref_small, corner: ss, temp: 125, fclk: 1.024e6, osr: 256, args: "tg_scale=4 cvcm=50e-12 comp_gain=30000 vref=0.3 vin_amp=0.15"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "18000"
+          OMP_NUM_THREADS: "1"
+        run: |
+          mkdir -p out
+          python3 sim/run_dsm2.py ${{ matrix.corner }} ${{ inputs.N }} 3 out/${{ matrix.name }}.json osr=${{ matrix.osr }} fclk=${{ matrix.fclk }} temp=${{ matrix.temp }} ${{ matrix.args }}
+          python3 sim/find_glitch.py out/${{ matrix.name }}_bits.npy 3 16 | tee out/${{ matrix.name }}_glitch.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "gap-${{ matrix.name }}", path: out/}
+  collect:
+    needs: [gap]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: python3 sim/summarize_ss.py res | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: ss-gap-summary, path: summary.md}
