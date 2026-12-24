@@ -1,0 +1,19 @@
+"""Table for the dsm2-gap workflow: SNDR, ENOB, harmonics and in-band floor per (corner, temperature), from run_dsm2 JSONs and their *_bits.npy.
+usage: python3 sim/summarize_gap.py DIR"""
+import sys, os, glob, json, numpy as np
+rows = []
+for f in sorted(glob.glob(os.path.join(sys.argv[1], '**', '*.json'), recursive=True)):
+    d = json.load(open(f)); bf = f[:-5] + '_bits.npy'
+    if 'SNDR_dB' not in d: continue
+    h2 = h3 = fl = float('nan')
+    if os.path.exists(bf):
+        b = np.load(bf).astype(float); N = len(b); M = int(d.get('M', 3)); w = np.hanning(N+1)[:-1]; P = np.abs(np.fft.rfft((b-b.mean())*w))**2; P[0] = 0
+        sig = P[M-3:M+4].sum(); nb = int(d.get('band_bins', 16)); hd = lambda k: 10*np.log10(max(P[k*M-1:k*M+2].sum(), 1e-30)/sig)
+        h2, h3 = hd(2), hd(3); m = np.ones(nb+1, bool); m[0] = False
+        for k in (1, 2, 3, 4, 5): m[max(k*M-1, 0):min(k*M+2, nb+1)] = False
+        fl = 10*np.log10(P[:nb+1][m].sum()/sig)
+    rows.append((d['corner'], d['temp'], d['SNDR_dB'], d['ENOB'], h2, h3, fl, d.get('n_feedback_mismatch', ''), d.get('out1_swing_vref', ''), d.get('out2_swing_vref', '')))
+print('| corner | T (C) | SNDR (dB) | ENOB | HD2 (dBc) | HD3 (dBc) | in-band floor excl. harmonics (dBc) | mismatches | out1 / out2 swing (Vref) |\n|---|---|---|---|---|---|---|---|---|')
+for r in sorted(rows, key=lambda r: (r[0], r[1])):
+    print(f'| {r[0]} | {r[1]:g} | {r[2]:.1f} | {r[3]:.2f} | {r[4]:.1f} | {r[5]:.1f} | {r[6]:.1f} | {r[7]} | {r[8]:.2f} / {r[9]:.2f} |' if r[8] != '' else f'| {r[0]} | {r[1]:g} | {r[2]:.1f} | {r[3]:.2f} | {r[4]:.1f} | {r[5]:.1f} | {r[6]:.1f} | {r[7]} | |')
+print('\nSame loop at every row (N = 8192, tone 375 Hz, 4x switches, 50 pF on vcm, StrongARM latch, noiseless). Process and temperature are varied separately: if the gap follows the temperature column, it is temperature (OTA gain, leakage, switch resistance); if it follows the process column, it is the slow devices.')
