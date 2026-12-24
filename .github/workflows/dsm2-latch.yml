@@ -1,0 +1,57 @@
+name: dsm2-latch
+# The 2nd-order loop with a TRANSISTOR-LEVEL comparator (sim/dsm2_sc.py, real_latch=1): StrongARM dynamic latch (clock 'pl', 0.10 to 0.20 T) + NAND SR hold + the two inverters.
+# Replaces the behavioural tanh comparator. Cases: three corners, and comparator offset at ss/125 (lat_vos, V in series with the out2 input).
+# Read per case: SNDR_dB (2 kHz band, JSON), n_feedback_mismatch (must be 0), n_latch_midlevel, find_glitch output, and the summary table.
+on:
+  workflow_dispatch:
+    inputs:
+      N: {description: "clocks per run", default: "8192"}
+jobs:
+  latch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: tt_27,        corner: tt, temp: 27,  vos: "0"}
+          - {name: ss_125,       corner: ss, temp: 125, vos: "0"}
+          - {name: ff_m40,       corner: ff, temp: -40, vos: "0"}
+          - {name: ss_125_p20mV, corner: ss, temp: 125, vos: "0.02"}
+          - {name: ss_125_m20mV, corner: ss, temp: 125, vos: "-0.02"}
+          - {name: ss_125_p50mV, corner: ss, temp: 125, vos: "0.05"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "18000"
+          OMP_NUM_THREADS: "1"
+        run: |
+          mkdir -p out
+          python3 sim/run_dsm2.py ${{ matrix.corner }} ${{ inputs.N }} 3 out/${{ matrix.name }}.json osr=256 temp=${{ matrix.temp }} tg_scale=4 cvcm=50e-12 real_latch=1 lat_vos=${{ matrix.vos }}
+          python3 sim/find_glitch.py out/${{ matrix.name }}_bits.npy 3 16 | tee out/${{ matrix.name }}_glitch.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "latch-${{ matrix.name }}", path: out/}
+  collect:
+    needs: [latch]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: |
+          python3 sim/summarize_ss.py res | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+          python3 - <<'P' | tee -a summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob,json
+          print("\n| case | SNDR 2 kHz dB | ENOB | bit != feedback | mid-level | out1/out2 swing (Vref) |\n|---|---|---|---|---|---|")
+          for f in sorted(glob.glob("res/*/*.json")):
+              r=json.load(open(f)); print(f"| {f.split('/')[1]} | {r['SNDR_dB']:.1f} | {r['ENOB']:.2f} | {r.get('n_feedback_mismatch')} | {r.get('n_latch_midlevel')} | {r['out1_swing_vref']:.2f} / {r['out2_swing_vref']:.2f} |")
+          P
+      - uses: actions/upload-artifact@v4
+        with: {name: latch-summary, path: summary.md}
