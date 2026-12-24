@@ -1,0 +1,67 @@
+name: dsm2-cold
+# The cold corners fail because the self-biased OTA's current collapses (tt/-40 13 uA, ss/-40 7 uA; 45 uA at 27 C, 112 uA at tt/125) and the loop no longer settles (docs/GAP_FINDING.md).
+# Sizing alone scales the current at all temperatures by the same factor (DC check, sim/ota_gain.py: 2x width gives 25 / 14 uA at tt/-40 / ss/-40 and 206 uA at tt/125; shorter L cuts the gain from 116 to 71), so the spread of about 16x stays.
+# This run tests whether a wider core (OTA_WP = OTA_WN = 40 or 80 um, both OTAs and the vcm replica) fixes the cold corners and what it does at 27 C and 125 C (regression), with Vref 0.4 V and with Vref 0.3 V.
+# Read: SNDR_dB, mismatch (0), swing, and the DC supply-current line of each job (the loop run does not report supply current).
+on:
+  workflow_dispatch:
+    inputs:
+      N: {description: "clocks per run", default: "8192"}
+jobs:
+  cold:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: w2_tt_m40,     c: tt, t: -40, w: "40", a: ""}
+          - {name: w2_ss_m40,     c: ss, t: -40, w: "40", a: ""}
+          - {name: w4_tt_m40,     c: tt, t: -40, w: "80", a: ""}
+          - {name: w4_ss_m40,     c: ss, t: -40, w: "80", a: ""}
+          - {name: w2v03_tt_m40,  c: tt, t: -40, w: "40", a: "vref=0.3 vin_amp=0.15"}
+          - {name: w2v03_ss_m40,  c: ss, t: -40, w: "40", a: "vref=0.3 vin_amp=0.15"}
+          - {name: w4v03_ss_m40,  c: ss, t: -40, w: "80", a: "vref=0.3 vin_amp=0.15"}
+          - {name: w2_tt_27,      c: tt, t: 27,  w: "40", a: ""}
+          - {name: w2_ss_125,     c: ss, t: 125, w: "40", a: ""}
+          - {name: w2v03_ss_125,  c: ss, t: 125, w: "40", a: "vref=0.3 vin_amp=0.15"}
+          - {name: w4_tt_27,      c: tt, t: 27,  w: "80", a: ""}
+          - {name: w4v03_ss_125,  c: ss, t: 125, w: "80", a: "vref=0.3 vin_amp=0.15"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "18000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: ${{ matrix.w }}
+          OTA_WN: ${{ matrix.w }}
+        run: |
+          mkdir -p out
+          python3 sim/ota_gain.py ${{ matrix.c }}:${{ matrix.t }} | tee out/${{ matrix.name }}_ota.txt
+          python3 sim/run_dsm2.py ${{ matrix.c }} ${{ inputs.N }} 3 out/${{ matrix.name }}.json osr=256 temp=${{ matrix.t }} tg_scale=4 cvcm=50e-12 real_latch=1 ${{ matrix.a }}
+          python3 sim/find_glitch.py out/${{ matrix.name }}_bits.npy 3 16 | tee out/${{ matrix.name }}_glitch.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "cold-${{ matrix.name }}", path: out/}
+  collect:
+    needs: [cold]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: |
+          python3 - <<'P' | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob,json,ast,os
+          print("| case | corner | T (C) | OTA width (um) | Vref | SNDR 2 kHz dB | OTA gain / Iq (DC) | out1 / out2 swing (Vref) | bit != feedback |\n|---|---|---|---|---|---|---|---|---|")
+          for f in sorted(glob.glob("res/*/*.json")):
+              r=json.load(open(f)); name=os.path.basename(f)[:-5]
+              try: d=ast.literal_eval(open(f[:-5]+"_ota.txt").read().strip().splitlines()[-1]); ota=f"{d['gain_at_out_eq_vcm']:.0f} / {d['Iq_uA']:.0f} uA"
+              except Exception: ota="n/a"
+              print(f"| {name} | {r['corner']} | {r['temp']:.0f} | {'80' if name.startswith('w4') else '40'} | {r.get('vref',0.4)} | {r['SNDR_dB']:.1f} | {ota} | {r['out1_swing_vref']:.2f} / {r['out2_swing_vref']:.2f} | {r.get('n_feedback_mismatch')} |")
+          P
+      - uses: actions/upload-artifact@v4
+        with: {name: cold-summary, path: summary.md}
