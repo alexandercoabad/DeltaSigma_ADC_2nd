@@ -1,0 +1,74 @@
+name: dsm2-sscold
+# ss/-40 stays at 30 to 42 dB with ideal switches (34.1), 16x switches (32.2), a wider OTA (41) and Vref 0.3 V (42.2), so the switches are not its cause. The first integrator swings 1.7 to 2.0 Vref (about 0.7 to 0.8 V amplitude) around vcm = 0.66 V,
+# i.e. it reaches the ground rail. This run looks at WHY: does out1 clip, slew, or is the loop already lost? Every run saves per-cycle statistics (fraction of cycles within 0.15 V of a rail, 1st and 99th percentile of out1/out2)
+# and a 64-cycle full-resolution waveform (*_wave.npz: t, out1, out2, vcm, dac, q).
+# All cases: 16x switches, 50 pF vcm, StrongARM latch, noiseless, N = 8192.
+#   base      20 um OTA, 1.024 MHz, input 0.2 V (reference, should reproduce 32.2 dB at ss/-40)
+#   in01      same with input 0.1 V (half the swing: does the loop recover if it does not reach the rail?)
+#   w80       OTA core 80 um (hdr/ftr unchanged)
+#   w80big    OTA core 80 um, header 240 um, footer 80 um (in case the header/footer limit the slew current)
+#   clk05     0.512 MHz clock
+#   clk05in01 0.512 MHz and input 0.1 V
+#   ttw80     tt/-40 with the 80 um OTA (tt/-40 is 10 dB below tt/27 even with ideal switches)
+#   ttclk05   tt/-40 at 0.512 MHz
+on:
+  workflow_dispatch:
+    inputs:
+      N: {description: "clocks per run", default: "8192"}
+jobs:
+  sim:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: base_ss,      c: ss, w: "20", h: "60",  f: "20", a: "vin_amp=0.2"}
+          - {name: in01_ss,      c: ss, w: "20", h: "60",  f: "20", a: "vin_amp=0.1"}
+          - {name: w80_ss,       c: ss, w: "80", h: "60",  f: "20", a: "vin_amp=0.2"}
+          - {name: w80big_ss,    c: ss, w: "80", h: "240", f: "80", a: "vin_amp=0.2"}
+          - {name: clk05_ss,     c: ss, w: "20", h: "60",  f: "20", a: "vin_amp=0.2 fclk=0.512e6"}
+          - {name: clk05in01_ss, c: ss, w: "20", h: "60",  f: "20", a: "vin_amp=0.1 fclk=0.512e6"}
+          - {name: w80_tt,       c: tt, w: "80", h: "60",  f: "20", a: "vin_amp=0.2"}
+          - {name: clk05_tt,     c: tt, w: "20", h: "60",  f: "20", a: "vin_amp=0.2 fclk=0.512e6"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "18000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: ${{ matrix.w }}
+          OTA_WN: ${{ matrix.w }}
+          OTA_HDR: ${{ matrix.h }}
+          OTA_FTR: ${{ matrix.f }}
+        run: |
+          mkdir -p out
+          python3 sim/run_dsm2.py ${{ matrix.c }} ${{ inputs.N }} 3 out/${{ matrix.name }}.json osr=256 temp=-40 cvcm=50e-12 real_latch=1 tg_scale=16 ${{ matrix.a }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "sscold-${{ matrix.name }}", path: out/}
+  collect:
+    needs: [sim]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: pip install numpy
+      - run: |
+          python3 - <<'P' | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob,json,os
+          print("| case | corner | fclk MHz | SNDR 2 kHz dB | out1 min / max (V) | out1 frac low / high rail | out1 p1 / p99 (V) | out2 min / max (V) | out2 frac low / high | bit != feedback |\n|---|---|---|---|---|---|---|---|---|---|")
+          for f in sorted(glob.glob("res/*/*.json")):
+              r=json.load(open(f)); n=os.path.basename(f)[:-5]
+              print(f"| {n} | {r['corner']} | {r['fclk']/1e6:.3f} | {r['SNDR_dB']:.1f} | {r['out1_min']:.2f} / {r['out1_max']:.2f} | {r['out1_frac_low']:.3f} / {r['out1_frac_high']:.3f} | {r['out1_p01']:.2f} / {r['out1_p99']:.2f} | {r['out2_min']:.2f} / {r['out2_max']:.2f} | {r['out2_frac_low']:.3f} / {r['out2_frac_high']:.3f} | {r.get('n_feedback_mismatch')} |")
+          P
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sscold-summary
+          path: |
+            summary.md
+            res/*/*_wave.npz
