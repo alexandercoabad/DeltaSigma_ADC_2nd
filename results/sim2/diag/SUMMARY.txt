@@ -1,0 +1,19 @@
+run       case                                                     HD2     HD3   out1 pk   out2 pk
+(units: dBc; peak swing in Vref)
+base      all switches real, 2x width (tg_scale 2)               -51.7   -56.4      1.21      0.69
+tg1       all real, 1x                                           -53.0   -73.3      0.97      0.70
+tg4       all real, 4x                                           -40.5   -43.6      1.48      0.73
+tg8       all real, 8x                                           -39.1   -38.3      1.89      0.86
+idealsw   all switches ideal (1 kohm)                            -74.8   -79.8      1.05      0.68
+r_sin     only the input sampling switch real (2x)               -74.2   -79.6      1.09      0.70
+r_top     only top-plate switches st1, st2 real (2x)             -73.2   -82.4      1.04      0.67
+r_dac     only DAC mux, bottom switch sb2, latch real (2x)       -79.6   -81.6      1.00      0.69
+r_A       sin + st1 + st2 real (2x)                              -51.6   -55.5      1.20      0.68
+r_B       all real except sin (2x)                               -76.7   -89.9      1.03      0.69
+r_C       sin + DAC group real (2x)                              -59.7   -59.5      1.03      0.69
+s8_nosin  all real except sin, 8x                                -69.9   -82.7      1.19      0.75
+s8_A      sin + st1 + st2 real, 8x                               -39.4   -38.3      1.91      0.87
+w_sin4    all 1x except sin 4x                                   -64.6   -56.7      1.05      0.68
+w_top4    all 1x except st1, st2 4x                              -54.4   -58.2      0.96      0.67
+w_st2x4   all 1x except st2 4x                                   -58.5   -77.6      0.95      0.67
+behavioural (no noise, gain 117, a1 .35 a2 .5 sat 1): HD2 -83.7 HD3 -79.8
