@@ -7,6 +7,9 @@ on:
       N:
         description: "clocks per run for the corners job (8192 = 2 kHz band resolved, about 10 min on a fast runner; 2048 = quick, use the HD columns)"
         default: "8192"
+      N_sweep:
+        description: "clocks per run for the cvcm and width sweeps (2048 = quick, read the HD columns; 8192 = SNDR resolved, about 10 min each)"
+        default: "2048"
       cvcm_pF:
         description: "vcm decoupling capacitor (pF) used in the corners and width jobs"
         default: "50"
@@ -57,7 +60,7 @@ jobs:
           OMP_NUM_THREADS: "1"
         run: |
           mkdir -p out
-          python3 sim/run_dsm2.py tt 2048 3 out/cvcm_${{ matrix.cvcm }}pF.json osr=256 tg_scale=${{ inputs.tg_scale }} cvcm=${{ matrix.cvcm }}e-12
+          python3 sim/run_dsm2.py tt ${{ inputs.N_sweep }} 3 out/cvcm_${{ matrix.cvcm }}pF.json osr=256 tg_scale=${{ inputs.tg_scale }} cvcm=${{ matrix.cvcm }}e-12
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: "cvcm-${{ matrix.cvcm }}", path: out/}
@@ -79,7 +82,7 @@ jobs:
           OMP_NUM_THREADS: "1"
         run: |
           mkdir -p out
-          python3 sim/run_dsm2.py tt 2048 3 out/width_x${{ matrix.tg }}.json osr=256 tg_scale=${{ matrix.tg }} cvcm=${{ inputs.cvcm_pF }}e-12
+          python3 sim/run_dsm2.py tt ${{ inputs.N_sweep }} 3 out/width_x${{ matrix.tg }}.json osr=256 tg_scale=${{ matrix.tg }} cvcm=${{ inputs.cvcm_pF }}e-12
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: "width-${{ matrix.tg }}", path: out/}
