@@ -23,7 +23,7 @@ def phases(T, vdd, a_end=0.44, b_end=0.47, p2_start=0.52):
     return s
 
 def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12, rleak=1e10, vref=0.4, vin_amp=0.2, fin=375.0,
-            comp_gain=30000.0, tg_scale=2.0, vin_levels=None, hold_cycles=1024, ota_scale2=1.0, ideal_sw=0.0, ideal_ota=0.0, cvcm=0.0, a_end=0.44, b_end=0.47, p2_start=0.52):
+            comp_gain=30000.0, tg_scale=2.0, vin_levels=None, hold_cycles=1024, ota_scale2=1.0, ideal_sw=0.0, ideal_ota=0.0, cvcm=0.0, real_latch=0.0, lat_vos=0.0, a_end=0.44, b_end=0.47, p2_start=0.52):
     # DEBUG options: ideal_sw = Ron in ohm of ideal voltage-controlled switches replacing every transmission gate (0 = real TGs);
     # ideal_ota = gain of an ideal inverting amplifier around vcm (soft limit +-0.9 V) replacing both OTAs (0 = real inverter OTAs)
     T = 1.0/fclk
@@ -63,6 +63,25 @@ def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12
     else:
         s += f"Bvin vin 0 V = v(vcm) + {vin_amp}*sin(2*3.14159265358979*{fin}*time)\n"
     s += f"Bvrp vrp 0 V = v(vcm) + {vref}\nBvrn vrn 0 V = v(vcm) - {vref}\n"
+    if real_latch:
+        # TRANSISTOR-LEVEL comparator (replaces tanh + hold switch): StrongARM dynamic latch, clocked by 'pl' (evaluate 0.10 T to 0.20 T, reset otherwise),
+        # then a NAND SR latch that holds the decision until the next evaluation, then the same two inverters. lp falls when out2 > vcm (+ decision).
+        # lat_vos = offset in V in series with the out2 input (comparator offset test). Kickback into out2 through the input gates is modelled; mismatch and noise are not.
+        m = amp_core.mos
+        s += (f"Vlos cin out2 {lat_vos}\n" if lat_vos else "Rlos cin out2 1\n")
+        s += m("lt",'n','ltail','pl','0','0',4.0,0.15) + m("l1",'n','lx1','cin','ltail','0',4.0,0.3) + m("l2",'n','lx2','vcm','ltail','0',4.0,0.3)
+        s += m("l3",'n','lp','ln','lx1','0',2.0,0.15) + m("l4",'n','ln','lp','lx2','0',2.0,0.15)
+        s += m("l5",'p','lp','ln','vdda','vdda',2.0,0.15) + m("l6",'p','ln','lp','vdda','vdda',2.0,0.15)
+        for nm, nd in (("l7","lp"),("l8","ln"),("l9","lx1"),("l10","lx2")): s += m(nm,'p',nd,'pl','vdda','vdda',1.0,0.15)
+        s += "Clp lp 0 5f\nCln ln 0 5f\n"
+        # NAND SR latch: sq = NAND(lp, sqb), sqb = NAND(ln, sq)
+        for out, a, b, tag in (("sq","lp","sqb","s1"),("sqb","ln","sq","s2")):
+            s += m(tag+"pa",'p',out,a,'vdda','vdda',2.0,0.15) + m(tag+"pb",'p',out,b,'vdda','vdda',2.0,0.15)
+            s += m(tag+"na",'n',out,a,f"{tag}m",'0',2.0,0.15) + m(tag+"nb",'n',f"{tag}m",b,'0','0',2.0,0.15)
+        s += "Bh h 0 V = v(sq)\n"
+        s += amp_core.mos("i1p",'p','qb','sq','vdda','vdda', 4.0, 0.5) + amp_core.mos("i1n",'n','qb','sq','0','0', 2.0, 0.5)
+        s += amp_core.mos("i2p",'p','q','qb','vdda','vdda', 4.0, 0.5) + amp_core.mos("i2n",'n','q','qb','0','0', 2.0, 0.5)
+        return s
     s += f"Bcmp cmp 0 V = {vdd}/2*(1+tanh({comp_gain}*(v(out2)-v(vcm))))\n"
     s += tg("lat","cmp","h","pl","plb")
     s += "Ch h 0 50f\n"
