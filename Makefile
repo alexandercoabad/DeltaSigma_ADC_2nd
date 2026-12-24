@@ -2,7 +2,7 @@
 # Layout, schematic and extraction targets are not wired up yet: see docs/REUSE_MAP.md and layout/README_1v8_origin.md.
 # Requirements: Python 3 (numpy), Icarus Verilog.
 _ := $(shell find $(CURDIR) -name '*.sh' ! -perm -u+x -exec chmod u+x {} + 2>/dev/null)
-.PHONY: behav settle osr256 cic3 test
+.PHONY: behav settle osr256 cic3 test reproduce
 behav:    ## OSR x Cs sweep and coefficient / swing / gain / reference-noise sweeps (about 15 s)
 	python3 model/sweeps/s1.py | tee model/results/results_behavioural.txt
 	python3 model/sweeps/s2.py | tee -a model/results/results_behavioural.txt
@@ -15,3 +15,5 @@ cic3:     ## CIC3 R = 256 RTL vs bit-exact model (Icarus), 16-bit code and its s
 	python3 model/run_check3.py results/cic3
 test: cic3
 	@echo "test: OK"
+reproduce: cic3 behav settle osr256   ## what CI runs (no PDK, about 3 min): CIC3 RTL bit-exact check, behavioural sweeps, settling, OSR 256 study + code width
+	@echo "reproduce: OK"
