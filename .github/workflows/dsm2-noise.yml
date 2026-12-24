@@ -1,0 +1,47 @@
+name: dsm2-noise
+# 2nd-order transistor-level loop WITH behavioural noise (sim/dsm2_sc.py: kT/C of both sampling capacitors, optional reference noise), several seeds per corner.
+# Default comparator: behavioural (comp_gain 30000), about 10 min per run; set real_latch to 1 for the StrongARM latch (hours, see dsm2-latch).
+# Read the table in the run summary: mean / min / max SNDR per corner over the seeds, mismatch count must be 0.
+on:
+  workflow_dispatch:
+    inputs:
+      N: {description: "clocks per run", default: "8192"}
+      nfac: {description: "kT/C noise factor (2 = sampled in both phases, 4 = pessimistic: adds OTA and switch noise)", default: "2"}
+      sref_uV: {description: "rms reference noise per clock in uV (0 = none; the behavioural study says keep it below about 100)", default: "0"}
+      real_latch: {description: "1 = transistor-level StrongARM comparator (much slower)", default: "0"}
+jobs:
+  noise:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        corner: [{c: tt, t: 27}, {c: ss, t: 125}, {c: ff, t: -40}]
+        seed: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "18000"
+          OMP_NUM_THREADS: "1"
+        run: |
+          mkdir -p out
+          python3 sim/run_dsm2.py ${{ matrix.corner.c }} ${{ inputs.N }} 3 out/${{ matrix.corner.c }}_${{ matrix.corner.t }}_s${{ matrix.seed }}.json osr=256 temp=${{ matrix.corner.t }} tg_scale=4 cvcm=50e-12 nfac=${{ inputs.nfac }} sref=${{ inputs.sref_uV }}e-6 seed=${{ matrix.seed }} real_latch=${{ inputs.real_latch }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "noise-${{ matrix.corner.c }}-s${{ matrix.seed }}", path: out/}
+  collect:
+    needs: [noise]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: python3 sim/summarize_noise.py res | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: noise-summary, path: summary.md}
