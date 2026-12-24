@@ -1,3 +1,19 @@
+# RESOLUTION (24 Dec, `dsm2-ss-gap`, N = 8192, comparator gain 30000): there is no ss/125 gap
+
+With the comparator gain raised from 300 to 30000 the ss/125 loop is the same as tt/27 within the scatter of the test:
+
+| case | N+D to bin 64 | floor 8-16 | floor 16-32 | HD2 | HD3 | bit != feedback / mid-level |
+|---|---|---|---|---|---|---|
+| ss/125 ref (4x, 50 pF) | 67.7 | -77.4 | -65.3 | -72.6 | -86.1 | 0 / 1 |
+| tt/27 ref | 68.5 | -77.9 | -65.1 | -78.3 | -93.4 | 0 / 1 |
+| ss/125 half clock, ideal switches, 2x second OTA, earlier sampling end, smaller Vref | 67.3 to 69.3 | -76.9 to -78.8 | -65.0 to -67.5 | -72.3 to -75.6 | -84.4 to -90.0 | 0 / 0 to 4 |
+
+* All seven cases agree. Neither settling (half clock), the switches (ideal Ron), the second OTA nor the output swing changes anything, so none of them was limiting. The earlier 50.5 dB (and the 66.2 dB after repairing one bit) came from the behavioural comparator (gain 300, no regeneration), not from the circuit.
+* Mismatches between the bit and the feedback: 0 in all cases. The single mid-level latch samples left (0 to 4 of 8192) all resolved the same way for the decimator and the DAC.
+* Only HD2 differs a little (-72.6 at ss/125 against -78.3 at tt); single bins carry +-5 dB, so this is not a finding. The 2 kHz SNDR values are in the run JSON files (not in the summary table): quote those, with the mismatch count.
+* `sim/dsm2_sc.py` now defaults to `comp_gain = 30000`. The `sim/ota_gain.py` check (OTA DC gain 98 at ss/125 against 116 at tt) is consistent with this.
+* Open, not shown: the real comparator/latch of the chip (offset, metastability) is not modelled; a regenerative latch is still needed in the design.
+
 # ss/125 C corner: the 50.5 dB record was one metastable comparator sample (root cause found 24 Dec)
 
 **Result.** The ss/125 N = 8192 run (50.5 dB) contains a single bad sample, number 2529 of the analysed record. At that clock the comparator input out2 - vcm is -5.6 mV at 0.15 T and -0.6 mV at 0.20 T, when the latch closes. The behavioural comparator (`tanh`, gain 300, `dsm2_sc.py`) has no regeneration, so the latch node `h` holds a mid-level 0.76 V. The bit buffer then reads it as low (q = 0.018 V, the bit the decimator sees, -1) while the DAC multiplexer is only partly switched (dac = 0.967 V against 0.317 / 1.119 V for a clean -1 / +1, so the feedback is about +0.6). One sample where the output bit and the feedback disagree by about 1.6 is a spectral impulse: a flat floor of -60.5 dBc per N = 8192 bin, with a perfectly linear phase (residual 0.045 rad) that places it at sample 2528.8.

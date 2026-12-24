@@ -23,7 +23,7 @@ def phases(T, vdd, a_end=0.44, b_end=0.47, p2_start=0.52):
     return s
 
 def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12, rleak=1e10, vref=0.4, vin_amp=0.2, fin=375.0,
-            comp_gain=300.0, tg_scale=2.0, vin_levels=None, hold_cycles=1024, ota_scale2=1.0, ideal_sw=0.0, ideal_ota=0.0, cvcm=0.0, a_end=0.44, b_end=0.47, p2_start=0.52):
+            comp_gain=30000.0, tg_scale=2.0, vin_levels=None, hold_cycles=1024, ota_scale2=1.0, ideal_sw=0.0, ideal_ota=0.0, cvcm=0.0, a_end=0.44, b_end=0.47, p2_start=0.52):
     # DEBUG options: ideal_sw = Ron in ohm of ideal voltage-controlled switches replacing every transmission gate (0 = real TGs);
     # ideal_ota = gain of an ideal inverting amplifier around vcm (soft limit +-0.9 V) replacing both OTAs (0 = real inverter OTAs)
     T = 1.0/fclk
