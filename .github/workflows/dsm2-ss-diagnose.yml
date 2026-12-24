@@ -1,0 +1,61 @@
+name: dsm2-ss-diagnose
+# Why does the 2nd-order loop fall from 84 dB (tt/27) to 50 dB (ss/125)? Manual start. Each job is one ss/125 run of the transistor-level loop
+# (sim/dsm2_sc.py, N = 2048 by default: read the HD columns, not SNDR; the 2 kHz band is only 4 bins at N = 2048).
+# Cases isolate: switch Ron (ideal switches, wider switches), the vcm node (bigger decoupling capacitor), the OTA (ideal OTA), the input and top-plate switches alone (REALSW), amplitude dependence.
+on:
+  workflow_dispatch:
+    inputs:
+      N:
+        description: "clocks per run (2048 = about 2 to 8 min at ss/125; 8192 resolves the band, about 10 min or more)"
+        default: "2048"
+      corner:
+        description: "corner (ss = slow, hot; tt/ff for a control run)"
+        default: "ss"
+      temp:
+        description: "temperature in C"
+        default: "125"
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: ref_x4_c50,     args: "tg_scale=4 cvcm=50e-12",                          realsw: ""}
+          - {name: idealsw,        args: "tg_scale=4 cvcm=50e-12 ideal_sw=1000",            realsw: ""}
+          - {name: idealota,       args: "tg_scale=4 cvcm=50e-12 ideal_ota=117",            realsw: ""}
+          - {name: x8_c50,         args: "tg_scale=8 cvcm=50e-12",                          realsw: ""}
+          - {name: x16_c50,        args: "tg_scale=16 cvcm=50e-12",                         realsw: ""}
+          - {name: x4_c200,        args: "tg_scale=4 cvcm=200e-12",                         realsw: ""}
+          - {name: x4_c50_amp0p1,  args: "tg_scale=4 cvcm=50e-12 vin_amp=0.1",              realsw: ""}
+          - {name: only_sin_st,    args: "tg_scale=4 cvcm=50e-12 ideal_sw=1000",            realsw: "sin,st1,st2"}
+          - {name: only_dac,       args: "tg_scale=4 cvcm=50e-12 ideal_sw=1000",            realsw: "sb2,dp,dn,lat"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "8000"
+          OMP_NUM_THREADS: "1"
+          REALSW: ${{ matrix.realsw }}
+        run: |
+          mkdir -p out
+          python3 sim/run_dsm2.py ${{ inputs.corner }} ${{ inputs.N }} 3 out/${{ matrix.name }}.json osr=256 temp=${{ inputs.temp }} ${{ matrix.args }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "diag-${{ matrix.name }}", path: out/}
+  collect:
+    needs: [diag]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res, merge-multiple: false}
+      - run: python3 sim/summarize_ss.py res | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: ss-diagnose-summary, path: summary.md}
