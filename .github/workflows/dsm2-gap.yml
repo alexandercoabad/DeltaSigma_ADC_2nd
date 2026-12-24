@@ -1,0 +1,47 @@
+name: dsm2-gap
+# Why is SS/125 about 5 dB below TT? Runs the same loop (StrongARM latch, noiseless, 4x switches, 50 pF on vcm) at every pairing of process (tt, ss) and temperature (-40, 27, 125),
+# plus the OTA's own DC gain at each pairing. Read the table in the run summary: does the SNDR follow the process or the temperature?
+on:
+  workflow_dispatch:
+    inputs:
+      N: {description: "clocks per run", default: "8192"}
+      real_latch: {description: "1 = StrongARM latch (as in dsm2-latch), 0 = behavioural comparator gain 30000", default: "1"}
+jobs:
+  gap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        pt: [{c: tt, t: 27}, {c: tt, t: 125}, {c: tt, t: -40}, {c: ss, t: 27}, {c: ss, t: 125}, {c: ss, t: -40}]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "18000"
+          OMP_NUM_THREADS: "1"
+        run: |
+          mkdir -p out
+          python3 sim/ota_gain.py ${{ matrix.pt.c }}:${{ matrix.pt.t }} | tee out/ota_${{ matrix.pt.c }}_${{ matrix.pt.t }}.txt
+          python3 sim/run_dsm2.py ${{ matrix.pt.c }} ${{ inputs.N }} 3 out/${{ matrix.pt.c }}_${{ matrix.pt.t }}.json osr=256 temp=${{ matrix.pt.t }} tg_scale=4 cvcm=50e-12 real_latch=${{ inputs.real_latch }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "gap-${{ matrix.pt.c }}-${{ matrix.pt.t }}", path: out/}
+  collect:
+    needs: [gap]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: |
+          python3 sim/summarize_gap.py res | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+          echo; echo "OTA DC gain (closed-loop operating point):"; cat res/*/ota_*.txt | tee -a ota.txt
+          { echo; echo '```'; cat ota.txt; echo '```'; } >> summary.md; { echo; echo '```'; cat ota.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: gap-summary, path: summary.md}
