@@ -10,15 +10,39 @@ outf = sys.argv[4] if len(sys.argv) > 4 else 'dsm2_result.json'
 kw = {k: float(v) for k, v in (a.split('=') for a in sys.argv[5:])}
 temp = kw.pop('temp', 27.0); vdd = kw.pop('vdd', 1.8); osr = int(kw.pop('osr', 256)); fclk = kw.pop('fclk', 1.024e6); skip = int(kw.pop('skip', 128))
 reltol = float(kw.pop('reltol', 1e-4)); abstol = float(kw.pop('abstol', 1e-13)); vntol = float(kw.pop('vntol', 1e-7)); dtdiv = float(kw.pop('dtdiv', 200))   # simulator accuracy (added 25 Dec): defaults are the values used so far
+method = int(kw.pop('method', 0)); itl4 = int(kw.pop('itl4', 0)); gmin = kw.pop('gmin', 0.0)      # 26 Dec: method 0 = gear (default so far), 1 = trapezoidal; itl4 / gmin 0 = ngspice default
 fin = M*fclk/N; T = 1/fclk; ncyc = N + skip + 2
-body = dsm2_sc.netlist(fclk=fclk, vdd=vdd, fin=fin, ncyc=ncyc, **kw) + f"""
-.options method=gear reltol={reltol:g} abstol={abstol:g} vntol={vntol:g}
+netl = dsm2_sc.netlist(fclk=fclk, vdd=vdd, fin=fin, ncyc=ncyc, **kw)
+# 26 Dec: ngspice can stop early ("timestep too small") and the old script then padded the rest of the record with the last value (np.interp holds it), which looked like a loop stuck at -1 for the rest of the
+# run (ss/-40, tone bin 7, seed 1: the data end at clock 3983.47 of 8322). The run is now checked for completeness; an incomplete run is repeated with the next solver setting of the ladder below and, if all
+# fail, reported as SIM_ABORTED instead of being analysed. A key=val given on the command line (method, reltol, itl4, gmin, dtdiv) sets the FIRST attempt; later attempts use the ladder.
+LADDER = [dict(method=method, reltol=reltol, itl4=itl4, gmin=gmin, dtdiv=dtdiv),
+          dict(method=0, reltol=reltol, itl4=100, gmin=1e-11, dtdiv=dtdiv),
+          dict(method=1, reltol=reltol, itl4=0, gmin=0.0, dtdiv=dtdiv),
+          dict(method=0, reltol=2e-4, itl4=100, gmin=1e-11, dtdiv=400.0)]
+if os.environ.get('NO_RETRY'): LADDER = LADDER[:1]
+t0 = time.time(); attempts = []; complete = False
+for att, L in enumerate(LADDER, start=1):
+    opt = (f"method=gear " if L['method'] == 0 else "") + f"reltol={L['reltol']:g} abstol={abstol:g} vntol={vntol:g}" + (f" itl4={L['itl4']}" if L['itl4'] else "") + (f" gmin={L['gmin']:g}" if L['gmin'] else "")
+    body = netl + f"""
+.options {opt}
 .control
-tran {T/dtdiv:.6g} {ncyc*T:.6g} 0 {T/dtdiv:.6g}
+tran {T/L['dtdiv']:.6g} {ncyc*T:.6g} 0 {T/L['dtdiv']:.6g}
 wrdata OUT v(q) v(out1) v(out2) v(vcm) v(dac) v(h) i(Vdda)
 .endc
 """
-t0 = time.time(); a, so = simlib.run(body, corner=corner, temp=temp, tag='dsm2', timeout=int(os.environ.get('SIMTIMEOUT', 3000)))
+    try:
+        a, so = simlib.run(body, corner=corner, temp=temp, tag='dsm2', timeout=int(os.environ.get('SIMTIMEOUT', 3000)))
+        end_clock = float(a[-1, 0]/T)
+    except Exception as e:
+        a, so, end_clock = None, str(e)[-300:], 0.0
+    complete = a is not None and end_clock >= skip + N + 1
+    attempts.append(dict(opt=opt, end_clock=round(end_clock, 2), complete=bool(complete)))
+    print(f"attempt {att}: {opt}: simulation ended at clock {end_clock:.2f} of {ncyc} -> {'complete' if complete else 'INCOMPLETE'}", flush=True)
+    if complete: break
+if not complete:
+    res = dict(corner=corner, temp=temp, N=N, M=M, SIM_ABORTED=True, sim_attempts=attempts, **kw)
+    json.dump(res, open(outf, 'w'), indent=1); print(json.dumps(res)); sys.exit(3)
 t = a[:, 0]; q = a[:, 1]; o1 = a[:, 3]; o2 = a[:, 5]; vcm = a[:, 7]; dacv = a[:, 9]; hv = a[:, 11]; idd = -a[:, 13]   # supply current of Vdda (OTAs, vcm replica, latch; the ideal clock pulses are not on this supply)
 idx = (np.arange(skip, skip+N) + 0.4)*T
 bits = np.where(np.interp(idx, t, q) > vdd/2, 1.0, -1.0)
@@ -36,7 +60,7 @@ def _sndr(xx):
 P, sndr = _sndr(bits - (bits*w).sum()/w.sum()); _, sndr_plainmean = _sndr(bits - bits.mean()); msk = t > skip*T
 res = dict(corner=corner, temp=temp, vdd=vdd, N=N, M=M, osr=osr, fclk=fclk, fin=fin, band_bins=nb, reltol=reltol, dtdiv=dtdiv, **kw, SNDR_dB=float(sndr), SNDR_plainmean_dB=float(sndr_plainmean), ENOB=float((sndr-1.76)/6.02),
            vcm=float(vcm[-1]), out1_min=float(o1[msk].min()), out1_max=float(o1[msk].max()), out2_min=float(o2[msk].min()), out2_max=float(o2[msk].max()),
-           out1_swing_vref=float((o1[msk].max()-o1[msk].min())/2/kw.get('vref', 0.4)), out2_swing_vref=float((o2[msk].max()-o2[msk].min())/2/kw.get('vref', 0.4)), sim_s=round(time.time()-t0, 1), n_feedback_mismatch=n_mismatch, n_latch_midlevel=n_mid, mismatch_samples=[int(i) for i in np.nonzero(fb != bits)[0][:20]])
+           out1_swing_vref=float((o1[msk].max()-o1[msk].min())/2/kw.get('vref', 0.4)), out2_swing_vref=float((o2[msk].max()-o2[msk].min())/2/kw.get('vref', 0.4)), sim_s=round(time.time()-t0, 1), sim_attempts=attempts, sim_end_clock=round(end_clock, 2), n_feedback_mismatch=n_mismatch, n_latch_midlevel=n_mid, mismatch_samples=[int(i) for i in np.nonzero(fb != bits)[0][:20]])
 # clipping / slew diagnostics (added 25 Dec): out1 and out2 sampled at the end of phase 2 (0.95 T); fraction of cycles inside 0.15 V of either rail; a 64-cycle full-resolution waveform is saved as *_wave.npz
 for nm, v in (('out1', o1), ('out2', o2)):
     e = np.interp(idx + 0.55*T, t, v); res[nm + '_frac_low'] = float((e < 0.15).mean()); res[nm + '_frac_high'] = float((e > vdd - 0.15).mean()); res[nm + '_p01'] = float(np.percentile(e, 1)); res[nm + '_p99'] = float(np.percentile(e, 99))
