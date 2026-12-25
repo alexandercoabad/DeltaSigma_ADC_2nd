@@ -1,0 +1,71 @@
+name: dsm2-bins
+# Working point D at six corners and six tone bins (3, 5, 7, 9, 11, 13) with kT/C noise (nfac 2) and 100 uV rms reference noise, one seed, N = 8192, skip 128 = 36 jobs.
+# D = 16x switches, OTA core 80 um, Vref 0.3 V, input 0.15 V, 50 pF on vcm, StrongARM latch. Needs the fixed sim/run_dsm2.py and sim/resndr.py (docs/BIN1_FINDING.md).
+# Output: strict SNDR (only the tone's three bins are signal; harmonics and everything else in 0 to 2 kHz count as noise) per corner and tone bin, with the minimum.
+# Read it as: bins 3, 5, 7 have HD2 (about -81 dBc) in band, so they sit near 78 to 81 dB; bins 9 and above should be limited by noise. The minimum over bins is the number to quote against 74 dB.
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        pt: [{c: tt, t: 27}, {c: ss, t: 125}, {c: ff, t: -40}, {c: tt, t: 125}, {c: tt, t: -40}, {c: ss, t: -40}]
+        m: [3, 5, 7, 9, 11, 13]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: "80"
+          OTA_WN: "80"
+        run: |
+          mkdir -p out
+          python3 sim/run_dsm2.py ${{ matrix.pt.c }} 8192 ${{ matrix.m }} out/${{ matrix.pt.c }}_${{ matrix.pt.t }}_b${{ matrix.m }}.json osr=256 temp=${{ matrix.pt.t }} cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.15 nfac=2 sref=100e-6 seed=1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "bins-${{ matrix.pt.c }}-${{ matrix.pt.t }}-b${{ matrix.m }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: |
+          python3 - <<'P' | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os, numpy as np
+          rows = {}
+          for jf in sorted(glob.glob("res/*/*.json")):
+              r = json.load(open(jf)); bf = jf[:-5] + "_bits.npy"
+              if not os.path.exists(bf): continue
+              b = np.load(bf).astype(float); N = len(b); M = int(r["M"]); nb = int(r["band_bins"]); w = np.hanning(N+1)[:-1]
+              P = np.abs(np.fft.rfft((b-(b*w).sum()/w.sum())*w))**2; P[0] = 0
+              ks = [k for k in range(1, nb+1) if not (M-1 <= k <= M+1)]
+              s = 10*np.log10(P[M-1:M+2].sum()/P[ks].sum()); mm = int(r.get("n_feedback_mismatch", 0))
+              rows.setdefault(f"{r['corner']}/{int(r['temp'])}", {})[M] = (s, mm, 10*np.log10(P[1]/P[M-1:M+2].sum()) if M > 2 else None)
+          bins = [3, 5, 7, 9, 11, 13]
+          print("### Strict SNDR (dB), kT/C + 100 uV reference noise, seed 1\n")
+          print("| corner | " + " | ".join(f"bin {m}" for m in bins) + " | min |\n|---|" + "---|"*(len(bins)+1))
+          allmin = 1e9
+          for c, d in rows.items():
+              vals = [d[m][0] for m in bins if m in d]; mn = min(vals) if vals else float("nan"); allmin = min(allmin, mn)
+              print(f"| {c} | " + " | ".join((f"{d[m][0]:.1f}" if m in d else "-") for m in bins) + f" | {mn:.1f} |")
+          print(f"\nLowest value in the table: {allmin:.1f} dB (target 74 dB).")
+          bad = [(c, m) for c, d in rows.items() for m in d if d[m][1] > 0]
+          print("Runs with mismatched samples (bit != feedback):", bad if bad else "none")
+          print("\n### Bin 1 level (dBc) where the tone is not at bin 3 - should now be far below the rest of the band\n")
+          print("| corner | " + " | ".join(f"bin {m}" for m in bins[1:]) + " |\n|---|" + "---|"*(len(bins)-1))
+          for c, d in rows.items():
+              print(f"| {c} | " + " | ".join((f"{d[m][2]:.0f}" if m in d and d[m][2] is not None else "-") for m in bins[1:]) + " |")
+          P
+      - uses: actions/upload-artifact@v4
+        with: {name: bins-summary, path: summary.md}
