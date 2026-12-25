@@ -9,11 +9,12 @@ corner = sys.argv[1] if len(sys.argv) > 1 else 'tt'; N = int(sys.argv[2]) if len
 outf = sys.argv[4] if len(sys.argv) > 4 else 'dsm2_result.json'
 kw = {k: float(v) for k, v in (a.split('=') for a in sys.argv[5:])}
 temp = kw.pop('temp', 27.0); vdd = kw.pop('vdd', 1.8); osr = int(kw.pop('osr', 256)); fclk = kw.pop('fclk', 1.024e6); skip = int(kw.pop('skip', 128))
+reltol = float(kw.pop('reltol', 1e-4)); abstol = float(kw.pop('abstol', 1e-13)); vntol = float(kw.pop('vntol', 1e-7)); dtdiv = float(kw.pop('dtdiv', 200))   # simulator accuracy (added 25 Dec): defaults are the values used so far
 fin = M*fclk/N; T = 1/fclk; ncyc = N + skip + 2
 body = dsm2_sc.netlist(fclk=fclk, vdd=vdd, fin=fin, ncyc=ncyc, **kw) + f"""
-.options method=gear reltol=1e-4 abstol=1e-13 vntol=1e-7
+.options method=gear reltol={reltol:g} abstol={abstol:g} vntol={vntol:g}
 .control
-tran {T/200:.6g} {ncyc*T:.6g} 0 {T/200:.6g}
+tran {T/dtdiv:.6g} {ncyc*T:.6g} 0 {T/dtdiv:.6g}
 wrdata OUT v(q) v(out1) v(out2) v(vcm) v(dac) v(h) i(Vdda)
 .endc
 """
@@ -28,7 +29,7 @@ hl = np.interp(idx - 0.15*T, t, hv); n_mismatch = int((fb != bits).sum()); n_mid
 x = bits - bits.mean(); w = np.hanning(N+1)[:-1]; P = np.abs(np.fft.rfft(x*w))**2; P[0] = 0
 nb = N//(2*osr); sig = P[M-3:M+4].sum(); noise = P[1:nb+1].sum() - P[M-3:min(M+3, nb)+1].sum()
 sndr = 10*np.log10(sig/noise); msk = t > skip*T
-res = dict(corner=corner, temp=temp, vdd=vdd, N=N, M=M, osr=osr, fclk=fclk, fin=fin, band_bins=nb, **kw, SNDR_dB=float(sndr), ENOB=float((sndr-1.76)/6.02),
+res = dict(corner=corner, temp=temp, vdd=vdd, N=N, M=M, osr=osr, fclk=fclk, fin=fin, band_bins=nb, reltol=reltol, dtdiv=dtdiv, **kw, SNDR_dB=float(sndr), ENOB=float((sndr-1.76)/6.02),
            vcm=float(vcm[-1]), out1_min=float(o1[msk].min()), out1_max=float(o1[msk].max()), out2_min=float(o2[msk].min()), out2_max=float(o2[msk].max()),
            out1_swing_vref=float((o1[msk].max()-o1[msk].min())/2/kw.get('vref', 0.4)), out2_swing_vref=float((o2[msk].max()-o2[msk].min())/2/kw.get('vref', 0.4)), sim_s=round(time.time()-t0, 1), n_feedback_mismatch=n_mismatch, n_latch_midlevel=n_mid, mismatch_samples=[int(i) for i in np.nonzero(fb != bits)[0][:20]])
 # clipping / slew diagnostics (added 25 Dec): out1 and out2 sampled at the end of phase 2 (0.95 T); fraction of cycles inside 0.15 V of either rail; a 64-cycle full-resolution waveform is saved as *_wave.npz
