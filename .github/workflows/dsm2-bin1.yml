@@ -1,0 +1,63 @@
+name: dsm2-bin1
+# Origin of the bin-1 spur (D, tt/27, StrongARM, 50 pF on vcm, N = 8192, tone bin 9 unless stated). Known: -72 to -77 dBc at bin 1 whatever the tone, not a start-up transient (skip 128..4096 flips 71.9/76.7),
+# longer record moves it to the new lowest bin, gone at tt/125. The loop is noiseless, so a deterministic pattern spur is the first suspect.
+#   base        reproduce (should give 71.9 dB, bin 1 -71.9 dBc)
+#   noise       kT/C noise, seed 1           -> if bin 1 drops to the floor it is a noiseless pattern/idle effect, and the fix is not to judge SNDR on one noiseless run (or add dither)
+#   noise_s2    same, seed 2
+#   idle        input 0 (no tone)            -> if bin 1 is still there it is the loop/bias (vcm, integrator offset), not the signal path
+#   idle_dc     input 0 with latch offset 2 mV -> a DC-driven idle tone moves or grows
+#   amp100      input 0.10 V                  -> a signal-path or distortion term scales with amplitude, a bias term does not
+#   cvcm200     200 pF on vcm                 -> a vcm settling or replica drift shrinks or shifts
+#   ota160      OTA core 160 um                -> OTA gain or leakage
+# Table: sim/summarize_gap.py, sim/resndr.py and sim/lf_probe.py (absolute low bins in dB re full scale, and 8 segment means of the bit stream).
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: base,     x: ""}
+          - {n: noise,    x: "nfac=2 seed=1"}
+          - {n: noise_s2, x: "nfac=2 seed=2"}
+          - {n: idle,     x: "vin_amp=0"}
+          - {n: idle_dc,  x: "vin_amp=0 lat_vos=2e-3"}
+          - {n: amp100,   x: "vin_amp=0.10"}
+          - {n: cvcm200,  x: "cvcm=200e-12"}
+          - {n: ota160,   x: "", wp: "160"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: ${{ matrix.wp || '80' }}
+          OTA_WN: ${{ matrix.wp || '80' }}
+        run: |
+          mkdir -p out
+          # later key=val arguments override earlier ones (dict build), so the case's own settings win over the defaults
+          python3 sim/run_dsm2.py tt 8192 9 out/${{ matrix.n }}.json osr=256 temp=27 cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.15 skip=128 ${{ matrix.x }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "bin1-${{ matrix.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: |
+          { echo "### As the harness computes it"; python3 sim/summarize_gap.py res
+            echo; echo "### Strict SNDR and bins 1, 2 in dBc"; python3 sim/resndr.py res
+            echo; echo "### Low bins, absolute (dB re full-scale sine) and bit-stream segment means"; python3 sim/lf_probe.py res; } | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: bin1-summary, path: summary.md}
