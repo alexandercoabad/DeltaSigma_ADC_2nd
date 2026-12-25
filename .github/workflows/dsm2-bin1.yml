@@ -1,8 +1,8 @@
 name: dsm2-bin1
 # Origin of the bin-1 spur (D, tt/27, StrongARM, 50 pF on vcm, N = 8192, tone bin 9 unless stated). Known: -72 to -77 dBc at bin 1 whatever the tone, not a start-up transient (skip 128..4096 flips 71.9/76.7),
-# longer record moves it to the new lowest bin, gone at tt/125. The loop is noiseless, so a deterministic pattern spur is the first suspect.
+# longer record moves it to the new lowest bin, gone at tt/125. Earlier bin-3 runs (results/sim2) show bin 1 unchanged by kT/C or reference noise (-77.3 noiseless, -76.5 to -77.2 with noise), so a noiseless pattern spur is unlikely; noise, noise_s2 are controls at D.
 #   base        reproduce (should give 71.9 dB, bin 1 -71.9 dBc)
-#   noise       kT/C noise, seed 1           -> if bin 1 drops to the floor it is a noiseless pattern/idle effect, and the fix is not to judge SNDR on one noiseless run (or add dither)
+#   noise       kT/C noise, seed 1           -> control: expected to leave bin 1 unchanged, as in the earlier runs
 #   noise_s2    same, seed 2
 #   idle        input 0 (no tone)            -> if bin 1 is still there it is the loop/bias (vcm, integrator offset), not the signal path
 #   idle_dc     input 0 with latch offset 2 mV -> a DC-driven idle tone moves or grows
