@@ -14,11 +14,11 @@ body = dsm2_sc.netlist(fclk=fclk, vdd=vdd, fin=fin, ncyc=ncyc, **kw) + f"""
 .options method=gear reltol=1e-4 abstol=1e-13 vntol=1e-7
 .control
 tran {T/200:.6g} {ncyc*T:.6g} 0 {T/200:.6g}
-wrdata OUT v(q) v(out1) v(out2) v(vcm) v(dac) v(h)
+wrdata OUT v(q) v(out1) v(out2) v(vcm) v(dac) v(h) i(Vdda)
 .endc
 """
 t0 = time.time(); a, so = simlib.run(body, corner=corner, temp=temp, tag='dsm2', timeout=int(os.environ.get('SIMTIMEOUT', 3000)))
-t = a[:, 0]; q = a[:, 1]; o1 = a[:, 3]; o2 = a[:, 5]; vcm = a[:, 7]; dacv = a[:, 9]; hv = a[:, 11]
+t = a[:, 0]; q = a[:, 1]; o1 = a[:, 3]; o2 = a[:, 5]; vcm = a[:, 7]; dacv = a[:, 9]; hv = a[:, 11]; idd = -a[:, 13]   # supply current of Vdda (OTAs, vcm replica, latch; the ideal clock pulses are not on this supply)
 idx = (np.arange(skip, skip+N) + 0.4)*T
 bits = np.where(np.interp(idx, t, q) > vdd/2, 1.0, -1.0)
 # Consistency check (added 24 Dec): the bit seen at 0.4 T (what the decimator gets) must equal the bit the DAC feeds back at 0.75 T. A mismatch or a mid-level latch node means the
@@ -35,5 +35,6 @@ res = dict(corner=corner, temp=temp, vdd=vdd, N=N, M=M, osr=osr, fclk=fclk, fin=
 for nm, v in (('out1', o1), ('out2', o2)):
     e = np.interp(idx + 0.55*T, t, v); res[nm + '_frac_low'] = float((e < 0.15).mean()); res[nm + '_frac_high'] = float((e > vdd - 0.15).mean()); res[nm + '_p01'] = float(np.percentile(e, 1)); res[nm + '_p99'] = float(np.percentile(e, 99))
 mid = (t > (skip + N//2)*T) & (t < (skip + N//2 + 64)*T)
+_ts = t[msk]; res['Idd_uA_mean'] = float(getattr(np, "trapezoid", getattr(np, "trapz", None))(idd[msk], _ts)/(_ts[-1]-_ts[0])*1e6)   # mean analog supply current over the run (added 25 Dec)
 np.savez_compressed(outf.replace('.json', '_wave.npz'), t=t[mid], out1=o1[mid], out2=o2[mid], vcm=vcm[mid], dac=dacv[mid], q=q[mid])
 print(json.dumps(res)); json.dump(res, open(outf, 'w'), indent=1); np.save(outf.replace('.json', '_P.npy'), P); np.save(outf.replace('.json', '_bits.npy'), bits.astype(np.int8))

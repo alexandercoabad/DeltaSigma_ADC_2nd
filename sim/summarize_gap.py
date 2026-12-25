@@ -12,9 +12,9 @@ for f in sorted(glob.glob(os.path.join(sys.argv[1], '**', '*.json'), recursive=T
         h2, h3 = hd(2), hd(3); m = np.ones(nb+1, bool); m[0] = False
         for k in (1, 2, 3, 4, 5): m[max(k*M-1, 0):min(k*M+2, nb+1)] = False
         fl = 10*np.log10(P[:nb+1][m].sum()/sig)
-    rows.append((os.path.basename(f)[:-5], d['corner'], d['temp'], d['SNDR_dB'], d['ENOB'], h2, h3, fl, d.get('n_feedback_mismatch', ''), d.get('out1_swing_vref', ''), d.get('out2_swing_vref', '')))
-print('| run | corner | T (C) | SNDR (dB) | ENOB | HD2 (dBc) | HD3 (dBc) | in-band floor excl. harmonics (dBc) | mismatches | out1 / out2 swing (Vref) |\n|---|---|---|---|---|---|---|---|---|---|')
+    rows.append((os.path.basename(f)[:-5], d['corner'], d['temp'], d['SNDR_dB'], d['ENOB'], h2, h3, fl, d.get('n_feedback_mismatch', ''), d.get('out1_swing_vref', ''), d.get('out2_swing_vref', ''), d.get('fclk', 1.024e6)/1e6, d.get('Idd_uA_mean', '')))
+print('| run | corner | T (C) | SNDR (dB) | ENOB | HD2 (dBc) | HD3 (dBc) | in-band floor excl. harmonics (dBc) | mismatches | out1 / out2 swing (Vref) | fclk (MHz) | mean analog supply current (uA) |\n|---|---|---|---|---|---|---|---|---|---|---|---|')
 for r in sorted(rows, key=lambda r: (r[0].split('_')[0], r[1], r[2])):
     sw = f'{r[9]:.2f} / {r[10]:.2f}' if r[9] != '' else ''
-    print(f'| {r[0]} | {r[1]} | {r[2]:g} | {r[3]:.1f} | {r[4]:.2f} | {r[5]:.1f} | {r[6]:.1f} | {r[7]:.1f} | {r[8]} | {sw} |')
-print('\nSame loop in every row except the run name (N = 8192, tone 375 Hz, 4x switches, 50 pF on vcm, StrongARM latch, noiseless). Process and temperature are varied separately: if the gap follows the temperature column, it is temperature (OTA gain, leakage, switch resistance); if it follows the process column, it is the slow devices.')
+    print(f'| {r[0]} | {r[1]} | {r[2]:g} | {r[3]:.1f} | {r[4]:.2f} | {r[5]:.1f} | {r[6]:.1f} | {r[7]:.1f} | {r[8]} | {sw} | {r[11]:g} | {('%.0f' % r[12]) if r[12] != '' else ''} |')
+print('\nSettings differ per run name (see the workflow header); N is as given in the run, StrongARM latch unless the run says otherwise. Supply current = mean over the run of the Vdda source (OTAs, vcm replica, latch; the ideal clock pulses are not on it); empty where the run did not record it. Process and temperature are varied separately: if the gap follows the temperature column, it is temperature (OTA gain, leakage, switch resistance); if it follows the process column, it is the slow devices.')
