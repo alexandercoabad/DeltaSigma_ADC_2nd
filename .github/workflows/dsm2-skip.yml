@@ -1,0 +1,62 @@
+name: dsm2-skip
+# Where does the bin-1 component come from? (dsweep: tone at bin 9, D, tt/27: bin 1 is -71.9 dBc, every other in-band bin is -102 to -123 dBc, so bin 1 alone sets the SNDR at 71.9 dB.)
+# Working point D = 16x switches, OTA core 80 um, Vref 0.3 V, input 0.15 V, 50 pF on vcm, StrongARM latch, noiseless. fclk 1.024 MHz, osr 256.
+# `skip` = clocks discarded before the N analysed clocks (run_dsm2.py default 128).
+#   s128, s1024, s2048, s4096    bin 9, tt/27, N = 8192, only the skip changes (s128 should reproduce 71.9 dB)
+#                                -> if bin 1 falls with skip it is a start-up transient (settling of vcm or the integrators); if not, it is a steady effect
+#   b5_s2048, b3_s2048           bins 5 and 3 with skip 2048 (b3: the number the paper uses; compare with 86.9 dB at skip 128)
+#   long_s128, long_s2048        N = 16384, tone at bin 18 (same 1125 Hz as bin 9 at N = 8192), skip 128 / 2048: a longer record resolves 62.5 Hz; a steady 125 Hz effect would then sit at bin 2
+#   ss_m40_s2048, tt125_s2048    bin 9 at ss/-40 and tt/125 with skip 2048 (the other corners)
+# Table: sim/summarize_gap.py (SNDR as the harness computes it) and sim/resndr.py (strict SNDR and bins 1, 2 in dBc). Needs sim/resndr.py from this commit.
+# Run time: about 12 min per 8192 clocks plus the skip; the N = 16384 cases take about 2 x as long.
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: s128,         c: tt, t: "27",  nn: "8192",  m: "9",  sk: "128"}
+          - {n: s1024,        c: tt, t: "27",  nn: "8192",  m: "9",  sk: "1024"}
+          - {n: s2048,        c: tt, t: "27",  nn: "8192",  m: "9",  sk: "2048"}
+          - {n: s4096,        c: tt, t: "27",  nn: "8192",  m: "9",  sk: "4096"}
+          - {n: b5_s2048,     c: tt, t: "27",  nn: "8192",  m: "5",  sk: "2048"}
+          - {n: b3_s2048,     c: tt, t: "27",  nn: "8192",  m: "3",  sk: "2048"}
+          - {n: long_s128,    c: tt, t: "27",  nn: "16384", m: "18", sk: "128"}
+          - {n: long_s2048,   c: tt, t: "27",  nn: "16384", m: "18", sk: "2048"}
+          - {n: ss_m40_s2048, c: ss, t: "-40", nn: "8192",  m: "9",  sk: "2048"}
+          - {n: tt125_s2048,  c: tt, t: "125", nn: "8192",  m: "9",  sk: "2048"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: "80"
+          OTA_WN: "80"
+        run: |
+          mkdir -p out
+          python3 sim/run_dsm2.py ${{ matrix.c }} ${{ matrix.nn }} ${{ matrix.m }} out/${{ matrix.n }}.json osr=256 temp=${{ matrix.t }} cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.15 skip=${{ matrix.sk }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "skip-${{ matrix.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: |
+          { echo "### As the harness computes it (tone window M-3..M+3 is signal)"; python3 sim/summarize_gap.py res
+            echo; echo "### Strict SNDR (only the tone's three bins are signal) and bins 1, 2 in dBc"; python3 sim/resndr.py res; } | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: skip-summary, path: summary.md}
