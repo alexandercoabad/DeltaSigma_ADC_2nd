@@ -1,0 +1,89 @@
+name: dsm2-dsweep
+# Two open items after dsm2-dtests (working point D = 16x switches, OTA core 80 um, Vref 0.3 V, input 0.15 V, 50 pF on vcm, StrongARM latch, noiseless, N = 8192):
+# 1) Dead states. The 8x-switch loop was lost (10.9 dB) only at exactly 0.2 V / tone bin 3 and recovered for 0.199 V, 0.201 V, noise or bin 5. Is D hit by the same thing?
+#    amp*  D with the input amplitude changed by -3.3 % to +3.3 % around 0.15 V, at tt/27, tt/125 and ss/-40 (8 amplitudes each)
+#    bin*  D at tt/27 with the tone at bins 5, 7, 9 instead of 3
+#    A run far below the others in the same group (say below 70 dB with the others at 80 to 90) is a dead state: its *_wave.npz is saved.
+# 2) ss/-40 at 2.048 MHz was lost (37.8 dB, out1 swing 2.64 Vref). What brings it back? (all ss/-40, 2.048 MHz)
+#    F0 D again (reference, should reproduce 37.8)   F1 OTA core 160 um   F2 32x switches   F3 160 um and 32x   F4 Vref 0.25 V / 0.125 V input
+#    F5 160 um and Vref 0.25 V   F6 input 0.10 V   Fclk1536, Fclk1280: D at 1.536 and 1.28 MHz (where does it start to fail?)   F1pwr: supply current of the 160 um core at tt/27 and tt/125 (power cost)
+# 38 jobs. Table: sim/summarize_gap.py (already in the repo, with the supply-current column).
+on:
+  workflow_dispatch:
+    inputs:
+      N: {description: "clocks per run", default: "8192"}
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: amp0p145, c: tt, t: "27", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.145"}
+          - {n: amp0p1475, c: tt, t: "27", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.1475"}
+          - {n: amp0p149, c: tt, t: "27", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.149"}
+          - {n: amp0p1495, c: tt, t: "27", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.1495"}
+          - {n: amp0p1505, c: tt, t: "27", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.1505"}
+          - {n: amp0p151, c: tt, t: "27", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.151"}
+          - {n: amp0p1525, c: tt, t: "27", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.1525"}
+          - {n: amp0p155, c: tt, t: "27", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.155"}
+          - {n: bin5, c: tt, t: "27", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.15", m: "5"}
+          - {n: bin7, c: tt, t: "27", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.15", m: "7"}
+          - {n: bin9, c: tt, t: "27", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.15", m: "9"}
+          - {n: amp0p145, c: tt, t: "125", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.145"}
+          - {n: amp0p1475, c: tt, t: "125", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.1475"}
+          - {n: amp0p149, c: tt, t: "125", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.149"}
+          - {n: amp0p1495, c: tt, t: "125", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.1495"}
+          - {n: amp0p1505, c: tt, t: "125", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.1505"}
+          - {n: amp0p151, c: tt, t: "125", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.151"}
+          - {n: amp0p1525, c: tt, t: "125", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.1525"}
+          - {n: amp0p155, c: tt, t: "125", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.155"}
+          - {n: amp0p145, c: ss, t: "-40", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.145"}
+          - {n: amp0p1475, c: ss, t: "-40", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.1475"}
+          - {n: amp0p149, c: ss, t: "-40", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.149"}
+          - {n: amp0p1495, c: ss, t: "-40", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.1495"}
+          - {n: amp0p1505, c: ss, t: "-40", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.1505"}
+          - {n: amp0p151, c: ss, t: "-40", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.151"}
+          - {n: amp0p1525, c: ss, t: "-40", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.1525"}
+          - {n: amp0p155, c: ss, t: "-40", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.155"}
+          - {n: F0, c: ss, t: "-40", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.15 fclk=2.048e6"}
+          - {n: F1, c: ss, t: "-40", w: "160", tg: "16", a: "vref=0.3 vin_amp=0.15 fclk=2.048e6"}
+          - {n: F2, c: ss, t: "-40", w: "80", tg: "32", a: "vref=0.3 vin_amp=0.15 fclk=2.048e6"}
+          - {n: F3, c: ss, t: "-40", w: "160", tg: "32", a: "vref=0.3 vin_amp=0.15 fclk=2.048e6"}
+          - {n: F4, c: ss, t: "-40", w: "80", tg: "16", a: "vref=0.25 vin_amp=0.125 fclk=2.048e6"}
+          - {n: F5, c: ss, t: "-40", w: "160", tg: "16", a: "vref=0.25 vin_amp=0.125 fclk=2.048e6"}
+          - {n: F6, c: ss, t: "-40", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.10 fclk=2.048e6"}
+          - {n: Fclk1536, c: ss, t: "-40", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.15 fclk=1.536e6"}
+          - {n: Fclk1280, c: ss, t: "-40", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.15 fclk=1.28e6"}
+          - {n: F1pwr, c: tt, t: "27", w: "160", tg: "16", a: "vref=0.3 vin_amp=0.15 fclk=2.048e6"}
+          - {n: F1pwr, c: tt, t: "125", w: "160", tg: "16", a: "vref=0.3 vin_amp=0.15 fclk=2.048e6"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "18000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: ${{ matrix.w }}
+          OTA_WN: ${{ matrix.w }}
+        run: |
+          mkdir -p out
+          python3 sim/run_dsm2.py ${{ matrix.c }} ${{ inputs.N }} ${{ matrix.m || 3 }} out/${{ matrix.n }}_${{ matrix.c }}_${{ matrix.t }}.json osr=256 temp=${{ matrix.t }} cvcm=50e-12 real_latch=1 tg_scale=${{ matrix.tg }} ${{ matrix.a }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "dsweep-${{ matrix.n }}-${{ matrix.c }}-${{ matrix.t }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: python3 sim/summarize_gap.py res | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: dsweep-summary, path: summary.md}
