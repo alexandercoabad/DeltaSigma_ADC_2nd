@@ -1,0 +1,56 @@
+name: dsm2-confirm
+# Confirms the bin-1 fix (docs/BIN1_FINDING.md) end to end: run_dsm2.py now removes the window-weighted mean before the Hann window.
+# Working point D (16x switches, OTA core 80 um, Vref 0.3 V, input 0.15 V, 50 pF on vcm, StrongARM latch, noiseless), N = 8192, skip 128, fclk 1.024 MHz.
+# Expected for bin9_tt27: SNDR_dB about 97 and SNDR_plainmean_dB (the old definition) about 72, bin 1 near -115 dBc. If SNDR_dB is still about 72, the fix did not take effect (check that sim/run_dsm2.py is the patched one).
+# The other three cases give a first look at the fixed numbers at another tone bin and the two hardest corners (bin 5 has HD2 in band, so it should be near 78 to 81 dB, not 97).
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: bin9_tt27,    c: tt, t: "27",  m: "9"}
+          - {n: bin5_tt27,    c: tt, t: "27",  m: "5"}
+          - {n: bin9_ss_m40,  c: ss, t: "-40", m: "9"}
+          - {n: bin9_tt125,   c: tt, t: "125", m: "9"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: "80"
+          OTA_WN: "80"
+        run: |
+          mkdir -p out
+          python3 sim/run_dsm2.py ${{ matrix.c }} 8192 ${{ matrix.m }} out/${{ matrix.n }}.json osr=256 temp=${{ matrix.t }} cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.15
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "confirm-${{ matrix.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: |
+          python3 - <<'P' | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os
+          print("| run | tone bin | SNDR now (dB) | SNDR with the old plain-mean removal (dB) | HD2 / HD3 (dBc) | supply (uA) |\n|---|---|---|---|---|---|")
+          for f in sorted(glob.glob("res/*/*.json")):
+              r = json.load(open(f))
+              print(f"| {os.path.basename(f)[:-5]} | {r['M']} | {r['SNDR_dB']:.1f} | {r.get('SNDR_plainmean_dB', float('nan')):.1f} | n/a | {r.get('Idd_uA_mean', float('nan')):.0f} |")
+          P
+          echo; echo "### Strict SNDR and bins 1, 2 (sim/resndr.py)"; python3 sim/resndr.py res | tee -a summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: confirm-summary, path: summary.md}
