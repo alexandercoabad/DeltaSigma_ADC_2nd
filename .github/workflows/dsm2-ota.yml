@@ -1,0 +1,64 @@
+name: dsm2-ota
+# dsm2-bin1 result (tt/27, tone bin 9, N = 8192, D with StrongARM latch): OTA core 80 um -> 71.9 dB, bin 1 -71.9 dBc; OTA core 160 um -> 94.7 dB, bin 1 -99 dBc, 476 uA (283 uA at 80 um).
+# kT/C noise, 200 pF on vcm and a 0.10 V input leave bin 1 at -71; so the spur is a loop/OTA effect, not noise, vcm or distortion. This workflow checks that the wider core holds up before it is adopted.
+#   w100, w120      OTA core 100 / 120 um at tt/27, bin 9: is a smaller core enough (current)?
+#   w160_b5, _b7    160 um, tone bins 5 and 7 (bin 9 was the only bin tested)
+#   w160_tt125, _ss125, _ss40, _ff40, _tt40   160 um, bin 9, the other corners (noiseless)
+#   w160_noise, w160_ss125_noise   160 um with kT/C noise (nfac 2, seed 1) at tt/27 and ss/125
+#   w120_ss125, w120_ss40         120 um at the two worst corners, in case 120 is enough
+# Output: SNDR (harness and strict), bin 1 and bin 2 in dBc, and the mean supply current. Needs sim/resndr.py and sim/summarize_gap.py.
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: w100,            c: tt, t: "27",  m: "9", wp: "100", x: ""}
+          - {n: w120,            c: tt, t: "27",  m: "9", wp: "120", x: ""}
+          - {n: w160_b5,         c: tt, t: "27",  m: "5", wp: "160", x: ""}
+          - {n: w160_b7,         c: tt, t: "27",  m: "7", wp: "160", x: ""}
+          - {n: w160_tt125,      c: tt, t: "125", m: "9", wp: "160", x: ""}
+          - {n: w160_ss125,      c: ss, t: "125", m: "9", wp: "160", x: ""}
+          - {n: w160_ss40,       c: ss, t: "-40", m: "9", wp: "160", x: ""}
+          - {n: w160_ff40,       c: ff, t: "-40", m: "9", wp: "160", x: ""}
+          - {n: w160_tt40,       c: tt, t: "-40", m: "9", wp: "160", x: ""}
+          - {n: w160_noise,      c: tt, t: "27",  m: "9", wp: "160", x: "nfac=2 seed=1"}
+          - {n: w160_ss125_noise, c: ss, t: "125", m: "9", wp: "160", x: "nfac=2 seed=1"}
+          - {n: w120_ss125,      c: ss, t: "125", m: "9", wp: "120", x: ""}
+          - {n: w120_ss40,       c: ss, t: "-40", m: "9", wp: "120", x: ""}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: ${{ matrix.wp }}
+          OTA_WN: ${{ matrix.wp }}
+        run: |
+          mkdir -p out
+          python3 sim/run_dsm2.py ${{ matrix.c }} 8192 ${{ matrix.m }} out/${{ matrix.n }}.json osr=256 temp=${{ matrix.t }} cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.15 skip=128 ${{ matrix.x }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "ota-${{ matrix.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: |
+          { echo "### As the harness computes it"; python3 sim/summarize_gap.py res
+            echo; echo "### Strict SNDR and bins 1, 2 in dBc"; python3 sim/resndr.py res
+            echo; echo "### Low bins, absolute (dB re full-scale sine) and bit-stream segment means"; python3 sim/lf_probe.py res; } | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: ota-summary, path: summary.md}
