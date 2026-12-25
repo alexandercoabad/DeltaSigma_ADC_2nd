@@ -10,7 +10,7 @@ for f in sorted(glob.glob(os.path.join(sys.argv[1], '**', '*_bits.npy'), recursi
     b = np.load(f).astype(float); N = len(b); jf = f[:-9] + '.json'; M = int(sys.argv[2]) if len(sys.argv) > 2 else 3; osr = 256
     if os.path.exists(jf):
         d = json.load(open(jf)); M = int(d.get('M', M)); osr = int(d.get('osr', osr))
-    w = np.hanning(N+1)[:-1]; P = np.abs(np.fft.rfft((b-b.mean())*w))**2; P[0] = 0; nb = N//(2*osr)
+    w = np.hanning(N+1)[:-1]; P = np.abs(np.fft.rfft((b-(b*w).sum()/w.sum())*w))**2; P[0] = 0; nb = N//(2*osr)
     if M+3 > nb: continue
     t = P[M-1:M+2].sum()
     ks = [k for k in range(1, nb+1)]

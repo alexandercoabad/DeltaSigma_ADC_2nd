@@ -7,7 +7,7 @@ for f in sorted(glob.glob(os.path.join(sys.argv[1], '**', '*.json'), recursive=T
     if 'SNDR_dB' not in d: continue
     h2 = h3 = fl = float('nan')
     if os.path.exists(bf):
-        b = np.load(bf).astype(float); N = len(b); M = int(d.get('M', 3)); w = np.hanning(N+1)[:-1]; P = np.abs(np.fft.rfft((b-b.mean())*w))**2; P[0] = 0
+        b = np.load(bf).astype(float); N = len(b); M = int(d.get('M', 3)); w = np.hanning(N+1)[:-1]; P = np.abs(np.fft.rfft((b-(b*w).sum()/w.sum())*w))**2; P[0] = 0
         sig = P[M-3:M+4].sum(); nb = int(d.get('band_bins', 16)); hd = lambda k: 10*np.log10(max(P[k*M-1:k*M+2].sum(), 1e-30)/sig)
         h2, h3 = hd(2), hd(3); m = np.ones(nb+1, bool); m[0] = False
         for k in (1, 2, 3, 4, 5): m[max(k*M-1, 0):min(k*M+2, nb+1)] = False

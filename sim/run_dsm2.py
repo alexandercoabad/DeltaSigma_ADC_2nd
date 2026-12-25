@@ -26,10 +26,15 @@ bits = np.where(np.interp(idx, t, q) > vdd/2, 1.0, -1.0)
 # comparator/latch was metastable (the behavioural comparator has finite gain and the latch no regeneration): one such sample is a spectral impulse of about -60 dBc per bin at N = 8192.
 fb = np.where(np.interp(idx + 0.35*T, t, dacv) > np.interp(idx + 0.35*T, t, vcm), 1.0, -1.0)
 hl = np.interp(idx - 0.15*T, t, hv); n_mismatch = int((fb != bits).sum()); n_mid = int(((hl > 0.3) & (hl < vdd - 0.3)).sum())
-x = bits - bits.mean(); w = np.hanning(N+1)[:-1]; P = np.abs(np.fft.rfft(x*w))**2; P[0] = 0
-nb = N//(2*osr); sig = P[M-3:M+4].sum(); noise = P[1:nb+1].sum() - P[M-3:min(M+3, nb)+1].sum()
-sndr = 10*np.log10(sig/noise); msk = t > skip*T
-res = dict(corner=corner, temp=temp, vdd=vdd, N=N, M=M, osr=osr, fclk=fclk, fin=fin, band_bins=nb, reltol=reltol, dtdiv=dtdiv, **kw, SNDR_dB=float(sndr), ENOB=float((sndr-1.76)/6.02),
+w = np.hanning(N+1)[:-1]
+# Remove the WINDOW-WEIGHTED mean, not the plain mean (26 Dec). With the plain mean, the edge term of the noise-shaped stream (sum of the shaped error over a finite record, O(1) per record) is not removed
+# from the Hann-windowed DC, and it leaks into bin 1 as a spur of about -72 dBc at N = 8192 (-78 at 16384), which then sets the SNDR of any tone away from bin 3 (it is hidden inside the signal window at bin 3).
+nb = N//(2*osr)
+def _sndr(xx):
+    PP = np.abs(np.fft.rfft(xx*w))**2; PP[0] = 0
+    return PP, 10*np.log10(PP[M-3:M+4].sum()/(PP[1:nb+1].sum() - PP[M-3:min(M+3, nb)+1].sum()))
+P, sndr = _sndr(bits - (bits*w).sum()/w.sum()); _, sndr_plainmean = _sndr(bits - bits.mean()); msk = t > skip*T
+res = dict(corner=corner, temp=temp, vdd=vdd, N=N, M=M, osr=osr, fclk=fclk, fin=fin, band_bins=nb, reltol=reltol, dtdiv=dtdiv, **kw, SNDR_dB=float(sndr), SNDR_plainmean_dB=float(sndr_plainmean), ENOB=float((sndr-1.76)/6.02),
            vcm=float(vcm[-1]), out1_min=float(o1[msk].min()), out1_max=float(o1[msk].max()), out2_min=float(o2[msk].min()), out2_max=float(o2[msk].max()),
            out1_swing_vref=float((o1[msk].max()-o1[msk].min())/2/kw.get('vref', 0.4)), out2_swing_vref=float((o2[msk].max()-o2[msk].min())/2/kw.get('vref', 0.4)), sim_s=round(time.time()-t0, 1), n_feedback_mismatch=n_mismatch, n_latch_midlevel=n_mid, mismatch_samples=[int(i) for i in np.nonzero(fb != bits)[0][:20]])
 # clipping / slew diagnostics (added 25 Dec): out1 and out2 sampled at the end of phase 2 (0.95 T); fraction of cycles inside 0.15 V of either rail; a 64-cycle full-resolution waveform is saved as *_wave.npz

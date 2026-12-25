@@ -2,7 +2,7 @@
 usage: python3 sim/diag_metrics.py run1_bits.npy [M] [K] ..."""
 import sys, numpy as np
 def metrics(b, M, K=64):
-    N = len(b); b = np.asarray(b, float); w = np.hanning(N+1)[:-1]; P = np.abs(np.fft.rfft((b-b.mean())*w))**2; P[0] = 0
+    N = len(b); b = np.asarray(b, float); w = np.hanning(N+1)[:-1]; P = np.abs(np.fft.rfft((b-(b*w).sum()/w.sum())*w))**2; P[0] = 0
     sig = P[M-3:M+4].sum(); hd = lambda k: 10*np.log10(P[k*M-1:k*M+2].sum()/sig)
     nd = P[1:K+1].sum() - sig
     return dict(HD2=round(hd(2), 1), HD3=round(hd(3), 1), HD5=round(hd(5), 1), ND_to_bin_K=round(10*np.log10(sig/nd), 1))
