@@ -1,0 +1,79 @@
+name: dsm2-dtests
+# Follow-up tests after dsm2-coldfix / dsm2-noise-d (working point D = 16x switches, OTA core 80 um, Vref 0.3 V, input 0.15 V, 50 pF on vcm, StrongARM latch).
+#   B*       the lost-loop run B tt/27 (8x switches, core 80 um, Vref 0.4 V): same settings again, input amplitude 0.199 / 0.201 V, kT/C noise seeds 1 and 2, tone bin 5. A deterministic rerun should reproduce 10.9 dB;
+#            if the perturbed runs are fine, the failure is a narrow start-up / limit-cycle case; if they fail too, 8x switches at tt/27 are not usable. Waveforms are saved (*_wave.npz).
+#   E        D with 8x switches (tt/27, tt/-40, ss/-40): is the smaller switch enough once Vref is 0.3 V?
+#   D2048    D at 2.048 MHz (4 kHz band, tone 750 Hz), six corners
+#   Pbase/PD mean analog supply current (OTAs, replica, latch) of the earlier point (4x, 20 um, Vref 0.4 V) and of D at tt/27, tt/125, tt/-40, ss/125
+#   Dsref100 D with kT/C (nfac 2) and 100 uV rms reference noise, seed 1, six corners
+# Noiseless unless noise is named. N = 8192. 29 jobs. Needs sim/run_dsm2.py and sim/summarize_gap.py from this commit (supply-current column).
+on:
+  workflow_dispatch:
+    inputs:
+      N: {description: "clocks per run", default: "8192"}
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: Brep, c: tt, t: "27", w: "80", tg: "8", a: "vref=0.4 vin_amp=0.2"}
+          - {n: B_amp0199, c: tt, t: "27", w: "80", tg: "8", a: "vref=0.4 vin_amp=0.199"}
+          - {n: B_amp0201, c: tt, t: "27", w: "80", tg: "8", a: "vref=0.4 vin_amp=0.201"}
+          - {n: B_noise1, c: tt, t: "27", w: "80", tg: "8", a: "vref=0.4 vin_amp=0.2 nfac=2 seed=1"}
+          - {n: B_noise2, c: tt, t: "27", w: "80", tg: "8", a: "vref=0.4 vin_amp=0.2 nfac=2 seed=2"}
+          - {n: B_tone5, m: "5", c: tt, t: "27", w: "80", tg: "8", a: "vref=0.4 vin_amp=0.2"}
+          - {n: E, c: tt, t: "27", w: "80", tg: "8", a: "vref=0.3 vin_amp=0.15"}
+          - {n: E, c: tt, t: "-40", w: "80", tg: "8", a: "vref=0.3 vin_amp=0.15"}
+          - {n: E, c: ss, t: "-40", w: "80", tg: "8", a: "vref=0.3 vin_amp=0.15"}
+          - {n: D2048, c: tt, t: "27", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.15 fclk=2.048e6"}
+          - {n: D2048, c: ss, t: "125", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.15 fclk=2.048e6"}
+          - {n: D2048, c: ff, t: "-40", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.15 fclk=2.048e6"}
+          - {n: D2048, c: tt, t: "125", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.15 fclk=2.048e6"}
+          - {n: D2048, c: tt, t: "-40", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.15 fclk=2.048e6"}
+          - {n: D2048, c: ss, t: "-40", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.15 fclk=2.048e6"}
+          - {n: Pbase, c: tt, t: "27", w: "20", tg: "4", a: "vref=0.4 vin_amp=0.2"}
+          - {n: PD, c: tt, t: "27", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.15"}
+          - {n: Pbase, c: tt, t: "125", w: "20", tg: "4", a: "vref=0.4 vin_amp=0.2"}
+          - {n: PD, c: tt, t: "125", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.15"}
+          - {n: Pbase, c: tt, t: "-40", w: "20", tg: "4", a: "vref=0.4 vin_amp=0.2"}
+          - {n: PD, c: tt, t: "-40", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.15"}
+          - {n: Pbase, c: ss, t: "125", w: "20", tg: "4", a: "vref=0.4 vin_amp=0.2"}
+          - {n: PD, c: ss, t: "125", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.15"}
+          - {n: Dsref100, c: tt, t: "27", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.15 nfac=2 sref=100e-6 seed=1"}
+          - {n: Dsref100, c: ss, t: "125", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.15 nfac=2 sref=100e-6 seed=1"}
+          - {n: Dsref100, c: ff, t: "-40", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.15 nfac=2 sref=100e-6 seed=1"}
+          - {n: Dsref100, c: tt, t: "125", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.15 nfac=2 sref=100e-6 seed=1"}
+          - {n: Dsref100, c: tt, t: "-40", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.15 nfac=2 sref=100e-6 seed=1"}
+          - {n: Dsref100, c: ss, t: "-40", w: "80", tg: "16", a: "vref=0.3 vin_amp=0.15 nfac=2 sref=100e-6 seed=1"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "18000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: ${{ matrix.w }}
+          OTA_WN: ${{ matrix.w }}
+        run: |
+          mkdir -p out
+          python3 sim/run_dsm2.py ${{ matrix.c }} ${{ inputs.N }} ${{ matrix.m || 3 }} out/${{ matrix.n }}_${{ matrix.c }}_${{ matrix.t }}.json osr=256 temp=${{ matrix.t }} cvcm=50e-12 real_latch=1 tg_scale=${{ matrix.tg }} ${{ matrix.a }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "dtests-${{ matrix.n }}-${{ matrix.c }}-${{ matrix.t }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: python3 sim/summarize_gap.py res | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: dtests-summary, path: summary.md}
