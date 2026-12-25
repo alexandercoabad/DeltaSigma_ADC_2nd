@@ -1,0 +1,50 @@
+name: dsm2-noise-d
+# Noise at the working point D of dsm2-coldfix: 16x switches (tg_scale 16), OTA core 80 um, Vref 0.3 V, input 0.15 V, 50 pF on vcm, StrongARM latch.
+# kT/C of both sampling capacitors (nfac) and optional reference noise (sref_uV), four seeds at each of six corners (tt/27, ss/125, ff/-40, tt/125, tt/-40, ss/-40) = 24 jobs.
+# Noiseless D (dsm2-coldfix): 86.9 / 83.4 / 88.4 / 81.8 / 91.4 / 83.6 dB. Compare the mean and minimum over the seeds in the table; mismatches must be 0.
+# Vref 0.3 V costs 2.5 dB of signal power against kT/C, so a drop larger than about 2 to 3 dB from the noiseless value means noise now matters.
+on:
+  workflow_dispatch:
+    inputs:
+      N: {description: "clocks per run", default: "8192"}
+      nfac: {description: "kT/C noise factor (2 = sampled in both phases, 4 = pessimistic)", default: "2"}
+      sref_uV: {description: "rms reference noise per clock in uV (0 = none)", default: "0"}
+      real_latch: {description: "1 = StrongARM latch (the working point), 0 = behavioural comparator", default: "1"}
+jobs:
+  noise:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        pt: [{c: tt, t: 27}, {c: ss, t: 125}, {c: ff, t: -40}, {c: tt, t: 125}, {c: tt, t: -40}, {c: ss, t: -40}]
+        seed: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "18000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: "80"
+          OTA_WN: "80"
+        run: |
+          mkdir -p out
+          python3 sim/run_dsm2.py ${{ matrix.pt.c }} ${{ inputs.N }} 3 out/${{ matrix.pt.c }}_${{ matrix.pt.t }}_s${{ matrix.seed }}.json osr=256 temp=${{ matrix.pt.t }} tg_scale=16 cvcm=50e-12 vref=0.3 vin_amp=0.15 nfac=${{ inputs.nfac }} sref=${{ inputs.sref_uV }}e-6 seed=${{ matrix.seed }} real_latch=${{ inputs.real_latch }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "noised-${{ matrix.pt.c }}-${{ matrix.pt.t }}-s${{ matrix.seed }}", path: out/}
+  collect:
+    needs: [noise]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: python3 sim/summarize_noise.py res | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: noised-summary, path: summary.md}
