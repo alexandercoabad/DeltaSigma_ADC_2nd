@@ -1,0 +1,74 @@
+name: dsm2-rerun
+# Rerun of the earlier "dead state" / lost-loop results with the patched sim/run_dsm2.py (completeness check and solver retry ladder, 26 Dec; see dsm2-ss40fix).
+# Question: was any of them an ngspice early stop whose record the old script padded with the last value (as ss/-40, tone bin 7, seed 1 was)? Suspicion only; none has been checked.
+# Same settings as the original runs (D = 16x switches, OTA core 80 um, Vref 0.3 V, input 0.15 V, 50 pF on vcm, StrongARM latch, noiseless, N = 8192, tone bin 3) except where stated:
+#   Brep           8x switches, Vref 0.4 V, input 0.2 V, tt/27: 10.9 dB in dsm2-dtests (the "lost loop"; 0.199 / 0.201 V gave 83 dB)
+#   E_ss40         8x switches, ss/-40: 65.7 dB
+#   D2048_ss40     D at 2.048 MHz, ss/-40 (tone 750 Hz): 37.8 dB, "out1 swing 2.64 Vref"
+#   F2             D at 2.048 MHz, ss/-40, 32x switches: 22.9 dB (the lowest of the dsweep cases)
+#   F3             160 um core and 32x switches at 2.048 MHz, ss/-40: 38.4 dB
+#   Fclk1536       D at 1.536 MHz, ss/-40: 35.5 dB (1.28 MHz gave 77.6 dB)
+# How to read the table: "attempts" lists each solver setting and the clock it reached (full length = 8322 at N = 8192).
+#   - First attempt stopped early and a later one completes: the old figure was a padded record; use the new SNDR.
+#   - First attempt completes and the SNDR matches the old figure: the failure is real (a circuit or loop effect), now with a complete record.
+#   - All attempts stop: SIM_ABORTED, the case cannot be simulated with these settings; try a smaller step or a different corner temperature.
+# 6 jobs, about 30 to 60 min each (the 2.048 MHz and 32x cases are slower).
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: Brep,       c: tt, t: "27",  w: "80",  tg: "8",  a: "vref=0.4 vin_amp=0.2"}
+          - {n: E_ss40,     c: ss, t: "-40", w: "80",  tg: "8",  a: "vref=0.3 vin_amp=0.15"}
+          - {n: D2048_ss40, c: ss, t: "-40", w: "80",  tg: "16", a: "vref=0.3 vin_amp=0.15 fclk=2.048e6"}
+          - {n: F2,         c: ss, t: "-40", w: "80",  tg: "32", a: "vref=0.3 vin_amp=0.15 fclk=2.048e6"}
+          - {n: F3,         c: ss, t: "-40", w: "160", tg: "32", a: "vref=0.3 vin_amp=0.15 fclk=2.048e6"}
+          - {n: Fclk1536,   c: ss, t: "-40", w: "80",  tg: "16", a: "vref=0.3 vin_amp=0.15 fclk=1.536e6"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: ${{ matrix.w }}
+          OTA_WN: ${{ matrix.w }}
+        run: |
+          mkdir -p out
+          python3 sim/run_dsm2.py ${{ matrix.c }} 8192 3 out/${{ matrix.n }}.json osr=256 temp=${{ matrix.t }} cvcm=50e-12 real_latch=1 tg_scale=${{ matrix.tg }} ${{ matrix.a }} | tee out/${{ matrix.n }}.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "rerun-${{ matrix.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: |
+          python3 - <<'P' | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os
+          old = {"Brep": 10.9, "E_ss40": 65.7, "D2048_ss40": 37.8, "F2": 22.9, "F3": 38.4, "Fclk1536": 35.5}
+          print("| case | earlier SNDR (dB) | new SNDR (dB) | solver attempts (setting: clock reached) | out1 swing (Vref) | result |")
+          print("|---|---|---|---|---|---|")
+          for jf in sorted(glob.glob("res/*/*.json")):
+              n = os.path.basename(jf)[:-5]; r = json.load(open(jf))
+              at = "; ".join(f"{a['opt'].replace('method=gear ','')}: {a['end_clock']:.0f}{'' if a['complete'] else ' (stopped)'}" for a in r.get("sim_attempts", []))
+              first = r.get("sim_attempts", [{}])[0].get("complete", True)
+              res = "SIM_ABORTED" if r.get("SIM_ABORTED") else ("complete at once: failure is real" if first else "first attempt stopped early: old figure was a padded record")
+              sn = "-" if r.get("SIM_ABORTED") else f"{r['SNDR_dB']:.1f}"; sw = "-" if r.get("SIM_ABORTED") else f"{r['out1_swing_vref']:.2f}"
+              print(f"| {n} | {old.get(n, '-')} | {sn} | {at} | {sw} | {res} |")
+          print("\nSNDR here is the harness figure (tone window M-3..M+3 counted as signal, window-weighted mean). Strict SNDR for the same runs: python3 sim/resndr.py on the *_bits.npy files.")
+          P
+      - uses: actions/upload-artifact@v4
+        with: {name: rerun-summary, path: summary.md}
