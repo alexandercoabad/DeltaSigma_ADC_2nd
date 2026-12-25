@@ -1,0 +1,62 @@
+name: dsm2-numeric
+# Is the bin-1 spur a simulator artefact? dsm2-ota shows bin 1 at -70 to -104 dBc with no pattern in OTA width, corner or temperature, and it alone sets the SNDR at tone bin 9
+# (SNDR = -bin 1 dBc in 9 of 10 cases). It does not scale with the input and is unchanged by kT/C noise, vcm capacitance or tone bin. Its absolute level (about -77 dB re full scale, about 40 uV of the 0.3 V reference)
+# is of the size of the transient tolerance used so far (gear, reltol 1e-4: 30 to 70 uV of a 0.3 to 0.7 V node), which is why charge-integration error is the first suspect. This run tightens the tolerance:
+#   reltol 1e-4 (control, should reproduce 71.9 dB / bin 1 -71.9 dBc), 1e-5, 1e-6, and step T/400 at 1e-4, for the 80 um core at tt/27; 160 um at tt/27 (94.7 dB so far) with 1e-4, 1e-5, 1e-6;
+#   120 um at tt/27; and the other corners where the spur was large (80 and 160 um at tt/125 and ss/-40) with 1e-5.
+# If bin 1 moves (disappears, or lands at a different level for each tolerance) it is numerical and the SNDR figures at bin 9 are tolerance-dependent; if it stays at the same level, it is the circuit.
+# Needs sim/run_dsm2.py with the reltol/dtdiv keys (this commit). 1e-6 runs may be slow (SIMTIMEOUT 19000 s). Output as dsm2-ota: harness and strict SNDR, bins 1 and 2, low-bin probe.
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: w80_rt4, c: tt, t: "27", m: "9", wp: "80", x: "reltol=1e-4"}
+          - {n: w80_rt5, c: tt, t: "27", m: "9", wp: "80", x: "reltol=1e-5"}
+          - {n: w80_rt6, c: tt, t: "27", m: "9", wp: "80", x: "reltol=1e-6"}
+          - {n: w80_dt400, c: tt, t: "27", m: "9", wp: "80", x: "dtdiv=400"}
+          - {n: w160_rt4, c: tt, t: "27", m: "9", wp: "160", x: "reltol=1e-4"}
+          - {n: w160_rt5, c: tt, t: "27", m: "9", wp: "160", x: "reltol=1e-5"}
+          - {n: w160_rt6, c: tt, t: "27", m: "9", wp: "160", x: "reltol=1e-6"}
+          - {n: w120_rt5, c: tt, t: "27", m: "9", wp: "120", x: "reltol=1e-5"}
+          - {n: w80_tt125_rt5, c: tt, t: "125", m: "9", wp: "80", x: "reltol=1e-5"}
+          - {n: w160_tt125_rt5, c: tt, t: "125", m: "9", wp: "160", x: "reltol=1e-5"}
+          - {n: w80_ss40_rt5, c: ss, t: "-40", m: "9", wp: "80", x: "reltol=1e-5"}
+          - {n: w160_ss40_rt5, c: ss, t: "-40", m: "9", wp: "160", x: "reltol=1e-5"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "19000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: ${{ matrix.wp }}
+          OTA_WN: ${{ matrix.wp }}
+        run: |
+          mkdir -p out
+          python3 sim/run_dsm2.py ${{ matrix.c }} 8192 ${{ matrix.m }} out/${{ matrix.n }}.json osr=256 temp=${{ matrix.t }} cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.15 skip=128 ${{ matrix.x }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "num-${{ matrix.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: |
+          { echo "### As the harness computes it"; python3 sim/summarize_gap.py res
+            echo; echo "### Strict SNDR and bins 1, 2 in dBc"; python3 sim/resndr.py res
+            echo; echo "### Low bins, absolute (dB re full-scale sine) and bit-stream segment means"; python3 sim/lf_probe.py res; } | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: num-summary, path: summary.md}
