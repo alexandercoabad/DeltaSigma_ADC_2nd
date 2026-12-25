@@ -1,0 +1,153 @@
+name: dsm2-ss40fix
+# The ss/-40, tone bin 7, seed 1 "failure" (dsm2-ss40, -5.1 dB strict) is NOT a loop lock-up. Re-simulating that case (25-26 Dec) shows ngspice stopping at clock 3983.47 of 8322 (p1 falling edge,
+# the whole circuit state frozen from there); sim/run_dsm2.py then padded the rest of the record with the last value (np.interp holds it), which read as "-1 for 4337 clocks".
+# Before that point the loop is normal (bit stream identical in both runs; bins 6 and 8 and seeds 2 and 3 pass at 76 to 81 dB).
+# Fix in sim/run_dsm2.py (this commit): the run is checked for completeness; an incomplete run is repeated with the next solver setting of a ladder (gear; gear + itl4 100 + gmin 1e-11; trapezoidal;
+# gear + reltol 2e-4 + step T/400) and reported as SIM_ABORTED, not analysed, if all fail. The JSON records sim_attempts and sim_end_clock.
+# Job `probe`: the failing case (bin 7, seed 1), one solver setting per job with the retry ladder switched off (NO_RETRY=1), to see which setting gets through (about 30 to 50 min each).
+# Job `t`: the 9 runs of dsm2-ss40 with the patched script (retry on). Seed 1 / bin 7 should now finish with an SNDR like its neighbours (76 to 81 dB), via whichever attempt works.
+# Every table row shows the number of attempts and where each one ended.
+on:
+  workflow_dispatch:
+    inputs:
+      corner:
+        description: "process corner (tt, ss, ff, sf, fs)"
+        default: "ss"
+      temp:
+        description: "temperature in C"
+        default: "-40"
+      bins:
+        description: "tone bins, JSON list (N = 8192, bin width 125 Hz)"
+        default: "[6, 7, 8]"
+      seeds:
+        description: "noise seeds, JSON list"
+        default: "[1, 2, 3]"
+      extra:
+        description: "extra key=value arguments for run_dsm2.py (optional)"
+        default: ""
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: default,        x: ""}
+          - {n: itl4_gmin,      x: "itl4=100 gmin=1e-11"}
+          - {n: trap,           x: "method=1"}
+          - {n: reltol2e4_dt400, x: "reltol=2e-4 itl4=100 gmin=1e-11 dtdiv=400"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run (retry ladder off)
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: "80"
+          OTA_WN: "80"
+          NO_RETRY: "1"
+        run: |
+          mkdir -p out
+          python3 sim/run_dsm2.py ss 8192 7 out/probe_${{ matrix.n }}.json osr=256 temp=-40 cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.15 nfac=2 sref=100e-6 seed=1 ${{ matrix.x }} | tee out/probe_${{ matrix.n }}.log || true
+      - name: line
+        if: always()
+        run: grep -h "attempt" out/probe_${{ matrix.n }}.log | tee -a "$GITHUB_STEP_SUMMARY" || echo "no attempt line (run died)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "probe-${{ matrix.n }}", path: out/}
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        m: ${{ fromJSON(inputs.bins) }}
+        seed: ${{ fromJSON(inputs.seeds) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: "80"
+          OTA_WN: "80"
+          CORNER: ${{ inputs.corner }}
+          TEMP: ${{ inputs.temp }}
+          EXTRA: ${{ inputs.extra }}
+        run: |
+          mkdir -p out
+          python3 sim/run_dsm2.py "$CORNER" 8192 ${{ matrix.m }} "out/${CORNER}_${TEMP}_b${{ matrix.m }}_s${{ matrix.seed }}.json" osr=256 temp="$TEMP" cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.15 nfac=2 sref=100e-6 seed=${{ matrix.seed }} $EXTRA
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "fix-${{ matrix.m }}-s${{ matrix.seed }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - name: summary
+        env:
+          BINS: ${{ inputs.bins }}
+          SEEDS: ${{ inputs.seeds }}
+          CORNER: ${{ inputs.corner }}
+          TEMP: ${{ inputs.temp }}
+          EXTRA: ${{ inputs.extra }}
+        run: |
+          python3 - <<'P' | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os, numpy as np
+          TARGET = 74.0
+          rows = {}
+          for jf in sorted(glob.glob("res/*/*.json")):
+              r = json.load(open(jf)); bf = jf[:-5] + "_bits.npy"
+              if not os.path.exists(bf): continue
+              b = np.load(bf).astype(float); N = len(b); M = int(r["M"]); nb = int(r["band_bins"]); w = np.hanning(N+1)[:-1]
+              P = np.abs(np.fft.rfft((b-(b*w).sum()/w.sum())*w))**2; P[0] = 0
+              ks = [k for k in range(1, nb+1) if not (M-1 <= k <= M+1)]
+              sig = P[M-1:M+2].sum(); strict = 10*np.log10(sig/P[ks].sum()); bin1 = 10*np.log10(P[1]/sig)
+              # time domain: fit the tone (sin, cos, constant at M cycles per record), look at what is left
+              t = np.arange(N); A = np.stack([np.sin(2*np.pi*M*t/N), np.cos(2*np.pi*M*t/N), np.ones(N)], 1)
+              coef = np.linalg.lstsq(A, b, rcond=None)[0]; amp = float(np.hypot(coef[0], coef[1])); res_ = b - A@coef
+              blk = res_[:N//256*256].reshape(-1, 256).mean(1); worst = int(np.abs(blk).argmax()); excursion = float(np.abs(blk).max())
+              edges = np.flatnonzero(np.diff(b) != 0); runs = np.diff(np.concatenate(([-1], edges, [N-1]))); longest = int(runs.max())
+              seed = int(os.path.basename(jf).rsplit("_s", 1)[1][:-5]) if "_s" in os.path.basename(jf) else 0
+              rows[(M, seed)] = dict(strict=strict, harness=r.get("SNDR_dB", float("nan")), bin1=bin1, amp=amp, exc=excursion, blk=worst, longest=longest,
+                  o1min=r.get("out1_min", float("nan")), o1lo=r.get("out1_frac_low", float("nan")), o1hi=r.get("out1_frac_high", float("nan")),
+                  o2lo=r.get("out2_frac_low", float("nan")), o2hi=r.get("out2_frac_high", float("nan")), mid=r.get("n_latch_midlevel", "-"), mm=r.get("n_feedback_mismatch", "-"))
+          print(f"### {os.environ['CORNER']}/{os.environ['TEMP']}, working point D, extra: `{os.environ['EXTRA'] or 'none'}`\n")
+          print(f"Strict SNDR = only the tone's three bins are signal. Target {TARGET:.0f} dB. Expected fitted tone amplitude 0.50. Excursion = largest 256-clock block mean of the bit stream after removing the tone (a healthy loop: below about 0.05); 'at block' = which block (of 32).\n")
+          print("| bin | seed | strict SNDR | bin 1 dBc | tone amp | excursion | at block | longest same-bit run | out1 min V | out1 low/high | out2 low/high | latch mid | fb mismatch | verdict |")
+          print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+          failed = []
+          for (M, seed), d in sorted(rows.items()):
+              bad = d["strict"] < TARGET or d["exc"] > 0.15 or abs(d["amp"]-0.5) > 0.05
+              if bad: failed.append((M, seed))
+              print(f"| {M} | {seed} | {d['strict']:.1f} | {d['bin1']:.0f} | {d['amp']:.3f} | {d['exc']:.3f} | {d['blk']} | {d['longest']} | {d['o1min']:.3f} | {d['o1lo']:.3f} / {d['o1hi']:.3f} | {d['o2lo']:.3f} / {d['o2hi']:.3f} | {d['mid']} | {d['mm']} | {'**FAIL**' if bad else 'ok'} |")
+          print("\n| run | solver attempts (setting: clock reached) | result |\n|---|---|---|")
+          for jf in sorted(glob.glob("res/*/*.json")):
+              r = json.load(open(jf)); at = "; ".join(f"{a['opt'].replace('method=gear ','')}: {a['end_clock']:.0f}{'' if a['complete'] else ' (stopped)'}" for a in r.get("sim_attempts", []))
+              print(f"| {os.path.basename(jf)[:-5]} | {at or 'n/a (older script)'} | {'SIM_ABORTED' if r.get('SIM_ABORTED') else 'ok'} |")
+          import ast
+          want = [(m, s) for m in ast.literal_eval(os.environ["BINS"]) for s in ast.literal_eval(os.environ["SEEDS"])]
+          missing = [x for x in want if x not in rows]
+          print(f"\nRuns expected {len(want)}, with results {len(rows)}. Missing (job failed or timed out): {missing if missing else 'none'}.")
+          print(f"Failed or suspicious (strict SNDR < {TARGET:.0f} dB, excursion > 0.15 or tone amplitude off by > 0.05): {failed if failed else 'none'}.")
+          print("""
+          How to read it
+          * Failing run with a large excursion, a reduced tone amplitude and a long same-bit run: the loop saturated for a stretch (integrator overload or latch-up). Look at out1/out2 low/high: a non-zero fraction near a rail confirms it; the headroom, not the analysis, is the problem. Fix candidates to try through `extra`: a smaller `vin_amp`, a smaller `vref`, a larger `ota_scale2`.
+          * Failing run with clean time-domain numbers but a high bin 1: an analysis problem; compare the plain-mean SNDR_plainmean_dB in the JSON.
+          * Only seed 1 / bin 7 fails and the others pass: a rare event, not a systematic one; run more seeds before choosing a fix.
+          * Nothing fails, including seed 1 / bin 7: the earlier failure was not reproducible (different runner numerics?), keep the earlier artifact and compare its JSON.
+          """.replace("\n          ", "\n"))
+          P
+      - uses: actions/upload-artifact@v4
+        with: {name: ss40fix-summary, path: summary.md}
