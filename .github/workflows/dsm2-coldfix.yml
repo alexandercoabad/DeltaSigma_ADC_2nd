@@ -1,0 +1,55 @@
+name: dsm2-coldfix
+# dsm2-sscold (25 Dec): 16x switches + a wider OTA core (80 um) took tt/-40 to 86.2 dB and ss/-40 to 60.0 dB (ss/-40 base 32.2; out1 no longer hits the ground rail; widening the header/footer too changes nothing).
+# Neither change alone did it (dsm2-cold: wider OTA with 4x switches, dsm2-coldsw: 16x switches with the 20 um OTA). This run asks what that combination costs and whether a cheaper one works:
+# every variant at all six corners (tt/27, ss/125, ff/-40, tt/125, tt/-40, ss/-40) with the supply current of the OTA at that corner, to see the regression at 27 C / 125 C and the power.
+#   A  tg16 core80 (the sscold winner)    B  tg8 core80    C  tg16 core40    D  tg16 core80 Vref 0.3 V / input 0.15 V
+# Noiseless, StrongARM latch, 50 pF on vcm, N = 8192. 24 jobs, about 10 to 40 min each.
+on:
+  workflow_dispatch:
+    inputs:
+      N: {description: "clocks per run", default: "8192"}
+jobs:
+  fix:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        v:
+          - {n: A, tg: "16", w: "80", a: "vref=0.4 vin_amp=0.2"}
+          - {n: B, tg: "8",  w: "80", a: "vref=0.4 vin_amp=0.2"}
+          - {n: C, tg: "16", w: "40", a: "vref=0.4 vin_amp=0.2"}
+          - {n: D, tg: "16", w: "80", a: "vref=0.3 vin_amp=0.15"}
+        pt: [{c: tt, t: 27}, {c: ss, t: 125}, {c: ff, t: -40}, {c: tt, t: 125}, {c: tt, t: -40}, {c: ss, t: -40}]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "18000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: ${{ matrix.v.w }}
+          OTA_WN: ${{ matrix.v.w }}
+        run: |
+          mkdir -p out
+          python3 sim/ota_gain.py ${{ matrix.pt.c }}:${{ matrix.pt.t }} | tee out/ota_${{ matrix.v.n }}_${{ matrix.pt.c }}_${{ matrix.pt.t }}.txt
+          python3 sim/run_dsm2.py ${{ matrix.pt.c }} ${{ inputs.N }} 3 out/${{ matrix.v.n }}_${{ matrix.pt.c }}_${{ matrix.pt.t }}.json osr=256 temp=${{ matrix.pt.t }} cvcm=50e-12 real_latch=1 tg_scale=${{ matrix.v.tg }} ${{ matrix.v.a }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "coldfix-${{ matrix.v.n }}-${{ matrix.pt.c }}-${{ matrix.pt.t }}", path: out/}
+  collect:
+    needs: [fix]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: |
+          python3 sim/summarize_gap.py res | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+          { echo; echo 'OTA supply current (uA) and gain at each corner:'; echo '```'; cat res/*/ota_*.txt; echo '```'; } | tee -a summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: coldfix-summary, path: summary.md}
