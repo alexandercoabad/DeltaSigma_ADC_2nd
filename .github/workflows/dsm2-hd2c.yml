@@ -1,0 +1,67 @@
+name: dsm2-hd2c
+# Bisection of the second harmonic at tt/125, tone bin 7, input 0.15 V (control: 73.7 dB strict, HD2 -74.1 dBc).
+# dsm2-hd2: HD2 follows the amplitude as second-order distortion of the signal. dsm2-hd2b: a slower clock (0.768 MHz) changes HD2 by 0.3 dB, 32x switches by 0.8 dB, a 160 um OTA core by 2.9 dB, both by 1.3 dB.
+# A slower clock does not help, so incomplete settling is unlikely; what remains is a static, rate-independent nonlinearity. Three jobs replace one block at a time (sim/dsm2_sc.py debug options), about 50 min each:
+#   idealsw   every transmission gate replaced by an ideal switch (500 ohm on-resistance): removes the nonlinear on-resistance and the channel charge injection; the OTA and latch stay real.
+#   idealota  both OTAs replaced by an ideal inverting amplifier, gain 117, soft limit +-0.9 V (the gain used in the behavioural study): removes the real OTA's gain nonlinearity; switches and latch stay real.
+#   idealboth both replaced: what is left is the latch, the DAC multiplexer and the reference path.
+# Reading: HD2 disappearing (below about -85 dBc) in one job but not the others locates the source in that block. If it stays with both ideal, look at the latch, the DAC and the reference.
+# kT/C (nfac 2) + 100 uV reference noise, seed 1, N = 8192, Vref 0.3 V, 50 pF on vcm, StrongARM latch, 80 um core and 16x switches where still real.
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - {n: idealsw,   w: "80", tg: "16", x: "ideal_sw=500"}
+          - {n: idealota,  w: "80", tg: "16", x: "ideal_ota=117"}
+          - {n: idealboth, w: "80", tg: "16", x: "ideal_sw=500 ideal_ota=117"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: ${{ matrix.pt.w }}
+          OTA_WN: ${{ matrix.pt.w }}
+        run: |
+          mkdir -p out
+          python3 sim/run_dsm2.py tt 8192 7 out/${{ matrix.pt.n }}.json osr=256 temp=125 cvcm=50e-12 real_latch=1 tg_scale=${{ matrix.pt.tg }} vref=0.3 vin_amp=0.15 nfac=2 sref=100e-6 seed=1 ${{ matrix.pt.x }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "hd2c-${{ matrix.pt.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: |
+          python3 - <<'P' | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os, numpy as np
+          print("### tt/125, tone bin 7, input 0.15 V, kT/C + 100 uV reference noise, seed 1 (control with real blocks: 73.7 dB strict, HD2 -74.1 dBc)\n")
+          print("| run | input (V) | strict SNDR (dB) | HD2 at bin 14 (dBc) | SNDR without HD2 (dB) | bin 1 (dBc) | attempts (end clock, complete) |\n|---|---|---|---|---|---|---|")
+          for jf in sorted(glob.glob("res/*/*.json")):
+              r = json.load(open(jf)); bf = jf[:-5] + "_bits.npy"; n = os.path.basename(jf)[:-5]
+              if r.get("SIM_ABORTED") or not os.path.exists(bf):
+                  print(f"| {n} | | SIM_ABORTED | | | | {[(a['end_clock'], a['complete']) for a in r.get('sim_attempts', [])]} |"); continue
+              b = np.load(bf).astype(float); N = len(b); M = int(r["M"]); nb = int(r["band_bins"]); w = np.hanning(N+1)[:-1]
+              P = np.abs(np.fft.rfft((b-(b*w).sum()/w.sum())*w))**2; P[0] = 0
+              ks = [k for k in range(1, nb+1) if not (M-1 <= k <= M+1)]; tone = P[M-1:M+2].sum()
+              h2 = P[2*M-1:2*M+2].sum() if 2*M <= nb else float("nan")
+              s = 10*np.log10(tone/P[ks].sum()); sh = 10*np.log10(tone/(P[ks].sum()-h2)) if h2 == h2 else float("nan")
+              att = [(a["end_clock"], a["complete"]) for a in r.get("sim_attempts", [])]
+              print(f"| {n} | {r.get('vin_amp', '')} | {s:.1f} | {10*np.log10(h2/tone):.1f} | {sh:.1f} | {10*np.log10(P[1]/tone):.1f} | {att} |")
+          print("\nHD2 that disappears when one block is made ideal locates the source in that block.")
+          P
+      - uses: actions/upload-artifact@v4
+        with: {name: hd2c-summary, path: summary.md}
