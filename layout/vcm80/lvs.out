@@ -1,0 +1,29 @@
+Flattening unmatched subcell sky130_fd_pr__nfet_01v8_DBV6NN in circuit vcm_replica (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__pfet_01v8_M48LD6 in circuit vcm_replica (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__nfet_01v8_Z59BDY in circuit vcm_replica (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__pfet_01v8_4VD2HS in circuit vcm_replica (0)(1 instance)
+Class vcm_replica:  Merged 8 devices.
+
+Subcircuit summary:
+Circuit 1: vcm_replica                     |Circuit 2: vcm_replica                     
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_01v8 (2)                |sky130_fd_pr__nfet_01v8 (2)                
+sky130_fd_pr__pfet_01v8 (2)                |sky130_fd_pr__pfet_01v8 (2)                
+Number of devices: 4                       |Number of devices: 4                       
+Number of nets: 7                          |Number of nets: 7                          
+---------------------------------------------------------------------------------------
+Circuits match uniquely.
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: vcm_replica                     |Circuit 2: vcm_replica                     
+-------------------------------------------|-------------------------------------------
+enb                                        |enb                                        
+en                                         |en                                         
+vdda                                       |vdda                                       
+vcm                                        |vcm                                        
+gnd                                        |gnd                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes vcm_replica and vcm_replica are equivalent.
+Circuits match uniquely.

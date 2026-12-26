@@ -1,0 +1,33 @@
+Flattening unmatched subcell sky130_fd_pr__nfet_01v8_A9PLKH in circuit tg_x16 (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__pfet_01v8_97HPT5 in circuit tg_x16 (0)(1 instance)
+Class tg_x16:  Merged 4 devices.
+
+Subcircuit summary:
+Circuit 1: tg_x16                          |Circuit 2: tg_x16                          
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_01v8 (1)                |sky130_fd_pr__nfet_01v8 (1)                
+sky130_fd_pr__pfet_01v8 (1)                |sky130_fd_pr__pfet_01v8 (1)                
+Number of devices: 2                       |Number of devices: 2                       
+Number of nets: 6                          |Number of nets: 6                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+There were property errors.
+sky130_fd_pr__pfet_01v8_97HPT5mp/sky130_fd_pr__pfet_01v80 vs. sky130_fd_pr__pfet_01v8MP:
+ w circuit1: 24   circuit2: 20   (delta=18.2%, cutoff=1%)
+
+Subcircuit pins:
+Circuit 1: tg_x16                          |Circuit 2: tg_x16                          
+-------------------------------------------|-------------------------------------------
+b                                          |b                                          
+a                                          |a                                          
+en                                         |en                                         
+vss                                        |vss                                        
+enb                                        |enb                                        
+vdd                                        |vdd                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes tg_x16 and tg_x16 are equivalent.
+Circuits match uniquely.
+Property errors were found.
+The following cells had property errors: tg_x16

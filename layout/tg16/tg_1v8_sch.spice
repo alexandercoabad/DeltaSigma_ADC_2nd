@@ -1,0 +1,5 @@
+* Transmission gate of the 1.8 V modulator: nfet 0.5/0.15, pfet 1.5/0.15, one device each (common/amp_core.py TG_BASE_WN/TG_BASE_WP, TG_L at DEVSET=1v8)
+.subckt tg_1v8 a b en enb vdd vss
+XMN a en b vss sky130_fd_pr__nfet_01v8 w=0.5 l=0.15 nf=1
+XMP a enb b vdd sky130_fd_pr__pfet_01v8 w=1.5 l=0.15 nf=1
+.ends

@@ -1,0 +1,33 @@
+* NGSPICE file created from vcm_replica.ext - technology: sky130A
+
+.subckt sky130_fd_pr__nfet_01v8_DBV6NN B D0 G S1 D2 S3 a_287_n500#
+X0 S1 G D0 B sky130_fd_pr__nfet_01v8 ad=0.725 pd=5.29 as=1.45 ps=10.58 w=5 l=0.5
+X1 a_287_n500# G S3 B sky130_fd_pr__nfet_01v8 ad=1.45 pd=10.58 as=0.725 ps=5.29 w=5 l=0.5
+X2 S3 G D2 B sky130_fd_pr__nfet_01v8 ad=0.725 pd=5.29 as=0.725 ps=5.29 w=5 l=0.5
+X3 D2 G S1 B sky130_fd_pr__nfet_01v8 ad=0.725 pd=5.29 as=0.725 ps=5.29 w=5 l=0.5
+.ends
+
+.subckt sky130_fd_pr__pfet_01v8_M48LD6 B D0 G S1 D2 S3 a_287_n500#
+X0 S1 G D0 B sky130_fd_pr__pfet_01v8 ad=0.725 pd=5.29 as=1.45 ps=10.58 w=5 l=0.5
+X1 a_287_n500# G S3 B sky130_fd_pr__pfet_01v8 ad=1.45 pd=10.58 as=0.725 ps=5.29 w=5 l=0.5
+X2 S3 G D2 B sky130_fd_pr__pfet_01v8 ad=0.725 pd=5.29 as=0.725 ps=5.29 w=5 l=0.5
+X3 D2 G S1 B sky130_fd_pr__pfet_01v8 ad=0.725 pd=5.29 as=0.725 ps=5.29 w=5 l=0.5
+.ends
+
+.subckt sky130_fd_pr__nfet_01v8_Z59BDY B D S G
+X0 S G D B sky130_fd_pr__nfet_01v8 ad=1.45 pd=10.58 as=1.45 ps=10.58 w=5 l=0.5
+.ends
+
+.subckt sky130_fd_pr__pfet_01v8_4VD2HS B D0 G S1 D2 S2
+X0 S1 G D0 B sky130_fd_pr__pfet_01v8 ad=0.725 pd=5.29 as=1.45 ps=10.58 w=5 l=0.5
+X1 S2 G D2 B sky130_fd_pr__pfet_01v8 ad=1.45 pd=10.58 as=0.725 ps=5.29 w=5 l=0.5
+X2 D2 G S1 B sky130_fd_pr__pfet_01v8 ad=0.725 pd=5.29 as=0.725 ps=5.29 w=5 l=0.5
+.ends
+
+.subckt vcm_replica en enb vdda gnd vcm
+Xmn gnd vcm vcm hn/D vcm hn/D vcm sky130_fd_pr__nfet_01v8_DBV6NN
+Xmp mp/B vcm vcm mp/B vcm mp/B vcm sky130_fd_pr__pfet_01v8_M48LD6
+Xhn gnd hn/D gnd en sky130_fd_pr__nfet_01v8_Z59BDY
+Xhp vdda mp/B enb vdda mp/B vdda sky130_fd_pr__pfet_01v8_4VD2HS
+.ends
+

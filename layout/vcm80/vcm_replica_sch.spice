@@ -1,0 +1,7 @@
+* vcm replica, point D: 1/4 of the OTA (core 20/20 um L 0.5, header 15, footer 5), output tied to input (self-biased)
+.subckt vcm_replica vcm vdda gnd en enb
+XMhp rcp enb vdda vdda sky130_fd_pr__pfet_01v8 w=15 l=0.5
+XMp  vcm vcm rcp  rcp  sky130_fd_pr__pfet_01v8 w=20 l=0.5
+XMn  vcm vcm rcn  gnd  sky130_fd_pr__nfet_01v8 w=20 l=0.5
+XMhn rcn en gnd gnd  sky130_fd_pr__nfet_01v8 w=5 l=0.5
+.ends

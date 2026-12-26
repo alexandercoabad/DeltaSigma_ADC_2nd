@@ -1,0 +1,4 @@
+corner   vcm replica   OTA core self-bias   difference (mV)
+tt         0.6851 V        0.6851 V      +0.0
+ss         0.6844 V        0.6844 V      +0.0
+ff         0.6855 V        0.6855 V      +0.0

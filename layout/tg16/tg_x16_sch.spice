@@ -1,0 +1,5 @@
+* Point D switch: TG scale 16 of the 1.8 V base (nfet 0.5/0.15 x16 = 8/0.15, pfet 1.5/0.15 x16 = 24/0.15), as sim/dsm2_sc.py with tg_scale=16
+.subckt tg_x16 a b en enb vdd vss
+XMN a en b vss sky130_fd_pr__nfet_01v8 w=8 l=0.15 nf=1
+XMP a enb b vdd sky130_fd_pr__pfet_01v8 w=24 l=0.15 nf=1
+.ends

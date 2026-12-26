@@ -1,0 +1,119 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 0
+use sky130_fd_pr__nfet_01v8_Z59BDY  hn
+timestamp 0
+transform 1 0 0 0 1 710
+box -246 -710 246 710
+use sky130_fd_pr__nfet_01v8_DBV6NN  mn
+timestamp 0
+transform 1 0 0 0 1 2930
+box -483 -710 483 710
+use sky130_fd_pr__pfet_01v8_M48LD6  mp
+timestamp 0
+transform 1 0 0 0 1 5159
+box -483 -719 483 719
+use sky130_fd_pr__pfet_01v8_4VD2HS  hp
+timestamp 0
+transform 1 0 0 0 1 7397
+box -404 -719 404 719
+<< checkpaint >>
+rect -2000 -2000 2000 2000
+<< metal1 >>
+rect -198 5497 -118 5577
+rect 118 5497 198 5577
+rect -356 4741 -276 4821
+rect -40 4741 40 4821
+rect 276 4741 356 4821
+rect -198 2512 -118 2592
+rect 118 2512 198 2592
+rect -356 3268 -276 3348
+rect -40 3268 40 3348
+rect 276 3268 356 3348
+rect -119 7735 -39 7815
+rect 197 7735 277 7815
+rect -277 6979 -197 7059
+rect 39 6979 119 7059
+rect 39 292 119 372
+rect -119 1048 -39 1128
+rect -44 3485 44 4595
+rect -40 4000 40 4080
+rect -34 1248 34 1282
+rect -34 7944 34 7978
+rect -481 5762 -361 5882
+rect -481 3524 -361 3644
+rect -402 8000 -282 8120
+rect -244 -4 -124 116
+<< via1 >>
+rect -184 5511 -132 5563
+rect 132 5511 184 5563
+rect -342 4755 -290 4807
+rect -26 4755 26 4807
+rect 290 4755 342 4807
+rect -184 2526 -132 2578
+rect 132 2526 184 2578
+rect -342 3282 -290 3334
+rect -26 3282 26 3334
+rect 290 3282 342 3334
+rect -105 7749 -53 7801
+rect 211 7749 263 7801
+rect -263 6993 -211 7045
+rect 53 6993 105 7045
+rect 53 306 105 358
+rect -105 1062 -53 1114
+rect -26 4014 26 4066
+rect -447 5796 -395 5848
+rect -447 3558 -395 3610
+rect -368 8034 -316 8086
+rect -210 30 -158 82
+<< metal2 >>
+rect -218 5437 218 5637
+rect -376 4681 376 4881
+rect -218 2452 218 2652
+rect -376 3208 376 3408
+rect -139 7675 297 7875
+rect -297 6919 139 7119
+rect 19 232 139 432
+rect -139 988 -19 1188
+rect -140 5537 60 7019
+rect -166 3308 34 4781
+rect -34 3308 166 4781
+rect -179 1088 21 2552
+rect -126 3980 60 4100
+rect -481 5762 -361 5882
+rect -481 3524 -361 3644
+rect -402 8000 -282 8120
+rect -244 -4 -124 116
+rect -402 7675 -79 7875
+rect -402 7675 -282 8120
+rect -481 5437 -158 5637
+rect -481 5437 -361 5882
+rect 237 7675 1683 7875
+rect -1683 232 79 432
+rect -1683 232 -1483 3644
+rect -1683 3524 -361 3644
+rect -1683 -4 -124 116
+<< locali >>
+rect -491 5752 -351 5892
+rect -491 3514 -351 3654
+rect -412 7990 -272 8130
+rect -254 -14 -114 126
+<< viali >>
+rect -450 5793 -392 5851
+rect -450 3555 -392 3613
+rect -371 8031 -313 8089
+rect -213 27 -155 85
+<< labels >>
+flabel metal1 0 4040 0 4040 0 FreeSans 120 0 0 0 vcm
+flabel metal1 0 1265 0 1265 0 FreeSans 120 0 0 0 en
+port 1 nsew
+flabel metal1 0 7961 0 7961 0 FreeSans 120 0 0 0 enb
+port 2 nsew
+flabel metal2 1583 7775 1583 7775 0 FreeSans 120 0 0 0 vdda
+port 3 nsew
+flabel metal2 -1583 332 -1583 332 0 FreeSans 120 0 0 0 gnd
+port 4 nsew
+flabel metal2 0 3308 0 3308 0 FreeSans 120 0 0 0 vcm
+port 5 nsew
+<< end >>
