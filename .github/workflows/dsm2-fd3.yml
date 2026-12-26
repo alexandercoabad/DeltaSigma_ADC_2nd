@@ -1,0 +1,61 @@
+name: dsm2-fd3
+# Third pseudo-differential run. dsm2-fd (no CMFB) gave 52.7 dB because the common mode of integrator 2 ran to the low rail (the bit stream cannot correct a common-mode error). dsm2-fd2 with a behavioural CMFB:
+# gm 2e-4 S still 62.5 dB with the rail not cleared (out2 low-rail fraction 0.51); gm 1e-3 S: 86.8 dB strict, HD2 -94.6 dBc, SNDR without HD2 87.5 dB, rails clear (single-ended control 73.7 dB / -74.1 dBc).
+# The CMFB is a declared behavioural stand-in: current gm x (CM(out_p, out_n) - vcm) drained from both outputs of each integrator, noiseless, no area or power; 1 mS is as strong as a 1 kOhm load to vcm for the common mode.
+# This run (all with cmfb = 1e-3, tt/125, bin 7, N = 8192, 0.15 V unless stated; kT/C on both sides + 100 uV reference noise, seed 1):
+#   mismatch with the common mode held: Cs 1 % and 3 % (n side larger), OTA cores 2 % wider, Vref 1 % larger  -> how much of the HD2 cancellation survives
+#   corners: ss/125, ss/-40 (the corner that is dead single-ended at 80 um in dsm2-hd2f), tt/27 bin 9, tt/-40
+#   amplitude: 0.25 V (single-ended control and differential, same input) -> HD2 grows with amplitude; does the differential form hold it
+#   cmfb 3e-4: is 1 mS needed, or does a weaker CMFB do
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - {n: fd_cm1e3_mmcs1,  c: tt, t: "125", m: "7", s: run_dsm2_fd.py, x: "cmfb=1e-3 mm_cs=0.01"}
+          - {n: fd_cm1e3_mmcs3,  c: tt, t: "125", m: "7", s: run_dsm2_fd.py, x: "cmfb=1e-3 mm_cs=0.03"}
+          - {n: fd_cm1e3_mmota2, c: tt, t: "125", m: "7", s: run_dsm2_fd.py, x: "cmfb=1e-3 mm_ota=0.02"}
+          - {n: fd_cm1e3_mmref1, c: tt, t: "125", m: "7", s: run_dsm2_fd.py, x: "cmfb=1e-3 mm_vref=0.01"}
+          - {n: fd_cm1e3_ss125,  c: ss, t: "125", m: "7", s: run_dsm2_fd.py, x: "cmfb=1e-3"}
+          - {n: fd_cm1e3_ss40,   c: ss, t: "-40", m: "7", s: run_dsm2_fd.py, x: "cmfb=1e-3"}
+          - {n: fd_cm1e3_tt27_b9, c: tt, t: "27", m: "9", s: run_dsm2_fd.py, x: "cmfb=1e-3"}
+          - {n: fd_cm1e3_ttm40,  c: tt, t: "-40", m: "7", s: run_dsm2_fd.py, x: "cmfb=1e-3"}
+          - {n: fd_cm1e3_a25,    c: tt, t: "125", m: "7", s: run_dsm2_fd.py, x: "cmfb=1e-3 vin_amp=0.25"}
+          - {n: se_a25,          c: tt, t: "125", m: "7", s: run_dsm2.py,    x: "vin_amp=0.25"}
+          - {n: fd_cm3e4,        c: tt, t: "125", m: "7", s: run_dsm2_fd.py, x: "cmfb=3e-4"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: "80"
+          OTA_WN: "80"
+        run: |
+          mkdir -p out
+          python3 sim/${{ matrix.pt.s }} ${{ matrix.pt.c }} 8192 ${{ matrix.pt.m }} out/${{ matrix.pt.n }}.json osr=256 temp=${{ matrix.pt.t }} cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.15 nfac=2 sref=100e-6 seed=1 ${{ matrix.pt.x }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "fd-${{ matrix.pt.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: |
+          mkdir -p all && cp res/*/*.json res/*/*_bits.npy all/ 2>/dev/null || true
+          python3 sim/hd2tab.py all | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: fd-summary, path: summary.md}
