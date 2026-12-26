@@ -1,0 +1,81 @@
+name: dsm2-hd2e
+# OTA variants against the second harmonic. dsm2-hd2c/hd2d located it: all blocks real -74.1 dBc / 73.7 dB strict; ideal switches -73.8; ideal OTAs -85.9 dBc / 81.1 dB; both ideal -90.4 / 84.3.
+# The OTA's static gain nonlinearity is the cause, so raise its gain (longer channel L lowers gds) and see how much HD2 follows. Core inverter width W and the enable header/footer are scaled together
+# (header 60 um and footer 20 um at W = 80). Control (L 0.5, W 80) is the -74.1 dBc run above. Same loop as hd2c otherwise: tt/125, bin 7, 0.15 V, kT/C (nfac 2) + 100 uV reference noise, seed 1, N = 8192,
+# Vref 0.3 V, 50 pF on vcm, StrongARM latch, 16x switches. Each job also prints the OTA's open-loop gain at the vcm operating point and its peak (sim/ota_gain.py) and the output swing from the loop.
+#   L1_W160   L 1.0, W 160  (same W/L as the control, gain up by about sqrt(2) from the output resistance)
+#   L1_W80    L 1.0, W 80   (half the gm, the cheapest in area)
+#   L15_W240  L 1.5, W 240
+#   L2_W320   L 2.0, W 320  (large: 4x the control area)
+# Reading: choose the smallest variant whose HD2 is at or below about -85 dBc (the ideal-OTA value) and whose strict SNDR is at or above about 81 dB. Check that out1/out2 swing and settling (SNDR without HD2) did not get worse.
+# A longer L lowers the unity-gain bandwidth, so a variant that fixes HD2 but loses SNDR without HD2 is settling-limited. About 30-60 min each.
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - {n: L1_W160,  l: "1.0", w: "160", h: "120", f: "40"}
+          - {n: L1_W80,   l: "1.0", w: "80",  h: "60",  f: "20"}
+          - {n: L15_W240, l: "1.5", w: "240", h: "180", f: "60"}
+          - {n: L2_W320,  l: "2.0", w: "320", h: "240", f: "80"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: ${{ matrix.pt.w }}
+          OTA_WN: ${{ matrix.pt.w }}
+          OTA_L: ${{ matrix.pt.l }}
+          OTA_HDR: ${{ matrix.pt.h }}
+          OTA_FTR: ${{ matrix.pt.f }}
+        run: |
+          mkdir -p out
+          python3 sim/ota_gain.py tt:125 ss:125 ff:-40 tt:27 2>&1 | tee out/${{ matrix.pt.n }}_gain.txt
+          python3 sim/run_dsm2.py tt 8192 7 out/${{ matrix.pt.n }}.json osr=256 temp=125 cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.15 nfac=2 sref=100e-6 seed=1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "hd2e-${{ matrix.pt.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: |
+          python3 - <<'P' | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os, numpy as np
+          print("### tt/125, tone bin 7, input 0.15 V, kT/C + 100 uV reference noise, seed 1 (control with real blocks: 73.7 dB strict, HD2 -74.1 dBc)\n")
+          print("| run | OTA gain at vcm, tt/125 (peak) | out1 / out2 swing (x Vref) | input (V) | strict SNDR (dB) | HD2 at bin 14 (dBc) | SNDR without HD2 (dB) | bin 1 (dBc) | attempts (end clock, complete) |\n|---|---|---|---|---|---|---|---|---|")
+          for jf in sorted(glob.glob("res/*/*.json")):
+              r = json.load(open(jf)); bf = jf[:-5] + "_bits.npy"; n = os.path.basename(jf)[:-5]
+              if r.get("SIM_ABORTED") or not os.path.exists(bf):
+                  print(f"| {n} | | | | SIM_ABORTED | | | | {[(a['end_clock'], a['complete']) for a in r.get('sim_attempts', [])]} |"); continue
+              b = np.load(bf).astype(float); N = len(b); M = int(r["M"]); nb = int(r["band_bins"]); w = np.hanning(N+1)[:-1]
+              P = np.abs(np.fft.rfft((b-(b*w).sum()/w.sum())*w))**2; P[0] = 0
+              ks = [k for k in range(1, nb+1) if not (M-1 <= k <= M+1)]; tone = P[M-1:M+2].sum()
+              h2 = P[2*M-1:2*M+2].sum() if 2*M <= nb else float("nan")
+              s = 10*np.log10(tone/P[ks].sum()); sh = 10*np.log10(tone/(P[ks].sum()-h2)) if h2 == h2 else float("nan")
+              att = [(a["end_clock"], a["complete"]) for a in r.get("sim_attempts", [])]
+              gt = ""
+              try:
+                  for ln in open(os.path.join(os.path.dirname(jf), n + "_gain.txt")):
+                      if "'corner': 'tt'" in ln and "'temp': 125" in ln:
+                          d = eval(ln); gt = "%.0f (%.0f)" % (d["gain_at_out_eq_vcm"], d["gain_peak"])
+              except Exception: pass
+              sw = "%.2f / %.2f" % (r["out1_swing_vref"], r["out2_swing_vref"]) if "out1_swing_vref" in r else ""
+              print(f"| {n} | {gt} | {sw} | {r.get('vin_amp', '')} | {s:.1f} | {10*np.log10(h2/tone):.1f} | {sh:.1f} | {10*np.log10(P[1]/tone):.1f} | {att} |")
+          print("\nHD2 that disappears when one block is made ideal locates the source in that block.")
+          P
+      - uses: actions/upload-artifact@v4
+        with: {name: hd2e-summary, path: summary.md}
