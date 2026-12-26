@@ -2,8 +2,12 @@
 
 Table: `results/sim2/coldfix/summary_dtests.md`. D = 16x switches, OTA core 80 um, Vref 0.3 V, input 0.15 V.
 
-## The "lost loop" (B: 8x switches, 80 um core, Vref 0.4 V, tt/27): a solver stop, not a dead state (updated 26 Dec)
-The 10.9 dB at exactly 0.2 V, bin 3, reproduced identically on a rerun and recovered with any perturbation (0.199 / 0.201 V: 83.1 / 82.3 dB; kT/C noise seeds 1 / 2: 83.1 / 83.1 dB; tone bin 5: 76.3 dB). That looked like a narrow dead state. It was an ngspice early stop: the first attempt ended at 3693 of 8322 clocks and the old script padded the rest of the record with the last value, so the deterministic "reproduction" reproduced the same stop. Rerun with a completeness check and relaxed solver settings (`RERUN_FINDING.md`) B at tt/27 gives 83.6 dB. There is no dead state and 8x switches are not unusable at tt/27.
+## The "lost loop" (B: 8x switches, 80 um core, Vref 0.4 V, tt/27): corrected 26 Dec
+**Correction.** The 10.9 dB reading was a solver stop, not a dead state. The simulation ended at 3693 of 8322 clock cycles and the analysis padded the rest of the record with the last value (see `RERUN_FINDING.md`, workflow `dsm2-rerun`). Rerun to completion with the retry ladder, the same case gives **83.6 dB**. The earlier "deterministic, reproduced" 10.9 dB reproduced the same solver stop each time.
+
+What was recorded on 25 Dec, kept for the record: same settings again 10.9 dB; input 0.199 / 0.201 V 83.1 / 82.3 dB; kT/C noise seeds 1 / 2 83.1 / 83.1 dB; tone bin 5 76.3 dB (that last value used the plain-mean definition, see `BIN1_FINDING.md`). The conclusion drawn then, that the failure was a narrow state at exactly 0.2 V, was wrong, and so was the comparison with the 1.8 V first-order loop's fragility. The perturbed runs were simply the ones that did not stop early.
+
+D was checked for lost states with an amplitude sweep (`DSWEEP_FINDING.md`): none found.
 
 ## 8x switches with D (E)
 tt/27 86.1, tt/-40 89.7, ss/-40 **65.7** dB (D with 16x: 86.9, 91.4, 83.6). 8x is enough at tt but not at ss/-40: the switch resistance hole needs 16x there.
