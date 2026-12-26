@@ -1,0 +1,83 @@
+name: dsm2-ss40dead
+# Why is the loop with the candidate OTA (L 1.0, W 80, header 60, footer 20) dead at ss/-40, 1.62 V?
+# dsm2-reset (26 Dec) answered the first guess: it is NOT a start-up trap. All 8 ss/-40 runs were dead (mean current 0, bits all +1, both OTA outputs at the low rail the whole record) from every initial state (nominal OP, 0 V, 0.8 V, 1.62 V),
+# with and without an 8-clock reset across the integrator capacitors; all 8 ss/125 runs were alive (78.0 to 81.3 dB strict) in every case. So the dead state is an attractor of the loop at this corner, not a property of the initial condition.
+# Candidate causes, one test each (tone bin 3, N = 4096, kT/C + 100 uV reference noise, seed 1; about 20-40 min each, 7 jobs):
+#   L05_v162          the original L 0.5 OTA at ss/-40, 1.62 V: is it the OTA length, or the supply? (earlier ss/-40 results with D were at 1.8 V)
+#   L10_v180          the L 1.0 OTA at ss/-40, 1.8 V: is it the supply of 1.62 V?
+#   L10_tt40_v162     the L 1.0 OTA at tt/-40, 1.62 V: is it the slow process corner?
+#   L10_v162_amp0p05, amp0p10    the failing point with a smaller input (0.05, 0.10 V): is it an overload of the first integrator, whose swing reaches the low rail where the OTA gain collapses (gain 44 at -0.4 V below vcm, vcm only 0.55 V at this corner)?
+#   L10_v162_ci1_17, ci1_27      the failing point with a larger ci1 (smaller swing, the same lever as dsm2-hd2h).
+# Reading: if only L10_v162 is dead and the amplitude or ci1 variants come alive, the dead state is headroom: the integrator saturates and the OTA cannot come back, so the cure is a smaller swing (ci1, input scaling) or a clamp, not a reset.
+# If L05_v162 is dead too, the 1.62 V supply is the cause for both OTAs. If L10_v180 is alive, the supply decides. The summary shows the vcm replica voltage and the output range of each run.
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - {n: L05_v162,          l: "0.5", v: "1.62", c: ss, t: "-40", a: "0.15", x: ""}
+          - {n: L10_v180,          l: "1.0", v: "1.8",  c: ss, t: "-40", a: "0.15", x: ""}
+          - {n: L10_tt40_v162,     l: "1.0", v: "1.62", c: tt, t: "-40", a: "0.15", x: ""}
+          - {n: L10_v162_amp0p05,  l: "1.0", v: "1.62", c: ss, t: "-40", a: "0.05", x: ""}
+          - {n: L10_v162_amp0p10,  l: "1.0", v: "1.62", c: ss, t: "-40", a: "0.10", x: ""}
+          - {n: L10_v162_ci1_17,   l: "1.0", v: "1.62", c: ss, t: "-40", a: "0.15", x: "ci1=17e-12"}
+          - {n: L10_v162_ci1_27,   l: "1.0", v: "1.62", c: ss, t: "-40", a: "0.15", x: "ci1=27e-12"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: "80"
+          OTA_WN: "80"
+          OTA_L: ${{ matrix.pt.l }}
+          OTA_HDR: "60"
+          OTA_FTR: "20"
+        run: |
+          mkdir -p out
+          python3 sim/run_dsm2.py ${{ matrix.pt.c }} 4096 3 out/${{ matrix.pt.n }}.json osr=256 temp=${{ matrix.pt.t }} vdd=${{ matrix.pt.v }} cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=${{ matrix.pt.a }} nfac=2 sref=100e-6 seed=1 ${{ matrix.pt.x }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "dead-${{ matrix.pt.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: |
+          python3 - <<'P' | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os, numpy as np
+          print("### Why the L1_W80 loop is dead at ss/-40, 1.62 V: tone bin 3, N = 4096\n")
+          print("| run | vcm (V) | out1 min / max (V) | verdict | strict SNDR (dB) | mean Idd (uA) | out1 / out2 low-rail fraction | longest same-bit run | attempts |\n|---|---|---|---|---|---|---|---|---|")
+          rows = []
+          for jf in sorted(glob.glob("res/*/*.json")):
+              r = json.load(open(jf)); bf = jf[:-5] + "_bits.npy"; n = os.path.basename(jf)[:-5]
+              att = [(a["end_clock"], a["complete"]) for a in r.get("sim_attempts", [])]
+              vc = r.get("vcm", float("nan")); rng = "%.2f / %.2f" % (r.get("out1_min", float("nan")), r.get("out1_max", float("nan")))
+              if r.get("SIM_ABORTED") or not os.path.exists(bf):
+                  rows.append((n, f"| {n} | | | SIM_ABORTED | | | | | {att} |")); continue
+              b = np.load(bf).astype(float); N = len(b); M = int(r["M"]); nb = int(r["band_bins"]); w = np.hanning(N+1)[:-1]
+              P = np.abs(np.fft.rfft((b-(b*w).sum()/w.sum())*w))**2; P[0] = 0
+              ks = [k for k in range(1, nb+1) if not (M-1 <= k <= M+1)]; s = 10*np.log10(P[M-1:M+2].sum()/P[ks].sum())
+              run = best = 1
+              for i in range(1, N):
+                  run = run+1 if b[i] == b[i-1] else 1; best = max(best, run)
+              idd = r.get("Idd_uA_mean", float("nan")); lo1 = r.get("out1_frac_low", 0); lo2 = r.get("out2_frac_low", 0); hi1 = r.get("out1_frac_high", 0); hi2 = r.get("out2_frac_high", 0)
+              dead = idd < 5 or best > 200 or max(lo1, lo2, hi1, hi2) > 0.9
+              rows.append((n, f"| {n} | {vc:.3f} | {rng} | {'DEAD' if dead else 'alive'} | {s:.1f} | {idd:.0f} | {lo1:.2f} / {lo2:.2f} | {best} | {att} |"))
+          for _, l in rows: print(l)
+          print("\nRead with the header of the workflow: which variant comes alive tells the cause.")
+          P
+      - uses: actions/upload-artifact@v4
+        with: {name: ss40dead-summary, path: summary.md}
