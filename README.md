@@ -6,9 +6,9 @@ An open-source study and Tiny Tapeout tile for a **second-order, single-bit, swi
 
 **What is in the tile:** the digital half only. `src/project.v`: CIC3 decimator (25-bit word, 16-bit code sent serially on `uo[0]` SDO and `uo[1]` FS, input bit on `ui[0]`), plus the standard-cell clock generator. It passes the Tiny Tapeout GDS flow. See `docs/info.md`.
 
-**What is simulation only:** the analog modulator (two integrators on a self-biased 20/20 um inverter OTA, transmission-gate switches, replica common mode, one-bit DAC, StrongARM latch). No layout of the analog part exists and nothing has been measured on silicon.
+**What is simulation only:** the analog modulator (two integrators on a self-biased inverter OTA, transmission-gate switches, replica common mode, one-bit DAC, StrongARM latch), single-ended and pseudo-differential. Single-ended analog cells have been laid out and checked (DRC, LVS) but not assembled or extracted; nothing has been measured on silicon.
 
-## Where it stands (26 December 2026)
+## Where it stands (27 December 2026)
 Working point D: 16x switches (nfet 8 um, pfet 24 um), OTA core 80 um, Vref 0.3 V, input 0.15 V, 50 pF on the common-mode node, StrongARM latch; ngspice, Sky130 01v8, N = 8192.
 
 | result | value | where |
@@ -18,8 +18,12 @@ Working point D: 16x switches (nfet 8 um, pfet 24 um), OTA core 80 um, Vref 0.3 
 | Noiseless, six corners, tone bin 3, bins 0 to 6 counted as signal | 81.8 to 91.4 dB (flattered: about 6 dB at the older base point; strict is lower) | `docs/COLDFIX_FINDING.md` |
 | 2.048 MHz (4 kHz band) | works at five corners, **ss/-40 fails** (37.8 dB, complete record); 1.536 MHz also fails (35.5 dB) | `docs/RERUN_FINDING.md` |
 | Cost | mean analog supply current 3.1 to 3.6x the earlier point (283 uA at tt/27) | `docs/DTESTS_FINDING.md` |
+| Strict SNDR, single-ended, tt/125, 0.15 V (half scale) | 73.7 dB (L 0.5), 77.0 dB (L 1.0, W 80); 78.5 to 82.2 dB at ss/125, tt/-40, tt/27; ss/-40 starts dead (L 1.0, W 80), one seed | `docs/HD2_FINDING.md` |
+| Second harmonic at tt/125 | -74.1 dBc, from the static curve of the inverter OTA; not settling, switches or gain | `docs/HD2_FINDING.md` sections 1 to 6 |
+| **Pseudo-differential loop, ideal common-mode feedback (1 mS)** | 83.9 to 86.8 dB strict at five corners, 91.8 dB at 0.25 V, HD2 -88.6 dBc or lower, 1 to 3 % mismatch costs 0 to 3 dB; supply current 1.7x; without the feedback 52.7 dB | `docs/HD2_FINDING.md` section 9, `docs/FD_FINDING.md` |
+| Analog layout | single-ended point-D cells drawn with Magic/KLayout DRC and Netgen LVS (OTA core, vcm replica, 16x switch, StrongARM latch, 50 pF MIM); no tile assembly, no extraction | `layout_pointD` |
 
-Not done: strict SNDR at tt/125, ss/125, ff/-40 and tt/-40; device noise; layout and parasitics; area of the larger switches, OTA and 50 pF capacitor; silicon.
+Not done: a real (circuit) common-mode feedback; Monte Carlo mismatch; strict multi-seed noisy numbers at all corners; device noise; parasitics; area of the 50 pF capacitor (MIM about 35,000 um2) and of the differential pair; silicon.
 
 ## What went wrong on the way (each looked like a circuit limit)
 1. Common-mode node without a capacitor moved with the signal (53.5 dB): 4x switches and 50 pF fixed it (`docs/SWITCH_FINDING.md`).
@@ -27,8 +31,10 @@ Not done: strict SNDR at tt/125, ss/125, ff/-40 and tt/-40; device noise; layout
 3. The transmission-gate resistance hole at mid-supply with cold, slow OTAs (`docs/COLD_SWITCH.md`).
 4. A "bin-1 spur" of -72 dBc was the analysis: the plain mean was removed before the Hann window (`docs/BIN1_FINDING.md`). Moving the tone from bin 3 to bin 9 and changing the OTA width had seemed to change it.
 5. A "lost loop" and a "lock-up" were ngspice early stops whose records the script padded with the last value (`docs/RERUN_FINDING.md`, `docs/SS40_FINDING.md`). `sim/run_dsm2.py` now checks completeness and retries; `sim/scan_padded.py` scans saved bit streams.
+6. The 74 dB ceiling at tt/125 was a second harmonic, and it was not the switches, the settling or the gain: bisection with ideal blocks, a slower clock, wider devices, longer channels and an ideal copy of the OTA's own DC curve pointed to the shape of the static curve of the single-ended inverter (`docs/HD2_FINDING.md`).
+7. The differential fix first made things worse (52.7 dB): the bit stream corrects only the difference, so the common mode ran to the rail. A strong common-mode feedback (1 mS; 0.3 mS was not enough) turned it into 86.8 dB. The lesson: a differential loop needs its own control of the common mode, and the first test of an idea can fail for a reason that is not the idea.
 
-The history with the dead ends is in `docs/Project_History_DeltaSigma_ADC.docx`, section 4.9 is written for teaching; `docs/BINS_FOR_STUDENTS.md` explains FFT bins with these numbers.
+The history with the dead ends is in `docs/Project_History_DeltaSigma_ADC.docx`; sections 4.9 and 4.10 are written for teaching; `docs/BINS_FOR_STUDENTS.md` explains FFT bins with these numbers.
 
 ## How SNDR is defined here
 Hann window, window-weighted mean removed, tone exactly on a bin (fin = M x fclk / N = M x 125 Hz at N = 8192), signal = the tone's three bins, noise + distortion = the other bins to 2 kHz (16 bins). Older tables used the harness definition (tone window M-3..M+3 as signal), which at bin 3 also swallows bin 1 and HD2. Quote strict SNDR, the tone bin and N together.
@@ -36,11 +42,11 @@ Hann window, window-weighted mean removed, tone exactly on a bin (fin = M x fclk
 ## Reproduce
 - Behavioural: `model/` (`model/sweeps/s8_osr256.py`, `s9_cic_osr256.py`), results in `model/results/`.
 - Transistor-level run: `python3 sim/run_dsm2.py <corner> 8192 <tone bin> out.json osr=256 temp=27 cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.15` (needs ngspice and `SKY130PR` pointing at a clone of `google/skywater-pdk-libs-sky130_fd_pr`, `OTA_WP=OTA_WN=80`). A run takes 15 to 60 minutes.
-- Workflows (Actions, manual dispatch): `dsm2-coldfix`, `dsm2-dtests`, `dsm2-dsweep`, `dsm2-noise`, `dsm2-skip`, `dsm2-bin1`, `dsm2-ota`, `dsm2-ss40`, `dsm2-ss40fix`, `dsm2-rerun`, `dsm2-numeric`, `dsm2-bins`, `gds`, `test`.
+- Workflows (Actions, manual dispatch): `dsm2-coldfix`, `dsm2-dtests`, `dsm2-dsweep`, `dsm2-noise`, `dsm2-skip`, `dsm2-bin1`, `dsm2-ota`, `dsm2-ss40`, `dsm2-ss40fix`, `dsm2-rerun`, `dsm2-numeric`, `dsm2-bins`, `dsm2-hd2` to `dsm2-hd2f`, `dsm2-fd`, `dsm2-fd2`, `dsm2-fd3`, `gds`, `test`. The differential loop is `python3 sim/run_dsm2_fd.py <corner> 8192 <bin> out.json ... cmfb=1e-3` (netlist `sim/dsm2_fd.py`).
 - Digital: `make -C test` (cocotb, bit-exact against `test/cic_model.py`); the GDS flow runs in the `gds` workflow.
 
 ## Documents
-`docs/DESIGN_TARGETS.md` (targets and status), `docs/LOOP_SIM.md`, `docs/SWITCH_FINDING.md`, `docs/COLD_SWITCH.md`, `docs/BIN1_FINDING.md`, `docs/RERUN_FINDING.md`, `docs/SS40_FINDING.md`, `docs/CIC3_NOTES.md`, `docs/REUSE_MAP.md`; the paper is `paper/paper_2nd.tex` (four pages).
+`docs/DESIGN_TARGETS.md` (targets and status), `docs/LOOP_SIM.md`, `docs/SWITCH_FINDING.md`, `docs/COLD_SWITCH.md`, `docs/BIN1_FINDING.md`, `docs/RERUN_FINDING.md`, `docs/SS40_FINDING.md`, `docs/CIC3_NOTES.md`, `docs/REUSE_MAP.md`, `docs/HD2_FINDING.md`, `docs/FD_FINDING.md`; the paper is `paper/paper_2nd.tex` (four pages).
 `docs/OTA_FINDING.md` and the bin-9 sections of older findings are superseded by `BIN1_FINDING.md`.
 
 ## Licence and contact

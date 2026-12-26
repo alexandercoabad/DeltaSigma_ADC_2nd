@@ -64,7 +64,7 @@ The tt/125 point is 77.0 dB (section 3). The three working corners are 4 to 8 dB
 - Do not claim "12-bit" without stating the corner, the amplitude (half-scale here) and the one-seed caveat; ss/-40 has no valid result for L1_W80.
 - L1_W80 (L 1.0, W 80) is the candidate OTA; a larger OTA buys under 1 dB more. Layout of the OTA core should not be frozen before the points below.
 - Untested levers for the remaining 8 dB to the ideal OTA: (1) a smaller first-integrator output swing (larger ci1), so the signal stays on the flat part of the curve; (2) moving the output operating point towards the gain peak
-  (about +0.2 V above vcm); (3) a different topology (cascode or gain-boosted inverter, or a differential loop, which should cancel even-order terms; a first pseudo-differential try failed for another reason, section 8). (4) L1_W80 at 0.2 and 0.25 V amplitude, to see the real full-scale cost.
+  (about +0.2 V above vcm); (3) a different topology (cascode or gain-boosted inverter, or a differential loop, which should cancel even-order terms; a pseudo-differential loop: it fails without common-mode control, section 8, and works with strong common-mode feedback, section 9). (4) L1_W80 at 0.2 and 0.25 V amplitude, to see the real full-scale cost.
 Workflows: dsm2-hd2, hd2b, hd2c, hd2d, hd2e, hd2f. Files: sim/dsm2_sc.py (options ideal_sw, ideal_ota, OTA_TBL), sim/ota_table.py.
 
 ## 7. Related: 1.8 V first-order tile at -40 C (pex-vcmlong, N = 8192, extracted layout with the vcm capacitor)
@@ -80,7 +80,7 @@ the mechanism is not identified (the OTA current of the self-biased inverter col
 
 ## Where the data are
 results/hd2/hd2 ... hd2f: the summary tables of each workflow (summary.md) and, where available, the per-run json, bit stream and OTA gain files. The hd2 and hd2b runs are kept as summaries only; hd2f has the raw files of all six jobs (json, bit stream, waveform, and the OTA table for tbl_c and tbl_l1).
-The two aborted ideal-OTA jobs of dsm2-hd2c are kept as *_ABORTED.json (they are not results). A pseudo-differential version of the loop (sim/dsm2_fd.py, workflow dsm2-fd) is in the repository; its results had not been received when this note was written.
+The two aborted ideal-OTA jobs of dsm2-hd2c are kept as *_ABORTED.json (they are not results). The pseudo-differential loop (sim/dsm2_fd.py, run by sim/run_dsm2_fd.py; workflows dsm2-fd, dsm2-fd2, dsm2-fd3) has its summaries in results/hd2/fd, fd2 and fd3 (fd3 summary only).
 
 ## 8. Pseudo-differential loop without common-mode feedback (dsm2-fd, 26 Dec): worse, and not a valid test of the idea
 Two copies of the inverter-OTA loop with +vin / -vin and +Vref / -Vref, latch on out2p against out2n, one vcm replica and one 50 pF; no CMFB; tt/125, bin 7, 0.15 V per side, N = 8192, seed 1, independent kT/C on both sides.
@@ -98,3 +98,33 @@ The control reproduces 73.7 dB / -74.1 dBc, so the harness is the same. The matc
 The waveforms show why: in fd_match the second-integrator output sits within 0.15 V of the ground rail in 64 % of the cycles (first integrator 10 %), the common mode of the two sides runs away because nothing controls it (each inverter only has its 10 GOhm self-bias leak), and the OTAs lose their gain at the rail.
 ss/-40 here does run (57.0 dB, 77 uA), unlike the single-ended L1_W80 case, but at the same low level.
 So this run does not say whether a differential loop removes the HD2. It says a differential version needs a working common-mode control (a CMFB or a common-mode reset), and its extra cost is real: 906 against 628 uA with the same OTA core. A fair test needs the CM problem solved first (for example a reset or CM-precharge phase, or an ideal CMFB in the model).
+
+## 9. Common-mode feedback fixes it (dsm2-fd2, dsm2-fd3, 26 to 27 Dec): the differential loop cancels the second harmonic
+Why section 8 failed, from the waveforms of a local run: the two sides each behave like the single-ended loop, but the loop only senses their difference. A common-mode offset (out1 averages about 0.1 V below vcm) is integrated by the second integrator with nothing to push back, and both out2p and out2n settle near 0.2 V, on the ground rail. The bit stream cannot correct the common mode, because a bit moves the two sides in opposite directions.
+The model got a BEHAVIOURAL common-mode feedback (option `cmfb = gm` in sim/dsm2_fd.py): current gm x ((v_p + v_n)/2 - vcm) drained from both outputs of each integrator. It is noiseless and has no area or power; it is a stand-in for a circuit, not a circuit. gm = 1 mS is as strong as 1 kohm to vcm for the common mode.
+| cmfb gm (S) | strict SNDR (dB) | HD2 (dBc) | out2 on the low rail |
+|---|---|---|---|
+| 0 (section 8) | 52.7 | -56.8 | 64 % of cycles |
+| 5e-5 | 54.8 | -60.0 | 61 % |
+| 2e-4 | 62.5 | -68.6 | 51 % |
+| 3e-4 | 64.7 | -76.1 | |
+| 1e-3 | 86.8 | -94.6 | 0 % |
+With gm = 1 mS (tt/125 unless stated, tone bin 7, 0.15 V per side, N = 8192, kT/C on both sides + 100 uV reference noise, seed 1):
+| run | strict SNDR (dB) | HD2 (dBc) | SNDR without HD2 (dB) | Idd (uA) |
+|---|---|---|---|---|
+| single-ended control | 73.7 | -74.1 | 83.9 | 628 |
+| matched | 86.8 | -94.6 | 87.5 | 1079 |
+| ss/125 | 86.2 | -95.2 | 86.8 | 849 |
+| ss/-40 (dead single-ended with L1_W80) | 86.8 | -92.2 | 88.2 | 90 |
+| tt/-40 | 83.9 | -90.1 | 85.1 | 154 |
+| tt/27, tone bin 9 | 84.9 | -94.4 | 85.4 | 486 |
+| Cs +1 % on the n side | 86.5 | -88.9 | 90.2 | 1079 |
+| Cs +3 % | 83.9 | -91.3 | 84.8 | 1079 |
+| OTA cores +2 % on the n side | 85.0 | -88.6 | 87.5 | 1098 |
+| Vref +1 % on the n side | 84.1 | -92.6 | 84.8 | 1079 |
+| input 0.25 V, differential | 91.8 | -100.4 | 92.5 | 1079 |
+| input 0.25 V, single-ended | 69.1 | -69.2 | 89.1 | 628 |
+Reading: HD2 is at or below -88.6 dBc in every differential run (15 to 20 dB below single-ended); the loop starts and runs at ss/-40; 1 to 3 % mismatch, one parameter at a time, costs 0 to 3 dB; at 0.25 V the single-ended loop falls to 69.1 dB and the differential one gives 91.8 dB.
+Caveats: the feedback is ideal and its strength matters (3e-4 S is not enough), so a real circuit has to be strong and fast, and its noise, power and area are not known. Supply current is 1.7x at tt/125 (1079 against 628 uA) and the area about twice. Mismatch is deterministic and one parameter at a time, not Monte Carlo. One seed per run. In fd2 and fd3 the first solver attempt stopped early in some jobs and the retry completed them (records complete). The layout done so far (layout_pointD) is single-ended.
+Do I need a true tail-coupled differential pair? Not for the cancellation: it comes from the symmetry of two matched halves. A true pair would give common-mode input rejection but still needs its own common-mode feedback, and it uses supply headroom and gives less gm per uA than an inverter (expectations, not simulated). The next step is a real common-mode feedback (a switched-capacitor sense of (out_p + out_n)/2 acting on the header or footer current of both inverters), simulated against the behavioural one.
+Details and the full tables: docs/FD_FINDING.md; data in results/hd2/fd, fd2, fd3.
