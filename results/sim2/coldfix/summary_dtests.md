@@ -1,3 +1,5 @@
+> **Note 26 Dec.** The B rows reading 10.9 dB were a solver stop padded by the analysis; rerun to completion B reads 83.6 dB (docs/RERUN_FINDING.md). The bin-5 row uses the plain-mean definition and is too low (docs/BIN1_FINDING.md).
+
 | run | corner | T (C) | SNDR (dB) | ENOB | HD2 (dBc) | HD3 (dBc) | in-band floor excl. harmonics (dBc) | mismatches | out1 / out2 swing (Vref) | fclk (MHz) | mean analog supply current (uA) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | B_amp0199_tt_27 | tt | 27 | 83.1 | 13.52 | -76.6 | -89.9 | -91.9 | 0 | 1.05 / 0.79 | 1.024 | 283 |

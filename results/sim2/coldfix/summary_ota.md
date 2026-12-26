@@ -1,3 +1,5 @@
+> **Superseded 26 Dec.** The SNDR column uses the plain-mean definition; bin 1 was an analysis artefact (docs/BIN1_FINDING.md), not an OTA effect. Do not quote these SNDR values; re-evaluate with sim/resndr.py or sim/reeval_all.py.
+
 ### As the harness computes it
 | run | corner | T (C) | SNDR (dB) | ENOB | HD2 (dBc) | HD3 (dBc) | in-band floor excl. harmonics (dBc) | mismatches | out1 / out2 swing (Vref) | fclk (MHz) | mean analog supply current (uA) |
 |---|---|---|---|---|---|---|---|---|---|---|---|

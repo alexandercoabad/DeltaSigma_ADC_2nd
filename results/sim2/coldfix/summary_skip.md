@@ -1,3 +1,5 @@
+> **Superseded 26 Dec.** The SNDR column uses the plain-mean definition at tone bin 9; the start-up skip had no effect because the bin-1 spur was an analysis artefact (docs/BIN1_FINDING.md). Do not quote these SNDR values.
+
 ### As the harness computes it (tone window M-3..M+3 is signal)
 | run | corner | T (C) | SNDR (dB) | ENOB | HD2 (dBc) | HD3 (dBc) | in-band floor excl. harmonics (dBc) | mismatches | out1 / out2 swing (Vref) | fclk (MHz) | mean analog supply current (uA) |
 |---|---|---|---|---|---|---|---|---|---|---|---|

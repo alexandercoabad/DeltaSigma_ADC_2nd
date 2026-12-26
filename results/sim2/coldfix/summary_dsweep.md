@@ -1,3 +1,5 @@
+> **Note 26 Dec.** Rows at tone bins 5, 7 and 9 use the plain-mean definition and are too low (docs/BIN1_FINDING.md). The F-series rows at 2.048 MHz are real failures, except F2, which stopped early at 22.9 dB and reads 39.1 dB when rerun (docs/RERUN_FINDING.md). Bin-3 rows are not affected by the mean.
+
 | run | corner | T (C) | SNDR (dB) | ENOB | HD2 (dBc) | HD3 (dBc) | in-band floor excl. harmonics (dBc) | mismatches | out1 / out2 swing (Vref) | fclk (MHz) | mean analog supply current (uA) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | F0_ss_-40 | ss | -40 | 37.8 | 5.99 | -31.6 | -45.5 | -57.6 | 0 | 2.64 / 3.21 | 2.048 | 40 |
