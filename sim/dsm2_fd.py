@@ -3,7 +3,7 @@ Two copies ('p' and 'n') of the single-ended loop on the same inverter OTAs, dri
 the decision is out2p versus out2n (StrongARM latch: gate of l2 on out2n instead of vcm). One vcm replica and one 50 pF vcm capacitor are shared.
 Common mode: with cmfb = 0 each inverter keeps only its own 10 GOhm leak, which does NOT control the loop's common mode (the sum of the two sides integrates offsets and charge injection with no restoring force: the first run of 28 Dec gave 52.7 dB for this reason, to be confirmed). cmfb = gm (S) adds a behavioural CMFB, current gm*(CM(out_p,out_n) - vcm) drained from both outputs of each integrator.
 Differential signal = out_p - out_n.  Options on top of dsm2_sc: mm_cs (relative Cs mismatch of the n side, both integrators), mm_ota (relative width mismatch of the n-side OTA cores), mm_vref (relative Vref mismatch of the n side).
-Noise: nfac as in dsm2_sc but independent on both sides (seed offsets differ). Not modelled: CMFB, mismatch other than the three above, 1/f noise, layout parasitics."""
+Noise: nfac as in dsm2_sc but independent on both sides (seed offsets differ). Real CMFB: cmfb_w (um width of the inverter pair per integrator output; 0 = none), cm_rs (sense resistors, ohm), cm_c (sense node capacitance). Not modelled: other CMFB, mismatch other than the three above, 1/f noise, layout parasitics."""
 import os, sys
 os.environ.setdefault('DEVSET', '1v8')
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'common'))
@@ -12,7 +12,7 @@ from dsm2_sc import phases
 
 def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12, rleak=1e10, vref=0.4, vin_amp=0.2, fin=375.0,
             comp_gain=30000.0, tg_scale=2.0, ota_scale2=1.0, cvcm=0.0, real_latch=0.0, lat_vos=0.0, a_end=0.44, b_end=0.47, p2_start=0.52,
-            nfac=0.0, sref=0.0, gboost=0.0, seed=1, ncyc=0, temp_k=300.0, mm_cs=0.0, mm_ota=0.0, mm_vref=0.0, cmfb=0.0, hold_cycles=1024, vin_levels=None):
+            nfac=0.0, sref=0.0, gboost=0.0, seed=1, ncyc=0, temp_k=300.0, mm_cs=0.0, mm_ota=0.0, mm_vref=0.0, cmfb=0.0, hold_cycles=1024, vin_levels=None, cmfb_w=0.0, cm_rs=5e5, cm_c=20e-15):
     T = 1.0/fclk; KB = 1.380649e-23
     def held(name, n1, n0, rms, sd):
         import numpy as _np
@@ -46,6 +46,14 @@ def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12
             s += m(f"n{i}{sd}",'n',out,g,f"vcn{i}{sd}",'0', amp_core.WN*sc, amp_core.L) + m(f"hn{i}{sd}",'n',f"vcn{i}{sd}",'vdda','0','0', amp_core.FTR_W*sc, 0.5)
             if cmfb and sd == 'p':   # BEHAVIOURAL common-mode feedback (declared): current gm*(CM(out_p,out_n) - vcm) drained from BOTH outputs, so the loop's common mode is restored and the differential signal is untouched
                 s += f"Bcm{i}p out{i}p 0 I = {cmfb}*((v(out{i}p)+v(out{i}n))/2 - v(vcm))\nBcm{i}n out{i}n 0 I = {cmfb}*((v(out{i}p)+v(out{i}n))/2 - v(vcm))\n"
+            if cmfb_w and sd == 'p':   # REAL common-mode feedback (circuit, not a stand-in): sense the output common mode with two cm_rs resistors, drive a self-biased inverter (a copy of the vcm replica geometry, width cmfb_w um) from the sensed node into EACH output.
+                # Its trip point equals the vcm replica's, so the common mode settles at about vcm; for the differential signal the sense node is a virtual ground and the inverters only add their output conductance.
+                sc_c = cmfb_w/amp_core.WP; cmn = f"cm{i}"
+                s += f"Rcmp{i} out{i}p {cmn} {cm_rs}\nRcmn{i} out{i}n {cmn} {cm_rs}\nCcm{i} {cmn} 0 {cm_c}\n"
+                for sx in ('p', 'n'):
+                    o_ = f"out{i}{sx}"
+                    s += m(f"chp{i}{sx}",'p',f"cvp{i}{sx}",'0','vdda','vdda', amp_core.HDR_W*sc_c, 0.5) + m(f"cp{i}{sx}",'p',o_,cmn,f"cvp{i}{sx}",f"cvp{i}{sx}", amp_core.WP*sc_c, amp_core.L)
+                    s += m(f"cn{i}{sx}",'n',o_,cmn,f"cvn{i}{sx}",'0', amp_core.WN*sc_c, amp_core.L) + m(f"chn{i}{sx}",'n',f"cvn{i}{sx}",'vdda','0','0', amp_core.FTR_W*sc_c, 0.5)
             s += f"Cs{i}{sd} {t} {b} {cs*f}\nCi{i}{sd} {g} {out} {ci}\nRleak{i}{sd} {out} {g} {rleak}\n"
             s += tg(f"sin{i}{sd}", vin_node, b, "p1", "p1b") + tg(f"st1{i}{sd}", "vcm", t, "p1a", "p1ab")
             s += tg(f"sb2{i}{sd}", f"dac{sd}", b, "p2", "p2b") + tg(f"st2{i}{sd}", t, g, "p2", "p2b")
