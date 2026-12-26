@@ -44,6 +44,18 @@ jobs:
           r L1_w20_ffm40       1.0 ff -40 1.98 20 5e5 0
           r L1_w20_mm2         1.0 tt 125 1.8  20 5e5 0.02
           r L1_w20_mm5         1.0 tt 125 1.8  20 5e5 0.05
+          # added after the first run (27 Dec): at ss/-40 C the 500 kohm sense resistors load the OTA (gain 241 -> 28, whatever cmfb_w); larger resistors and the default 5 Mohm
+          r L1_w10_rs5e6_tt125 1.0 tt 125 1.8  10 5e6 0
+          r L1_w10_rs2e7_tt125 1.0 tt 125 1.8  10 2e7 0
+          r L1_w10_rs5e5_ssm40 1.0 ss -40 1.62 10 5e5 0
+          r L1_w10_rs5e6_ssm40 1.0 ss -40 1.62 10 5e6 0
+          r L1_w10_rs2e7_ssm40 1.0 ss -40 1.62 10 2e7 0
+          r L1_w10_rs5e6_ss125 1.0 ss 125 1.62 10 5e6 0
+          r L1_w10_rs5e6_ttm40 1.0 tt -40 1.8  10 5e6 0
+          r L1_w10_rs5e6_tt27  1.0 tt 27  1.8  10 5e6 0
+          r L1_w10_rs5e6_ffm40 1.0 ff -40 1.98 10 5e6 0
+          r L1_w10_rs5e6_mm2   1.0 tt 125 1.8  10 5e6 0.02
+          r L05_w10_rs5e6_tt125 0.5 tt 125 1.8 10 5e6 0
           python3 sim/fdota_tab.py out | tee summary.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
