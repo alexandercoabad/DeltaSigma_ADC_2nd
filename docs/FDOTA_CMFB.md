@@ -38,5 +38,21 @@ because the OTA's output resistance there is far above 1 Mohm. Local check of th
 | 2 Mohm | 80 | -102 | |
 | 5 Mohm | 124 | -102 to -105 | 164 |
 | 20 Mohm | 171 | -101 to -103 | 165 |
-The common mode is still held (output CM at zero differential input +33 to -5 mV at ss/-40, +20 to -27 mV at tt/125). Default is now cm_rs = 5 Mohm, cmfb_w = 10 um; dsm2-fd4 was rewritten (15 jobs, includes the old 500 kohm at ss/-40 for a direct confirmation in the loop and 1 / 20 Mohm variants).
-A larger resistor makes the common-mode loop slower (5 Mohm x about 100 fF is about 0.5 us, about one clock); whether that is fast enough for start-up and charge-injection transients is what the loop runs (fd4) must show. A 400-clock smoke run at 5 Mohm had not finished when this was written; the earlier smoke run at 500 kohm was alive.
+The common mode is still held (output CM at zero differential input +33 to -5 mV at ss/-40, +20 to -27 mV at tt/125). Default is now cm_rs = 5 Mohm (width stays 20 um, see below); dsm2-fd4 was rewritten.
+A larger resistor makes the common-mode loop slower (5 Mohm x about 100 fF is about 0.5 us, about one clock); whether that is fast enough for start-up and charge-injection transients is what the loop runs (fd4) must show. 
+
+## First transistor-level results (dsm2-fd4 version 1: 500 kohm sense resistors, 27 Dec; raw files in results/hd2/fd4_v1/)
+tt/125 unless stated, bin 7, 0.15 V, N = 8192; the CMFB width is 20 um except fd4_w10. Ten of the thirteen jobs gave files; fd4_w20 (the main case), fd4_w40 and fd4_mmcs3 did not.
+| run | strict SNDR (dB) | HD2 (dBc) | Idd (uA) | note |
+|---|---|---|---|---|
+| fd4_w10 (10 um) | 72.7 | -77.6 | 751 | out2 on the low rail in 28 % of the cycles: too weak a CMFB in the loop |
+| fd4_L05_w20 (L 0.5) | 85.6 | -92.8 | 1499 | fd3 behavioural 1 mS: 86.8 / -94.6 |
+| fd4_ss125 | 87.0 | -96.4 | 274 | fd3 (1.8 V): 86.2 / -95.2 |
+| fd4_ssm40 (1.62 V) | 83.1 | -88.4 | 11 | fd3 (1.8 V): 86.8 / -92.2; single-ended L1_W80 dead |
+| fd4_ttm40 | 87.3 | -92.2 | 119 | fd3: 83.9 / -90.1 |
+| fd4_tt27_b9 | 84.3 | -101.0 | 370 | fd3: 84.9 / -94.4 |
+| fd4_mmota2 | 83.0 | -88.3 | 807 | fd3: 85.0 / -88.6 |
+| fd4_mmref1 | 86.4 | -94.6 | 809 | fd3: 84.1 / -92.6 |
+| fd4_a25 (0.25 V) | 91.0 | -98.5 | 808 | single-ended control with the same OTA: 71.2 / -71.3 (338 uA) |
+Reading: with a 20 um CMFB the real circuit reproduces the behavioural stand-in to within about 1 to 4 dB at every corner and mismatch case that ran, HD2 stays at -88 to -101 dBc against -71 to -77 dBc single-ended, and the loop survives ss/-40 (1.62 V), where the single-ended L 1.0 loop is dead. 10 um is too weak in the loop although the static screen looked adequate: the static screen cannot show the charge-injection disturbance, so a width needs a loop run.
+The price is current: 808 uA at the 0.25 V case against 338 uA single-ended with the same OTA (about 2.4x; the L 0.5 version 1499 uA), more than the 1.7x of the behavioural stand-in in fd3. Version 2 of dsm2-fd4 (5 Mohm) must show that the larger resistor keeps this and that it fixes the gain at ss/-40.
