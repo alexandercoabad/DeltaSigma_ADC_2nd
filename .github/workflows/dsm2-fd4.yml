@@ -1,0 +1,79 @@
+name: dsm2-fd4
+# The differential loop with a REAL common-mode feedback circuit instead of the behavioural 1 mS current source of dsm2-fd2/fd3 (see dsm2-fdota for the static screen). Transistor level, point D otherwise
+# (OTA cores W 80 um, header 60, footer 20, 16x switches, 50 pF on vcm, StrongARM latch), tone bin 7 (875 Hz), 0.15 V per side, N = 8192, kT/C on both sides + 100 uV reference noise, seed 1.
+# CMFB: two 500 kohm resistors sense the output common mode of each integrator; the sensed node drives a self-biased inverter of width cmfb_w um into each output (sim/dsm2_fd.py, options cmfb_w, cm_rs).
+# Matrix (13 jobs, each about 1-3 h; one job's limit is 6 h):
+#   w10 / w20 / w40            L 1.0 OTA, CMFB inverter width 10 / 20 / 40 um (loading against common-mode strength)
+#   L05_w20                    the L 0.5 OTA of the earlier fd runs, same CMFB, for comparison with fd3 (behavioural 1 mS: 86.8 dB / -94.6 dBc)
+#   ss125, ssm40, ttm40, tt27  corners with the L 1.0 OTA, w20 (ss at 1.62 V; NOTE dsm2-fd3 ran its ss cases at the default 1.8 V)
+#   mmota2, mmcs3, mmref1      one-at-a-time mismatch, w20
+#   a25, se_a25                0.25 V input, differential and the single-ended control with the same L 1.0 OTA
+# Reading: compare with the single-ended L1_W80 numbers (tt/125: 77.0 dB, HD2 -77.5 dBc; 0.25 V: see se_a25) and with the behavioural-CMFB runs of fd3. A result near fd3 means the real CMFB costs little SNDR; the
+# supply current (Idd, uA) and the 'out low-rail fraction' in the json show what it costs and whether the common mode is held. Not shown by this run: CMFB noise from device noise (kT/C only), area, layout, Monte Carlo mismatch.
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - {n: fd4_w20,       l: "1.0", c: tt, t: "125", v: "1.8",  m: "7", s: run_dsm2_fd.py, x: "cmfb_w=20"}
+          - {n: fd4_w10,       l: "1.0", c: tt, t: "125", v: "1.8",  m: "7", s: run_dsm2_fd.py, x: "cmfb_w=10"}
+          - {n: fd4_w40,       l: "1.0", c: tt, t: "125", v: "1.8",  m: "7", s: run_dsm2_fd.py, x: "cmfb_w=40"}
+          - {n: fd4_L05_w20,   l: "0.5", c: tt, t: "125", v: "1.8",  m: "7", s: run_dsm2_fd.py, x: "cmfb_w=20"}
+          - {n: fd4_ss125,     l: "1.0", c: ss, t: "125", v: "1.62", m: "7", s: run_dsm2_fd.py, x: "cmfb_w=20"}
+          - {n: fd4_ssm40,     l: "1.0", c: ss, t: "-40", v: "1.62", m: "7", s: run_dsm2_fd.py, x: "cmfb_w=20"}
+          - {n: fd4_ttm40,     l: "1.0", c: tt, t: "-40", v: "1.8",  m: "7", s: run_dsm2_fd.py, x: "cmfb_w=20"}
+          - {n: fd4_tt27_b9,   l: "1.0", c: tt, t: "27",  v: "1.8",  m: "9", s: run_dsm2_fd.py, x: "cmfb_w=20"}
+          - {n: fd4_mmota2,    l: "1.0", c: tt, t: "125", v: "1.8",  m: "7", s: run_dsm2_fd.py, x: "cmfb_w=20 mm_ota=0.02"}
+          - {n: fd4_mmcs3,     l: "1.0", c: tt, t: "125", v: "1.8",  m: "7", s: run_dsm2_fd.py, x: "cmfb_w=20 mm_cs=0.03"}
+          - {n: fd4_mmref1,    l: "1.0", c: tt, t: "125", v: "1.8",  m: "7", s: run_dsm2_fd.py, x: "cmfb_w=20 mm_vref=0.01"}
+          - {n: fd4_a25,       l: "1.0", c: tt, t: "125", v: "1.8",  m: "7", s: run_dsm2_fd.py, x: "cmfb_w=20 vin_amp=0.25"}
+          - {n: se_L1_a25,     l: "1.0", c: tt, t: "125", v: "1.8",  m: "7", s: run_dsm2.py,    x: "vin_amp=0.25"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: "80"
+          OTA_WN: "80"
+          OTA_L: ${{ matrix.pt.l }}
+          OTA_HDR: "60"
+          OTA_FTR: "20"
+        run: |
+          mkdir -p out
+          python3 sim/${{ matrix.pt.s }} ${{ matrix.pt.c }} 8192 ${{ matrix.pt.m }} out/${{ matrix.pt.n }}.json osr=256 temp=${{ matrix.pt.t }} vdd=${{ matrix.pt.v }} cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.15 nfac=2 sref=100e-6 seed=1 ${{ matrix.pt.x }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "fd4-${{ matrix.pt.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - name: download every job's files into one folder
+        uses: actions/download-artifact@v4
+        with:
+          pattern: fd4-*
+          merge-multiple: true
+          path: raw
+      - run: |
+          ls raw | wc -l
+          python3 sim/hd2tab.py raw | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      # all raw files of all jobs (json, bit streams, spectra, waveforms, logs) as ONE artifact: download it once and it is a single zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fd4-ALL-RAW
+          path: raw/
+          compression-level: 6
+      - uses: actions/upload-artifact@v4
+        with: {name: fd4-summary, path: summary.md}

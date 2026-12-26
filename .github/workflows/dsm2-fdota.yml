@@ -1,0 +1,54 @@
+name: dsm2-fdota
+# Static test of the DIFFERENTIAL inverter OTA with a REAL common-mode feedback circuit (not the behavioural current source of dsm2-fd2/fd3). Seconds per case, one job, about 5 minutes in all.
+# Circuit (sim/dsm2_fd.py options cmfb_w, cm_rs, cm_c; sim/fdota_dc.py): two inverter OTAs (the loop's L, W 80 um, header 60, footer 20) with +dvd/2 and -dvd/2 on the gates; the output common mode is sensed with two cm_rs (500 kohm)
+# resistors; the sensed node drives, through a self-biased inverter of width cmfb_w um (a copy of the vcm replica geometry, so its trip point is the replica's), EACH output. It is a negative common-mode loop; for the differential signal
+# the sense node is a virtual ground and the inverters add only their output conductance. Cost seen here: the differential gain falls as cmfb_w grows (loading), the common mode is held to a few tens of mV.
+# Per case it prints the output common mode over the whole differential sweep (+-30 mV), for three input common modes (-8, -5, -2 mV re vcm, the spread the loop's gate node can have), the gain, and the result of the
+# behavioural loop (sim/bm_static.py) driven by the measured static curve: strict SNDR and HD2 of a 2nd-order loop with this OTA. Single-ended reference: cmfb_w 0 with ONE side alone (loop_SE).
+# Reading: CM min / max within about +-40 mV and HD2 far below the single-ended value => worth the transistor-level loop (dsm2-fd4). A screen only: no dynamics, no noise.
+on:
+  workflow_dispatch:
+jobs:
+  s:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          OTA_WN: "80"
+          OTA_WP: "80"
+          OTA_HDR: "60"
+          OTA_FTR: "20"
+        run: |
+          mkdir -p out
+          VC=-8,-5,-2
+          r() { # name L corner temp vdd cmfb_w cm_rs mm
+            OTA_L=$2 python3 sim/fdota_dc.py $3 $4 $5 $6 $7 $8 out/$1.txt $VC | tee -a out/$1.log
+          }
+          r L1_se_tt125        1.0 tt 125 1.8  0  5e5 0
+          r L1_w10_tt125       1.0 tt 125 1.8  10 5e5 0
+          r L1_w20_tt125       1.0 tt 125 1.8  20 5e5 0
+          r L1_w40_tt125       1.0 tt 125 1.8  40 5e5 0
+          r L1_w20_rs2e5       1.0 tt 125 1.8  20 2e5 0
+          r L1_w20_rs1e6       1.0 tt 125 1.8  20 1e6 0
+          r L05_se_tt125       0.5 tt 125 1.8  0  5e5 0
+          r L05_w20_tt125      0.5 tt 125 1.8  20 5e5 0
+          r L1_w20_ss125       1.0 ss 125 1.62 20 5e5 0
+          r L1_w20_ssm40       1.0 ss -40 1.62 20 5e5 0
+          r L1_w20_ttm40       1.0 tt -40 1.8  20 5e5 0
+          r L1_w20_tt27        1.0 tt 27  1.8  20 5e5 0
+          r L1_w20_ffm40       1.0 ff -40 1.98 20 5e5 0
+          r L1_w20_mm2         1.0 tt 125 1.8  20 5e5 0.02
+          r L1_w20_mm5         1.0 tt 125 1.8  20 5e5 0.05
+          python3 sim/fdota_tab.py out | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fdota
+          path: |
+            out/
+            summary.md
