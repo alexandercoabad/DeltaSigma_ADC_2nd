@@ -67,5 +67,5 @@ for nm, v in (('out1', o1), ('out2', o2)):
 d1 = o1 - o1n; d2 = o2 - o2n; res['diff_out1_swing_vref'] = float((d1[msk].max()-d1[msk].min())/2/(2*kw.get('vref', 0.4))); res['diff_out2_swing_vref'] = float((d2[msk].max()-d2[msk].min())/2/(2*kw.get('vref', 0.4)))
 mid = (t > (skip + N//2)*T) & (t < (skip + N//2 + 64)*T)
 _ts = t[msk]; res['Idd_uA_mean'] = float(getattr(np, "trapezoid", getattr(np, "trapz", None))(idd[msk], _ts)/(_ts[-1]-_ts[0])*1e6)   # mean analog supply current over the run (added 25 Dec)
-np.savez_compressed(outf.replace('.json', '_wave.npz'), t=t[mid], out1=o1[mid], out2=o2[mid], vcm=vcm[mid], dac=dacv[mid], q=q[mid])
+np.savez_compressed(outf.replace('.json', '_wave.npz'), t=t[mid], out1n=o1n[mid], out2n=o2n[mid], out1=o1[mid], out2=o2[mid], vcm=vcm[mid], dac=dacv[mid], q=q[mid])
 print(json.dumps(res)); json.dump(res, open(outf, 'w'), indent=1); np.save(outf.replace('.json', '_P.npy'), P); np.save(outf.replace('.json', '_bits.npy'), bits.astype(np.int8))
