@@ -1,0 +1,55 @@
+* SPICE3 file created from cap_array.ext - technology: sky130A
+
+X0 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X1 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X2 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X3 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X4 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X5 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X6 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X7 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X8 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X9 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X10 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X11 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X12 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X13 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X14 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X15 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X16 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X17 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X18 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X19 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X20 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X21 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X22 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X23 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X24 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X25 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X26 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X27 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X28 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X29 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X30 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X31 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X32 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X33 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X34 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X35 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X36 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X37 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X38 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X39 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X40 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X41 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X42 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X43 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X44 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X45 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X46 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X47 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X48 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X49 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+C0 gnd vcm 2.39627p
+C1 vcm VSUBS 0.20412p
+C2 gnd VSUBS 0.67581p

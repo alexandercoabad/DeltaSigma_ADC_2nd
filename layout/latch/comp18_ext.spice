@@ -1,0 +1,56 @@
+* NGSPICE file created from comp18.ext - technology: sky130A
+
+.subckt sky130_fd_pr__pfet_01v8_7HN6Y2 B D S G
+X0 S G D B sky130_fd_pr__pfet_01v8 ad=0.29 pd=2.58 as=0.29 ps=2.58 w=1 l=0.15
+.ends
+
+.subckt sky130_fd_pr__nfet_01v8_NK2ZG9 B D S G
+X0 S G D B sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.15
+.ends
+
+.subckt sky130_fd_pr__pfet_01v8_VJT448 B D S G
+X0 S G D B sky130_fd_pr__pfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.15
+.ends
+
+.subckt sky130_fd_pr__pfet_01v8_E7ZUG8 B D S G
+X0 S G D B sky130_fd_pr__pfet_01v8 ad=1.16 pd=8.58 as=1.16 ps=8.58 w=4 l=0.5
+.ends
+
+.subckt sky130_fd_pr__nfet_01v8_V8MCEQ B D S G
+X0 S G D B sky130_fd_pr__nfet_01v8 ad=1.16 pd=8.58 as=1.16 ps=8.58 w=4 l=0.3
+.ends
+
+.subckt sky130_fd_pr__nfet_01v8_JSF6K7 B D S G
+X0 S G D B sky130_fd_pr__nfet_01v8 ad=1.16 pd=8.58 as=1.16 ps=8.58 w=4 l=0.15
+.ends
+
+.subckt sky130_fd_pr__nfet_01v8_AW7V4E B D S G
+X0 S G D B sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.5
+.ends
+
+.subckt comp18 gnd q qb vcm pl cin vdda
+Xl10_0 vdda l4_0/S vdda pl sky130_fd_pr__pfet_01v8_7HN6Y2
+Xl4_0 gnd l8_0/D l4_0/S l7_0/D sky130_fd_pr__nfet_01v8_NK2ZG9
+Xs2pa_0 vdda s2pb_0/D vdda l8_0/D sky130_fd_pr__pfet_01v8_VJT448
+Xi1p_0 vdda qb vdda i1p_0/G sky130_fd_pr__pfet_01v8_E7ZUG8
+Xl2_0 gnd l4_0/S lt_0/D vcm sky130_fd_pr__nfet_01v8_V8MCEQ
+Xs1nb_0 gnd s1nb_0/D gnd s2pb_0/D sky130_fd_pr__nfet_01v8_NK2ZG9
+Xlt_0 gnd lt_0/D gnd pl sky130_fd_pr__nfet_01v8_JSF6K7
+Xi1n_0 gnd qb gnd i1p_0/G sky130_fd_pr__nfet_01v8_AW7V4E
+Xl9_0 vdda l9_0/D vdda pl sky130_fd_pr__pfet_01v8_7HN6Y2
+Xs1pa_0 vdda i1p_0/G vdda l7_0/D sky130_fd_pr__pfet_01v8_VJT448
+Xs2na_0 gnd s2pb_0/D s2nb_0/D l8_0/D sky130_fd_pr__nfet_01v8_NK2ZG9
+Xl7_0 vdda l7_0/D vdda pl sky130_fd_pr__pfet_01v8_7HN6Y2
+Xl5_0 vdda l7_0/D vdda l8_0/D sky130_fd_pr__pfet_01v8_VJT448
+Xi2p_0 vdda q vdda qb sky130_fd_pr__pfet_01v8_E7ZUG8
+Xs2pb_0 vdda s2pb_0/D vdda i1p_0/G sky130_fd_pr__pfet_01v8_VJT448
+Xl3_0 gnd l7_0/D l9_0/D l8_0/D sky130_fd_pr__nfet_01v8_NK2ZG9
+Xi2n_0 gnd q gnd qb sky130_fd_pr__nfet_01v8_AW7V4E
+Xl1_0 gnd l9_0/D lt_0/D cin sky130_fd_pr__nfet_01v8_V8MCEQ
+Xs1na_0 gnd i1p_0/G s1nb_0/D l7_0/D sky130_fd_pr__nfet_01v8_NK2ZG9
+Xl8_0 vdda l8_0/D vdda pl sky130_fd_pr__pfet_01v8_7HN6Y2
+Xs1pb_0 vdda i1p_0/G vdda s2pb_0/D sky130_fd_pr__pfet_01v8_VJT448
+Xs2nb_0 gnd s2nb_0/D gnd i1p_0/G sky130_fd_pr__nfet_01v8_NK2ZG9
+Xl6_0 vdda l8_0/D vdda l7_0/D sky130_fd_pr__pfet_01v8_VJT448
+.ends
+

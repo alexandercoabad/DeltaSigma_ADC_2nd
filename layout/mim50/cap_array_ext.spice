@@ -1,0 +1,59 @@
+* NGSPICE file created from cap_array.ext - technology: sky130A
+
+.subckt sky130_fd_pr__cap_mim_m3_1_JS2Y8Z C2 C1
+X0 C1 C2 sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+.ends
+
+.subckt cap_array vcm gnd
+Xc3r0 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc3r2 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc3r1 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc3r3 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc1r0 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc3r4 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc1r1 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc3r5 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc1r2 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc3r6 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc1r3 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc3r7 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc1r4 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc3r8 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc1r5 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc3r9 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc1r6 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc1r7 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc1r9 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc1r8 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc4r0 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc4r1 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc4r2 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc4r3 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc2r0 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc4r4 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc2r1 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc4r5 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc2r2 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc4r7 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc4r6 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc2r3 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc0r0 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc4r8 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc2r5 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc2r4 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc0r1 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc4r9 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc2r6 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc0r2 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc2r7 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc0r4 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc0r3 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc2r8 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc0r5 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc2r9 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc0r6 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc0r7 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc0r8 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xc0r9 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+.ends
+

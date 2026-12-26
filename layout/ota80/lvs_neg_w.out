@@ -1,0 +1,36 @@
+Flattening unmatched subcell sky130_fd_pr__nfet_01v8_45SAV4 in circuit ota_core (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__pfet_01v8_M8HQRY in circuit ota_core (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__nfet_01v8_DBV6NN in circuit ota_core (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__pfet_01v8_H575D7 in circuit ota_core (0)(1 instance)
+Class ota_core:  Merged 44 devices.
+
+Subcircuit summary:
+Circuit 1: ota_core                        |Circuit 2: ota_core                        
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_01v8 (2)                |sky130_fd_pr__nfet_01v8 (2)                
+sky130_fd_pr__pfet_01v8 (2)                |sky130_fd_pr__pfet_01v8 (2)                
+Number of devices: 4                       |Number of devices: 4                       
+Number of nets: 8                          |Number of nets: 8                          
+---------------------------------------------------------------------------------------
+Circuits match uniquely.
+Property errors were found.
+Netlists match uniquely.
+There were property errors.
+sky130_fd_pr__nfet_01v8_45SAV4mn/sky130_fd_pr__nfet_01v80 vs. sky130_fd_pr__nfet_01v8Mn:
+ w circuit1: 80   circuit2: 16   (delta=133%, cutoff=1%)
+
+Subcircuit pins:
+Circuit 1: ota_core                        |Circuit 2: ota_core                        
+-------------------------------------------|-------------------------------------------
+enb                                        |enb                                        
+en                                         |en                                         
+vdda                                       |vdda                                       
+out                                        |out                                        
+g                                          |g                                          
+gnd                                        |gnd                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes ota_core and ota_core are equivalent.
+Circuits match uniquely.
+Property errors were found.
+The following cells had property errors: ota_core

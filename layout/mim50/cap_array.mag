@@ -1,0 +1,225 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 0
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c0r0
+timestamp 0
+transform 1 0 0 0 1 0
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c0r1
+timestamp 0
+transform 1 0 0 0 1 5400
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c0r2
+timestamp 0
+transform 1 0 0 0 1 10800
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c0r3
+timestamp 0
+transform 1 0 0 0 1 16200
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c0r4
+timestamp 0
+transform 1 0 0 0 1 21600
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c0r5
+timestamp 0
+transform 1 0 0 0 1 27000
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c0r6
+timestamp 0
+transform 1 0 0 0 1 32400
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c0r7
+timestamp 0
+transform 1 0 0 0 1 37800
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c0r8
+timestamp 0
+transform 1 0 0 0 1 43200
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c0r9
+timestamp 0
+transform 1 0 0 0 1 48600
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c1r0
+timestamp 0
+transform 1 0 5200 0 1 0
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c1r1
+timestamp 0
+transform 1 0 5200 0 1 5400
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c1r2
+timestamp 0
+transform 1 0 5200 0 1 10800
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c1r3
+timestamp 0
+transform 1 0 5200 0 1 16200
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c1r4
+timestamp 0
+transform 1 0 5200 0 1 21600
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c1r5
+timestamp 0
+transform 1 0 5200 0 1 27000
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c1r6
+timestamp 0
+transform 1 0 5200 0 1 32400
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c1r7
+timestamp 0
+transform 1 0 5200 0 1 37800
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c1r8
+timestamp 0
+transform 1 0 5200 0 1 43200
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c1r9
+timestamp 0
+transform 1 0 5200 0 1 48600
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c2r0
+timestamp 0
+transform 1 0 10400 0 1 0
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c2r1
+timestamp 0
+transform 1 0 10400 0 1 5400
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c2r2
+timestamp 0
+transform 1 0 10400 0 1 10800
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c2r3
+timestamp 0
+transform 1 0 10400 0 1 16200
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c2r4
+timestamp 0
+transform 1 0 10400 0 1 21600
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c2r5
+timestamp 0
+transform 1 0 10400 0 1 27000
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c2r6
+timestamp 0
+transform 1 0 10400 0 1 32400
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c2r7
+timestamp 0
+transform 1 0 10400 0 1 37800
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c2r8
+timestamp 0
+transform 1 0 10400 0 1 43200
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c2r9
+timestamp 0
+transform 1 0 10400 0 1 48600
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c3r0
+timestamp 0
+transform 1 0 15600 0 1 0
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c3r1
+timestamp 0
+transform 1 0 15600 0 1 5400
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c3r2
+timestamp 0
+transform 1 0 15600 0 1 10800
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c3r3
+timestamp 0
+transform 1 0 15600 0 1 16200
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c3r4
+timestamp 0
+transform 1 0 15600 0 1 21600
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c3r5
+timestamp 0
+transform 1 0 15600 0 1 27000
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c3r6
+timestamp 0
+transform 1 0 15600 0 1 32400
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c3r7
+timestamp 0
+transform 1 0 15600 0 1 37800
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c3r8
+timestamp 0
+transform 1 0 15600 0 1 43200
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c3r9
+timestamp 0
+transform 1 0 15600 0 1 48600
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c4r0
+timestamp 0
+transform 1 0 20800 0 1 0
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c4r1
+timestamp 0
+transform 1 0 20800 0 1 5400
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c4r2
+timestamp 0
+transform 1 0 20800 0 1 10800
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c4r3
+timestamp 0
+transform 1 0 20800 0 1 16200
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c4r4
+timestamp 0
+transform 1 0 20800 0 1 21600
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c4r5
+timestamp 0
+transform 1 0 20800 0 1 27000
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c4r6
+timestamp 0
+transform 1 0 20800 0 1 32400
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c4r7
+timestamp 0
+transform 1 0 20800 0 1 37800
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c4r8
+timestamp 0
+transform 1 0 20800 0 1 43200
+box -2436 -2260 2436 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  c4r9
+timestamp 0
+transform 1 0 20800 0 1 48600
+box -2436 -2260 2436 2260
+<< checkpaint >>
+rect -2000 -2000 2000 2000
+<< metal4 >>
+rect -860 -3100 -740 50600
+rect 4340 -3100 4460 50600
+rect 9540 -3100 9660 50600
+rect 14740 -3100 14860 50600
+rect 19940 -3100 20060 50600
+rect -860 -3100 20060 -2900
+rect 2344 -2248 2424 51600
+rect 7544 -2248 7624 51600
+rect 12744 -2248 12824 51600
+rect 17944 -2248 18024 51600
+rect 23144 -2248 23224 51600
+rect 2344 51400 23224 51600
+<< labels >>
+flabel metal4 20000 -3000 20000 -3000 0 FreeSans 120 0 0 0 vcm
+port 1 nsew
+flabel metal4 23184 51500 23184 51500 0 FreeSans 120 0 0 0 gnd
+port 2 nsew
+<< end >>

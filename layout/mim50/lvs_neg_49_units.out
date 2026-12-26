@@ -1,0 +1,29 @@
+Flattening unmatched subcell sky130_fd_pr__cap_mim_m3_1_JS2Y8Z in circuit cap_array (0)(50 instances)
+Class cap_array:  Merged 49 devices.
+Class cap_array:  Merged 48 devices.
+
+Subcircuit summary:
+Circuit 1: cap_array                       |Circuit 2: cap_array                       
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__cap_mim_m3_1 (1)             |sky130_fd_pr__cap_mim_m3_1 (1)             
+Number of devices: 1                       |Number of devices: 1                       
+Number of nets: 2                          |Number of nets: 2                          
+---------------------------------------------------------------------------------------
+Circuits match uniquely.
+Property errors were found.
+Netlists match uniquely.
+There were property errors.
+sky130_fd_pr__cap_mim_m3_1_JS2Y8Zc3r0/sky130_fd_pr__cap_mim_m3_10 vs. sky130_fd_pr__cap_mim_m3_1C0:
+ M circuit1: 50   circuit2: 49   (delta=1, cutoff=0)
+
+Subcircuit pins:
+Circuit 1: cap_array                       |Circuit 2: cap_array                       
+-------------------------------------------|-------------------------------------------
+vcm                                        |vcm                                        
+gnd                                        |gnd                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes cap_array and cap_array are equivalent.
+Circuits match uniquely.
+Property errors were found.
+The following cells had property errors: cap_array

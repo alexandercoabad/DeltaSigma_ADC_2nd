@@ -1,0 +1,7 @@
+* Point D OTA: core WN = WP = 80 um (L 0.5), header 60 um, footer 20 um (01v8 devices), as sim/common/amp_core.py with OTA_WP=OTA_WN=80
+.subckt ota_core vdda gnd g out en enb
+XMhp vcp enb vdda vdda sky130_fd_pr__pfet_01v8 w=60 l=0.5
+XMp  out g   vcp  vcp  sky130_fd_pr__pfet_01v8 w=80 l=0.5
+XMn  out g   vcn  gnd  sky130_fd_pr__nfet_01v8 w=16 l=0.5
+XMhn vcn en  gnd  gnd  sky130_fd_pr__nfet_01v8 w=20 l=0.5
+.ends

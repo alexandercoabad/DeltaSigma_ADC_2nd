@@ -1,0 +1,26 @@
+* Point-D comparator: StrongARM latch + NAND SR latch + two inverters, same devices and sizes as sim/dsm2_sc.py (real_latch=1). lp/ln = latch outputs, sq/sqb = SR latch, q/qb = digital outputs
+.subckt comp cin vcm pl q qb vdda gnd
+Xi1n_0 qb sq gnd gnd sky130_fd_pr__nfet_01v8 w=2.0000 l=0.5
+Xl5_0 lp ln vdda vdda sky130_fd_pr__pfet_01v8 w=2.0000 l=0.15
+Xs2pb_0 sqb sq vdda vdda sky130_fd_pr__pfet_01v8 w=2.0000 l=0.15
+Xl9_0 lx1 pl vdda vdda sky130_fd_pr__pfet_01v8 w=1.0000 l=0.15
+Xi1p_0 qb sq vdda vdda sky130_fd_pr__pfet_01v8 w=4.0000 l=0.5
+Xi2n_0 q qb gnd gnd sky130_fd_pr__nfet_01v8 w=2.0000 l=0.5
+Xs1pa_0 sq lp vdda vdda sky130_fd_pr__pfet_01v8 w=2.0000 l=0.15
+Xs1na_0 sq lp s1m gnd sky130_fd_pr__nfet_01v8 w=2.0000 l=0.15
+Xlt_0 ltail pl gnd gnd sky130_fd_pr__nfet_01v8 w=4.0000 l=0.15
+Xl7_0 lp vdda vdda vdda sky130_fd_pr__pfet_01v8 w=1.0000 l=0.15
+Xl1_0 lx1 cin ltail gnd sky130_fd_pr__nfet_01v8 w=4.0000 l=0.3
+Xi2p_0 q qb vdda vdda sky130_fd_pr__pfet_01v8 w=4.0000 l=0.5
+Xs1pb_0 sq sqb vdda vdda sky130_fd_pr__pfet_01v8 w=2.0000 l=0.15
+Xl6_0 ln lp vdda vdda sky130_fd_pr__pfet_01v8 w=2.0000 l=0.15
+Xl10_0 lx2 pl vdda vdda sky130_fd_pr__pfet_01v8 w=1.0000 l=0.15
+Xs2na_0 sqb ln s2m gnd sky130_fd_pr__nfet_01v8 w=2.0000 l=0.15
+Xs1nb_0 s1m sqb gnd gnd sky130_fd_pr__nfet_01v8 w=2.0000 l=0.15
+Xs2pa_0 sqb ln vdda vdda sky130_fd_pr__pfet_01v8 w=2.0000 l=0.15
+Xl3_0 lp ln lx1 gnd sky130_fd_pr__nfet_01v8 w=2.0000 l=0.15
+Xl8_0 ln pl vdda vdda sky130_fd_pr__pfet_01v8 w=1.0000 l=0.15
+Xl2_0 lx2 vcm ltail gnd sky130_fd_pr__nfet_01v8 w=4.0000 l=0.3
+Xs2nb_0 s2m sq gnd gnd sky130_fd_pr__nfet_01v8 w=2.0000 l=0.15
+Xl4_0 ln lp lx2 gnd sky130_fd_pr__nfet_01v8 w=2.0000 l=0.15
+.ends
