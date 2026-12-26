@@ -1,0 +1,91 @@
+name: dsm2-reset
+# Start-up of the candidate OTA (L 1.0, W 80, header 60, footer 20) at the two slow corners, with and without a reset, from several initial states.
+# Background (docs/HD2_FINDING.md section 5): at ss/-40, 1.62 V the loop with this OTA is dead from the first clock: both integrator outputs sit at the ground rail, the comparator output at the supply, mean supply current 0.35 uA, an absorbing state
+# (OTA output at the rail, so its gain is zero). The loop has no reset; the integrator nodes float (10 GOhm leak) and the start depends on the initial DC state.
+# The reset (sim/dsm2_sc.py, option rst_cyc): one transmission gate across each integrator capacitor, between the OTA input g and its output, closed for the first rst_cyc clocks and then opened. With it closed the OTA is in unity feedback and
+# settles at its own trip point, whatever the capacitor held. It costs two small switches and a start-up pulse; in a layout the pulse would come from a power-on-reset or the first clocks after enable.
+# The initial state is forced with option ic_v (a .ic on out1, g1, out2, g2): nom = the normal DC operating point (the case that failed), 0 V = the ground rail (the failed state), 0.8 V (about mid-supply), 1.62 V = the supply rail.
+# Jobs: 2 corners (ss/-40, ss/125, both at 1.62 V) x reset (none, 8 clocks) x 4 initial states = 16 jobs. N = 4096, tone bin 3 (so HD2 at bin 6 is in band, nb = 8); kT/C (nfac 2) + 100 uV reference noise, seed 1. About 20-40 min each.
+# Reading: with rst_cyc=0 the runs show which initial states trap the loop; with rst_cyc=8 every state should end alive and give a strict SNDR close to the non-reset value. A reset that works from all four states at both corners is the evidence to put it in the layout.
+# The result is a model result: the reset switch here is a real 1x transmission gate, but its pulse is an ideal source, and its charge injection on release shows up as a start-up offset that the loop must absorb (visible as alive / SNDR).
+# "dead" below means: mean supply current under 5 uA, or one bit value for more than 200 clocks in a row in the analysed record, or an OTA output at a rail for more than 90 percent of the cycles.
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - {n: ss40_rst0_icnom, c: ss, t: "-40", x: "rst_cyc=0 ic_v=-1"}
+          - {n: ss40_rst0_ic0, c: ss, t: "-40", x: "rst_cyc=0 ic_v=0.0"}
+          - {n: ss40_rst0_icmid, c: ss, t: "-40", x: "rst_cyc=0 ic_v=0.8"}
+          - {n: ss40_rst0_ictop, c: ss, t: "-40", x: "rst_cyc=0 ic_v=1.62"}
+          - {n: ss40_rst8_icnom, c: ss, t: "-40", x: "rst_cyc=8 ic_v=-1"}
+          - {n: ss40_rst8_ic0, c: ss, t: "-40", x: "rst_cyc=8 ic_v=0.0"}
+          - {n: ss40_rst8_icmid, c: ss, t: "-40", x: "rst_cyc=8 ic_v=0.8"}
+          - {n: ss40_rst8_ictop, c: ss, t: "-40", x: "rst_cyc=8 ic_v=1.62"}
+          - {n: ss125_rst0_icnom, c: ss, t: "125", x: "rst_cyc=0 ic_v=-1"}
+          - {n: ss125_rst0_ic0, c: ss, t: "125", x: "rst_cyc=0 ic_v=0.0"}
+          - {n: ss125_rst0_icmid, c: ss, t: "125", x: "rst_cyc=0 ic_v=0.8"}
+          - {n: ss125_rst0_ictop, c: ss, t: "125", x: "rst_cyc=0 ic_v=1.62"}
+          - {n: ss125_rst8_icnom, c: ss, t: "125", x: "rst_cyc=8 ic_v=-1"}
+          - {n: ss125_rst8_ic0, c: ss, t: "125", x: "rst_cyc=8 ic_v=0.0"}
+          - {n: ss125_rst8_icmid, c: ss, t: "125", x: "rst_cyc=8 ic_v=0.8"}
+          - {n: ss125_rst8_ictop, c: ss, t: "125", x: "rst_cyc=8 ic_v=1.62"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: "80"
+          OTA_WN: "80"
+          OTA_L: "1.0"
+          OTA_HDR: "60"
+          OTA_FTR: "20"
+        run: |
+          mkdir -p out
+          python3 sim/run_dsm2.py ${{ matrix.pt.c }} 4096 3 out/${{ matrix.pt.n }}.json osr=256 temp=${{ matrix.pt.t }} vdd=1.62 cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.15 nfac=2 sref=100e-6 seed=1 ${{ matrix.pt.x }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "rst-${{ matrix.pt.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: |
+          python3 - <<'P' | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os, numpy as np
+          print("### Start-up of the L1_W80 OTA at ss/-40 and ss/125 (1.62 V), tone bin 3, 0.15 V, N = 4096\n")
+          print("| run | reset clocks | initial state | verdict | strict SNDR (dB) | mean Idd (uA) | out1 / out2 low-rail fraction | longest same-bit run | attempts |\n|---|---|---|---|---|---|---|---|---|")
+          rows = []
+          for jf in sorted(glob.glob("res/*/*.json")):
+              r = json.load(open(jf)); bf = jf[:-5] + "_bits.npy"; n = os.path.basename(jf)[:-5]
+              att = [(a["end_clock"], a["complete"]) for a in r.get("sim_attempts", [])]
+              rs = int(r.get("rst_cyc", 0)); ic = r.get("ic_v", -1); ics = "nominal OP" if ic < 0 else f"{ic:g} V"
+              if r.get("SIM_ABORTED") or not os.path.exists(bf):
+                  rows.append((n, f"| {n} | {rs} | {ics} | SIM_ABORTED | | | | | {att} |")); continue
+              b = np.load(bf).astype(float); N = len(b); M = int(r["M"]); nb = int(r["band_bins"]); w = np.hanning(N+1)[:-1]
+              P = np.abs(np.fft.rfft((b-(b*w).sum()/w.sum())*w))**2; P[0] = 0
+              ks = [k for k in range(1, nb+1) if not (M-1 <= k <= M+1)]; s = 10*np.log10(P[M-1:M+2].sum()/P[ks].sum())
+              run = best = 1
+              for i in range(1, N):
+                  run = run+1 if b[i] == b[i-1] else 1; best = max(best, run)
+              idd = r.get("Idd_uA_mean", float("nan")); lo1 = r.get("out1_frac_low", 0); lo2 = r.get("out2_frac_low", 0); hi1 = r.get("out1_frac_high", 0); hi2 = r.get("out2_frac_high", 0)
+              dead = idd < 5 or best > 200 or max(lo1, lo2, hi1, hi2) > 0.9
+              rows.append((n, f"| {n} | {rs} | {ics} | {'DEAD' if dead else 'alive'} | {s:.1f} | {idd:.0f} | {lo1:.2f} / {lo2:.2f} | {best} | {att} |"))
+          for _, l in rows: print(l)
+          print("\nA reset is justified if every rst 8 row is alive at both corners and its SNDR is close to the best rst 0 alive row. rst 0 rows show which start states trap the loop.")
+          P
+      - uses: actions/upload-artifact@v4
+        with: {name: reset-summary, path: summary.md}

@@ -1,0 +1,78 @@
+name: dsm2-fd2
+# Pseudo-differential 2nd-order loop WITH common-mode control (sim/dsm2_fd.py, new option cmfb). dsm2-fd (26 Dec) was not a valid test: with no common-mode control the two sides ran away (out2 within 0.15 V of the ground rail in 64 % of the cycles) and
+# the matched loop gave 52.7 dB (SNDR without HD2 54.9 dB) against 73.7 dB / -74.1 dBc for the single-ended control. docs/HD2_FINDING.md section 8 asked for a CM fix first.
+# cmfb = an IDEAL common-mode feedback in the model, not a circuit: at each of the four OTA outputs a current  cmfb * (0.5*(out_p + out_n) - vcm)  drains the node, identical on the p and n side, so it acts on the common mode only and adds no load to the differential signal.
+# Its value is a transconductance in siemens: 5e-5, 2e-4 and 1e-3 are compared (an inverter OTA's output conductance is of the order of 1e-5 to 1e-4 S, its gm a few mS).
+# Jobs (all tt/125, tone bin 7, 0.15 V per side unless stated): se_ctrl (single-ended, same run, expected 73.7 dB / -74.1 dBc); fd_cm5e5, fd_cm2e4, fd_cm1e3 (matched halves, three CMFB strengths);
+# fd_cm2e4_mmcs1 / _mmcs3 (n-side Cs 1 % / 3 % larger), _mmref1 (n-side Vref 1 % larger), _mmota2 (n-side OTA 2 % wider): the sensitivity to mismatch that decides whether differential pays;
+# fd_cm2e4_ss40_b7 (ss, -40 C), fd_cm2e4_ss125_b7 (ss, 125 C), fd_cm2e4_tt27_b9 (tt, 27 C, bin 9).
+# Reading: the matched fd run should return at least the single-ended SNDR without HD2 (about 84 dB) and HD2 far below -74 dBc. If the matched run is good but 1 to 3 percent mismatch brings HD2 back to the single-ended level,
+# the differential form is no better than the single-ended one in practice. Cost to weigh: the supply current (906 uA against 628 uA in dsm2-fd, same OTA core).
+# kT/C (nfac 2) on both sides, independent, + 100 uV reference noise, seed 1, N = 8192, 80 um core (L 0.5), 16x switches, StrongARM latch. About 25-60 min each; 11 jobs.
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - {n: se_ctrl,            c: tt, t: "125", m: "7", s: run_dsm2.py,    x: ""}
+          - {n: fd_cm5e5,           c: tt, t: "125", m: "7", s: run_dsm2_fd.py, x: "cmfb=5e-5"}
+          - {n: fd_cm2e4,           c: tt, t: "125", m: "7", s: run_dsm2_fd.py, x: "cmfb=2e-4"}
+          - {n: fd_cm1e3,           c: tt, t: "125", m: "7", s: run_dsm2_fd.py, x: "cmfb=1e-3"}
+          - {n: fd_cm2e4_mmcs1,     c: tt, t: "125", m: "7", s: run_dsm2_fd.py, x: "cmfb=2e-4 mm_cs=0.01"}
+          - {n: fd_cm2e4_mmcs3,     c: tt, t: "125", m: "7", s: run_dsm2_fd.py, x: "cmfb=2e-4 mm_cs=0.03"}
+          - {n: fd_cm2e4_mmref1,    c: tt, t: "125", m: "7", s: run_dsm2_fd.py, x: "cmfb=2e-4 mm_vref=0.01"}
+          - {n: fd_cm2e4_mmota2,    c: tt, t: "125", m: "7", s: run_dsm2_fd.py, x: "cmfb=2e-4 mm_ota=0.02"}
+          - {n: fd_cm2e4_ss40_b7,   c: ss, t: "-40", m: "7", s: run_dsm2_fd.py, x: "cmfb=2e-4"}
+          - {n: fd_cm2e4_ss125_b7,  c: ss, t: "125", m: "7", s: run_dsm2_fd.py, x: "cmfb=2e-4"}
+          - {n: fd_cm2e4_tt27_b9,   c: tt, t: "27",  m: "9", s: run_dsm2_fd.py, x: "cmfb=2e-4"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: "80"
+          OTA_WN: "80"
+        run: |
+          mkdir -p out
+          python3 sim/${{ matrix.pt.s }} ${{ matrix.pt.c }} 8192 ${{ matrix.pt.m }} out/${{ matrix.pt.n }}.json osr=256 temp=${{ matrix.pt.t }} cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.15 nfac=2 sref=100e-6 seed=1 ${{ matrix.pt.x }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "fd2-${{ matrix.pt.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: |
+          python3 - <<'P' | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os, numpy as np
+          print("### Pseudo-differential loop with ideal CMFB, kT/C on both sides + 100 uV reference noise, seed 1. Single-ended control: tt/125 bin 7 73.7 dB, HD2 -74.1 dBc, SNDR without HD2 83.9 dB. dsm2-fd without CMFB: 52.7 dB.\n")
+          print("| run | corner / T | strict SNDR (dB) | HD2 at 2M (dBc) | SNDR without HD2 (dB) | bin 1 (dBc) | out2 low / high rail fraction | mean Idd (uA) | attempts |\n|---|---|---|---|---|---|---|---|---|")
+          for jf in sorted(glob.glob("res/*/*.json")):
+              r = json.load(open(jf)); bf = jf[:-5] + "_bits.npy"; n = os.path.basename(jf)[:-5]
+              cond = "%s / %s" % (r.get("corner"), r.get("temp"))
+              att = [(a["end_clock"], a["complete"]) for a in r.get("sim_attempts", [])]
+              if r.get("SIM_ABORTED") or not os.path.exists(bf):
+                  print(f"| {n} | {cond} | SIM_ABORTED | | | | | | {att} |"); continue
+              b = np.load(bf).astype(float); N = len(b); M = int(r["M"]); nb = int(r["band_bins"]); w = np.hanning(N+1)[:-1]
+              P = np.abs(np.fft.rfft((b-(b*w).sum()/w.sum())*w))**2; P[0] = 0
+              ks = [k for k in range(1, nb+1) if not (M-1 <= k <= M+1)]; tone = P[M-1:M+2].sum()
+              h2 = P[2*M-1:2*M+2].sum() if 2*M <= nb else float("nan")
+              s = 10*np.log10(tone/P[ks].sum()); sh = 10*np.log10(tone/(P[ks].sum()-h2)) if h2 == h2 else float("nan")
+              print(f"| {n} | {cond} | {s:.1f} | {10*np.log10(h2/tone):.1f} | {sh:.1f} | {10*np.log10(P[1]/tone):.1f} | {r.get('out2_frac_low', float('nan')):.2f} / {r.get('out2_frac_high', float('nan')):.2f} | {r.get('Idd_uA_mean', float('nan')):.0f} | {att} |")
+          print("\nRail fractions near 0 mean the common mode is held; dsm2-fd without CMFB had 0.64 low for out2.")
+          P
+      - uses: actions/upload-artifact@v4
+        with: {name: fd2-summary, path: summary.md}
