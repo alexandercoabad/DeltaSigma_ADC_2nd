@@ -1,0 +1,78 @@
+name: dsm2-hd2f
+# Where does the OTA's second harmonic come from: its static transfer curve, or its dynamics (gate/Miller capacitance, loading)?  (hd2c/hd2d: ideal OTAs -85.9 dBc against -74.1 real; hd2e: a 60-100 % higher
+# DC gain improved HD2 by only 2-3 dB, best L1_W80 -77.5 dBc / 77.0 dB strict.)
+#   tbl_c    the OTA is replaced by an ideal, memoryless, zero-impedance copy of the REAL static transfer curve of the control OTA (L 0.5, W 80), taken from a DC sweep (sim/ota_table.py).
+#            Same pole network as the ideal-OTA runs (1 kohm + 50 fF behind it, 5 fF on its input). HD2 near -74 dBc  => the curve itself (its curvature and offset) is the cause.
+#            HD2 near -85 dBc => the static curve is innocent: the cause is dynamic (capacitances, loading), so look at sizing and layout rather than gain.
+#   tbl_l1   same for the L 1.0, W 80 OTA (real run in hd2e: -77.5 dBc).
+#   real_*   the L 1.0, W 80 OTA, real, at four corners, for the resolution claim (74 dB = 12 bit): tt/27, tt/-40, ss/125 (1.62 V), ss/-40 (1.62 V). Same loop as hd2e (bin 7, 0.15 V).
+# All: kT/C (nfac 2) + 100 uV reference noise, seed 1, N = 8192, Vref 0.3 V, 50 pF on vcm, StrongARM latch, 16x switches, header 60 um / footer 20 um. About 30-60 min each.
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - {n: tbl_c,       l: "0.5", c: tt, t: "125", v: "1.8",  tbl: "1"}
+          - {n: tbl_l1,      l: "1.0", c: tt, t: "125", v: "1.8",  tbl: "1"}
+          - {n: real_tt27,   l: "1.0", c: tt, t: "27",  v: "1.8",  tbl: "0"}
+          - {n: real_ttm40,  l: "1.0", c: tt, t: "-40", v: "1.8",  tbl: "0"}
+          - {n: real_ss125,  l: "1.0", c: ss, t: "125", v: "1.62", tbl: "0"}
+          - {n: real_ssm40,  l: "1.0", c: ss, t: "-40", v: "1.62", tbl: "0"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: "80"
+          OTA_WN: "80"
+          OTA_L: ${{ matrix.pt.l }}
+          OTA_HDR: "60"
+          OTA_FTR: "20"
+        run: |
+          mkdir -p out
+          X=""
+          if [ "${{ matrix.pt.tbl }}" = "1" ]; then
+            python3 sim/ota_table.py ${{ matrix.pt.c }} ${{ matrix.pt.t }} out/${{ matrix.pt.n }}_table.txt | tee out/${{ matrix.pt.n }}_table.log
+            export OTA_TBL=$PWD/out/${{ matrix.pt.n }}_table.txt; X="ideal_ota=1"
+          fi
+          python3 sim/run_dsm2.py ${{ matrix.pt.c }} 8192 7 out/${{ matrix.pt.n }}.json osr=256 temp=${{ matrix.pt.t }} vdd=${{ matrix.pt.v }} cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.15 nfac=2 sref=100e-6 seed=1 $X
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "hd2f-${{ matrix.pt.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: |
+          python3 - <<'P' | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os, numpy as np
+          print("### tone bin 7, input 0.15 V, kT/C + 100 uV reference noise, seed 1. References at tt/125: control real -74.1 dBc / 73.7 dB; ideal OTA gain 117 -85.9 / 81.1; real L1_W80 -77.5 / 77.0\n")
+          print("| run | corner / T / Vdd | strict SNDR (dB) | ENOB | HD2 at bin 14 (dBc) | SNDR without HD2 (dB) | out1 / out2 swing (x Vref) | mean Idd (uA) | attempts |\n|---|---|---|---|---|---|---|---|---|")
+          for jf in sorted(glob.glob("res/*/*.json")):
+              r = json.load(open(jf)); bf = jf[:-5] + "_bits.npy"; n = os.path.basename(jf)[:-5]
+              cond = "%s / %s / %s" % (r.get("corner"), r.get("temp"), r.get("vdd", ""))
+              att = [(a["end_clock"], a["complete"]) for a in r.get("sim_attempts", [])]
+              if r.get("SIM_ABORTED") or not os.path.exists(bf):
+                  print(f"| {n} | {cond} | SIM_ABORTED | | | | | | {att} |"); continue
+              b = np.load(bf).astype(float); N = len(b); M = int(r["M"]); nb = int(r["band_bins"]); w = np.hanning(N+1)[:-1]
+              P = np.abs(np.fft.rfft((b-(b*w).sum()/w.sum())*w))**2; P[0] = 0
+              ks = [k for k in range(1, nb+1) if not (M-1 <= k <= M+1)]; tone = P[M-1:M+2].sum(); h2 = P[2*M-1:2*M+2].sum()
+              s = 10*np.log10(tone/P[ks].sum()); sh = 10*np.log10(tone/(P[ks].sum()-h2))
+              print(f"| {n} | {cond} | {s:.1f} | {(s-1.76)/6.02:.2f} | {10*np.log10(h2/tone):.1f} | {sh:.1f} | {r['out1_swing_vref']:.2f} / {r['out2_swing_vref']:.2f} | {r['Idd_uA_mean']:.0f} | {att} |")
+          print("\ntbl_c / tbl_l1: HD2 still near the real value = the static curve causes it; near -85 dBc = dynamic cause.")
+          P
+      - uses: actions/upload-artifact@v4
+        with: {name: hd2f-summary, path: summary.md}
