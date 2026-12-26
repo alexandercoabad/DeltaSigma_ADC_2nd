@@ -8,7 +8,7 @@ scaled to `cmfb_w` um, header and footer scaled with it, so the trip point equal
 for the differential signal the sense node does not move, so they only add their output conductance and the resistors a 1 Mohm load between the two outputs.
 
 ## Static screen (sim/fdota_dc.py, workflow dsm2-fdota, seconds per case)
-Local run, L 1.0 / W 80 OTA, tt/125, 500 kohm, three input common modes (-8, -5, -2 mV re vcm):
+Local run (and the GitHub run of dsm2-fdota, which is identical), L 1.0 / W 80 OTA, tt/125, 500 kohm, three input common modes (-8, -5, -2 mV re vcm):
 - Without CMFB the output common mode runs from -411 to +491 mV over those input common modes (the loop cannot work).
 - With cmfb_w 10 / 20 / 40 um the common mode at zero differential input is between +20 and -27 / +10 and -14 / +1 and -11 mV for those input common modes; over the whole +-30 mV differential sweep its maximum rises to +92 / +48 / +20 mV. The differential gain peak falls from 174 (no CMFB) to 145 / 132 / 112 (loading).
 - Fed into the behavioural loop (sim/bm_static.py, ideal switches and comparator, no noise) the differential curve gives HD2 -93 to -110 dBc over all the cases (the weakest are ss/-40 and the L 0.5 OTA at -2 mV) against -76.7 dBc for the single-ended curve. With the OTA widths 2 % and 5 % apart: -97 to -108 dBc.
@@ -28,3 +28,15 @@ Note: the earlier dsm2-fd3 corner runs (ss/125, ss/-40) used the default 1.8 V s
 `dsm2-fd4`: the artifact `fd4-ALL-RAW` holds the files of all 13 jobs together (json, `_bits.npy`, `_P.npy`, `_wave.npz`, logs): download it once, it is one zip. `fd4-summary` is the table; each job's own artifact `fd4-<case>` is still there.
 `dsm2-fdota`: the artifact `fdota` holds everything of the run (per-case json, logs, the static curves `*_vc*.txt`, `summary.md`).
 To do the same in another workflow, replace its collect job by the one in `dsm2-fd4.yml` (download with `pattern: <prefix>-*` and `merge-multiple: true`, then upload the folder).
+
+## First GitHub result and the change it caused (27 Dec)
+The first dsm2-fdota run (identical to the local run) showed that at ss/-40 C, 1.62 V the differential gain peak is 28 for every CMFB width (2, 5, 10, 20 um) against 241 without the CMFB: the loss is not the inverters but the 500 kohm sense resistors (1 Mohm across the pair),
+because the OTA's output resistance there is far above 1 Mohm. Local check of the cure (L 1.0, cmfb_w 10, tt/125 and ss/-40; three input common modes):
+| cm_rs | ss/-40 gain peak | ss/-40 HD2 in the behavioural loop (dBc) | tt/125 gain peak |
+|---|---|---|---|
+| 500 kohm | 29 | -93 to -98 | 145 |
+| 2 Mohm | 80 | -102 | |
+| 5 Mohm | 124 | -102 to -105 | 164 |
+| 20 Mohm | 171 | -101 to -103 | 165 |
+The common mode is still held (output CM at zero differential input +33 to -5 mV at ss/-40, +20 to -27 mV at tt/125). Default is now cm_rs = 5 Mohm, cmfb_w = 10 um; dsm2-fd4 was rewritten (15 jobs, includes the old 500 kohm at ss/-40 for a direct confirmation in the loop and 1 / 20 Mohm variants).
+A larger resistor makes the common-mode loop slower (5 Mohm x about 100 fF is about 0.5 us, about one clock); whether that is fast enough for start-up and charge-injection transients is what the loop runs (fd4) must show. A 400-clock smoke run at 5 Mohm had not finished when this was written; the earlier smoke run at 500 kohm was alive.

@@ -12,7 +12,7 @@ from dsm2_sc import phases
 
 def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12, rleak=1e10, vref=0.4, vin_amp=0.2, fin=375.0,
             comp_gain=30000.0, tg_scale=2.0, ota_scale2=1.0, cvcm=0.0, real_latch=0.0, lat_vos=0.0, a_end=0.44, b_end=0.47, p2_start=0.52,
-            nfac=0.0, sref=0.0, gboost=0.0, seed=1, ncyc=0, temp_k=300.0, mm_cs=0.0, mm_ota=0.0, mm_vref=0.0, cmfb=0.0, hold_cycles=1024, vin_levels=None, cmfb_w=0.0, cm_rs=5e5, cm_c=20e-15):
+            nfac=0.0, sref=0.0, gboost=0.0, seed=1, ncyc=0, temp_k=300.0, mm_cs=0.0, mm_ota=0.0, mm_vref=0.0, cmfb=0.0, hold_cycles=1024, vin_levels=None, cmfb_w=0.0, cm_rs=5e6, cm_c=20e-15):
     T = 1.0/fclk; KB = 1.380649e-23
     def held(name, n1, n0, rms, sd):
         import numpy as _np
