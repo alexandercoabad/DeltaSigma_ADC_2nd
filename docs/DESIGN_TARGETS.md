@@ -41,3 +41,9 @@ Same OSR, so the behavioural numbers above carry over unchanged, and the RTL is 
 3. Clock generator timing at 1.024 MHz and 2.048 MHz.
 4. Serial pin assignment on the tile (sdo, fs, plus dvalid if wanted) and whether a bit clock output is needed; not decided.
 5. Decimator macro size: no synthesis run yet.
+
+## Status (26 Dec 2026)
+Transistor-level working point D (16x switches, OTA core 80 um, Vref 0.3 V, input 0.15 V, 50 pF on vcm, StrongARM latch), simulation only, no layout:
+- Strict SNDR (only the tone's three bins are signal, window-weighted mean): tt/27 tone bin 9 97.3 dB, noiseless (re-evaluated from the saved stream, `BIN1_FINDING.md`). ss/-40 with kT/C and 100 uV reference noise, tone bins 6, 7 and 8, three seeds each: 76.4 to 84.2 dB, mean 80.0 (`SS40_FINDING.md`). Target 74 dB.
+- Not yet re-evaluated in strict form: tt/125, ss/125, ff/-40, tt/-40 (the 81.8 to 91.4 dB noiseless table is tone bin 3 with bins 0 to 6 as signal, which flatters by about 6 dB at the base point). The ss/-40 at 2.048 MHz and 1.536 MHz failures are real (complete records).
+- Cost: mean analog supply current 3.1 to 3.6x the earlier point (283 uA at tt/27). Area of the larger switches, the 80 um OTA and the 50 pF vcm capacitor is not measured.

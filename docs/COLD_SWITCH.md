@@ -60,4 +60,4 @@ D = 16x switches, OTA core 80 um (both OTAs and the replica), Vref 0.3 V, input 
 | kT/C noise, mean of 4 seeds | 85.7 | 81.3 | 82.7 | 87.7 | 88.1 | 82.7 |
 | kT/C noise, worst seed | 84.2 | 80.3 | 82.2 | 86.3 | 86.5 | 81.7 |
 
-The worst single run is 80.3 dB (tt/125), 6.3 dB above the 74 dB target. Not covered: reference noise, 2.048 MHz, device noise, layout, total supply current (`dsm2-dtests`). One run of 8x switches with the 80 um core lost the loop at tt/27 (10.9 dB, no mismatched sample); cause unknown, `dsm2-dtests` reruns it.
+The worst single run is 80.3 dB (tt/125), 6.3 dB above the 74 dB target. Not covered: reference noise, 2.048 MHz, device noise, layout, total supply current (`dsm2-dtests`). One run of 8x switches with the 80 um core read 10.9 dB at tt/27; it was a solver stop (the record was padded) and the rerun gives 83.6 dB (`RERUN_FINDING.md`). The corner tables above are at tone bin 3 on the harness definition; see `BIN1_FINDING.md` for strict values.

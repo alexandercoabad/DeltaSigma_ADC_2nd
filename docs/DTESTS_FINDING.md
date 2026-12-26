@@ -2,8 +2,8 @@
 
 Table: `results/sim2/coldfix/summary_dtests.md`. D = 16x switches, OTA core 80 um, Vref 0.3 V, input 0.15 V.
 
-## The lost loop (B: 8x switches, 80 um core, Vref 0.4 V, tt/27)
-Same settings again: 10.9 dB (deterministic, reproduced). Input 0.199 / 0.201 V: 83.1 / 82.3 dB. kT/C noise seeds 1 / 2: 83.1 / 83.1 dB. Tone bin 5: 76.3 dB. So the failure is a narrow state (exactly 0.2 V at bin 3), not a property of 8x switches: any perturbation recovers it. It is the same kind of fragility as the 1.8 V first-order loop (up to 24 dB for 0.25 % in amplitude), and it means a single noiseless run can land in a dead state. It has not been investigated at waveform level here. D itself was not checked for such states; an amplitude sweep around 0.15 V is the test.
+## The "lost loop" (B: 8x switches, 80 um core, Vref 0.4 V, tt/27): a solver stop, not a dead state (updated 26 Dec)
+The 10.9 dB at exactly 0.2 V, bin 3, reproduced identically on a rerun and recovered with any perturbation (0.199 / 0.201 V: 83.1 / 82.3 dB; kT/C noise seeds 1 / 2: 83.1 / 83.1 dB; tone bin 5: 76.3 dB). That looked like a narrow dead state. It was an ngspice early stop: the first attempt ended at 3693 of 8322 clocks and the old script padded the rest of the record with the last value, so the deterministic "reproduction" reproduced the same stop. Rerun with a completeness check and relaxed solver settings (`RERUN_FINDING.md`) B at tt/27 gives 83.6 dB. There is no dead state and 8x switches are not unusable at tt/27.
 
 ## 8x switches with D (E)
 tt/27 86.1, tt/-40 89.7, ss/-40 **65.7** dB (D with 16x: 86.9, 91.4, 83.6). 8x is enough at tt but not at ss/-40: the switch resistance hole needs 16x there.

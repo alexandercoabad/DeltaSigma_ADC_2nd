@@ -1,3 +1,5 @@
+> **Superseded (26 Dec 2026).** The bin-1 spur this note studies was an analysis artefact (plain mean removed before the Hann window, `BIN1_FINDING.md`). The SNDR values below are the old, too-low ones and the "no simple dependence on OTA width, corner or temperature" is the signature of the artefact. Kept as a record of the investigation; do not quote the table.
+
 # Bin-1 spur against OTA width, corner and temperature (Actions `dsm2-ota`, 25 Dec; D at tone bin 9, N = 8192, skip 128, StrongARM latch, noiseless unless noted)
 
 Tables: `results/sim2/coldfix/summary_ota.md`, `summary_skip.md`. Strict SNDR = only the tone's three bins are signal.
