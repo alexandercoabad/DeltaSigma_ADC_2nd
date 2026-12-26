@@ -1,0 +1,39 @@
+{
+ "corner": "tt",
+ "temp": 125.0,
+ "N": 8192,
+ "M": 7,
+ "SIM_ABORTED": true,
+ "sim_attempts": [
+  {
+   "opt": "method=gear reltol=0.0001 abstol=1e-13 vntol=1e-07",
+   "end_clock": 1227.1,
+   "complete": false
+  },
+  {
+   "opt": "method=gear reltol=0.0001 abstol=1e-13 vntol=1e-07 itl4=100 gmin=1e-11",
+   "end_clock": 259.1,
+   "complete": false
+  },
+  {
+   "opt": "reltol=0.0001 abstol=1e-13 vntol=1e-07",
+   "end_clock": 110.1,
+   "complete": false
+  },
+  {
+   "opt": "method=gear reltol=0.0002 abstol=1e-13 vntol=1e-07 itl4=100 gmin=1e-11",
+   "end_clock": 22.1,
+   "complete": false
+  }
+ ],
+ "cvcm": 5e-11,
+ "real_latch": 1.0,
+ "tg_scale": 16.0,
+ "vref": 0.3,
+ "vin_amp": 0.15,
+ "nfac": 2.0,
+ "sref": 0.0001,
+ "seed": 1.0,
+ "ideal_sw": 500.0,
+ "ideal_ota": 117.0
+}

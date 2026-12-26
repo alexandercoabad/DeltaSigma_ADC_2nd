@@ -34,3 +34,11 @@ None for the decimator alone. For a full ADC it needs a delta-sigma modulator dr
 Its clock input is `ui_in[1]`, not `clk`: wire it to the same clock as `clk`. With the generator on `clk`, clock-tree synthesis built clock trees through the generator's cells and failed (GDS run of the CIC2 version). `CLOCK_PERIOD` is 250 ns in `src/config.json` because the generator is timed as a combinational input-to-output path. It adds seven outputs, with these pins: `uio_out[2]` p1a, `uio_out[3]` p1ab, `uio_out[4]` p1, `uio_out[5]` p1b, `uio_out[6]` p2, `uio_out[7]` p2b, `uio_oe[7]` cc. These pins are wired inside the tile, not to pads.
 The RTL simulation (`make -C test`) uses `test/clkgen_sc_sim.v`, a behavioural model with the same ports; the gate-level test uses the real cells from the hardened netlist.
 The generator was characterised for the 1.024 MHz first-order modulator; its timing at the clock of this decimator has not been re-checked for the 2nd-order loop (see `docs/CIC3_NOTES.md`).
+
+## Analog modulator status (separate design, not in this tile)
+
+The decimator is meant for the 2nd-order switched-capacitor modulator of this repository (`sim/`, `model/`); only transistor-level simulation exists for it, no layout of the analog half yet. State on 26 December 2026:
+
+- At the working point (16x switches, 80 um OTA core, Vref 0.3 V, 50 pF on vcm, real latch, kT/C and reference noise) the loop gives 77 to 82 dB strict SNDR at tt/27, tt/125, tt/-40 and ss/125 with the L 1.0 / W 80 um OTA, one seed each, at half scale (0.15 V input). With the earlier L 0.5 OTA it is 73.7 dB at tt/125, which is the 12-bit line (74 dB), so "12-bit" needs the corner, the amplitude and the seed count stated. ss/-40 has no valid result for the new OTA.
+- The limit is a second harmonic: it comes from the static transfer curve of the OTA (gain peaks 0.17 to 0.22 V above vcm and falls below it), not from the switches or settling. See `docs/HD2_FINDING.md`.
+- Not modelled: OTA thermal and flicker noise, mismatch, real clocks, layout parasitics. Full-scale input is untested.

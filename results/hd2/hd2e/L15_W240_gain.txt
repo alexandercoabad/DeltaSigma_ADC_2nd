@@ -1,0 +1,4 @@
+{'corner': 'tt', 'temp': 125.0, 'vcm': 0.647, 'dv_at_out_eq_vcm_mV': -0.5, 'gain_at_out_eq_vcm': 231.315, 'gain_peak': 244.971, 'Iq_uA': 399.78}
+{'corner': 'ss', 'temp': 125.0, 'vcm': 0.648, 'dv_at_out_eq_vcm_mV': -0.5, 'gain_at_out_eq_vcm': 242.333, 'gain_peak': 255.774, 'Iq_uA': 308.999}
+{'corner': 'ff', 'temp': -40.0, 'vcm': 0.614, 'dv_at_out_eq_vcm_mV': -0.5, 'gain_at_out_eq_vcm': 296.39, 'gain_peak': 309.545, 'Iq_uA': 84.637}
+{'corner': 'tt', 'temp': 27.0, 'vcm': 0.625, 'dv_at_out_eq_vcm_mV': -0.5, 'gain_at_out_eq_vcm': 285.209, 'gain_peak': 299.145, 'Iq_uA': 169.058}
