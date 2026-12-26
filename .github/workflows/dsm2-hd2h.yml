@@ -1,0 +1,77 @@
+name: dsm2-hd2h
+# Follow-up of dsm2-hd2g (tt/125, tone bin 7, L1_W80 OTA, kT/C + 100 uV reference noise, seed 1). hd2g result, strict SNDR / HD2 / SNDR without HD2 (dB, dBc, dB):
+#   ci1 10 pF 0.15 V (hd2e control)  77.0 / -77.5 / 86.8        ci1 12 pF  77.1 / -78.1 / 83.7      ci1 14 pF  77.5 / -78.3 / 85.2      ci1 17 pF  79.1 / -79.7 / 88.5   (out1 swing 1.01 / 0.93 / 0.87 x Vref)
+#   ci1 10 pF at 0.20 V 73.9 / -74.1 / 87.2;  at 0.25 V 71.2 / -71.3 / 88.6.
+# Reading of hd2g: HD2 fell by 0.6, 0.8 and 2.2 dB for ci1 12, 14 and 17 pF (out1 swing 1.20 x Vref at 10 pF, then 1.01, 0.93, 0.87). 2.2 dB is about what a 28 % smaller swing predicts if HD2 relative to the tone is proportional to the swing (2.8 dB),
+# but the first two steps are inside the 1 to 2 dB scatter of single runs, and the bigger OTAs of hd2e (swing about 1.0, HD2 -76.3 to -78.1) do not follow the rule across OTAs. So the lever is small and not yet shown to be real beyond 17 pF.
+# The noise floor (SNDR without HD2 83.7 to 88.5 dB) did not get worse with a bigger ci1. out2 swing fell only from 0.87 to 0.79 x Vref, so the second integrator's part is not yet addressed.
+# Jobs (6, about 35 to 60 min each):
+#   ci1_22, ci1_27             0.15 V, ci1 22 / 27 pF: how far the swing lever goes (a1 = cs1/ci1 falls to 0.16 / 0.13; watch the noise floor and the bit stream).
+#   ci1_17_a20, ci1_17_a25     ci1 17 pF at 0.20 and 0.25 V: the full-scale gain of the lever.
+#   ci1_27_a25                 ci1 27 pF at 0.25 V.
+#   ci1_17_ci2_6               ci1 17 pF and ci2 6 pF (a2 = cs2/ci2 falls from 0.5 to 0.33): is the second integrator's swing the next limit.
+# A lever that cuts HD2 but costs more in noise (SNDR without HD2) or in overload margin than it gains is no gain; the summary shows all three. Area: a 27 pF ci1 is 2.7 times the present first-integrator capacitor.
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - {n: ci1_22,        x: "ci1=22e-12",             a: "0.15"}
+          - {n: ci1_27,        x: "ci1=27e-12",             a: "0.15"}
+          - {n: ci1_17_a20,    x: "ci1=17e-12",             a: "0.20"}
+          - {n: ci1_17_a25,    x: "ci1=17e-12",             a: "0.25"}
+          - {n: ci1_27_a25,    x: "ci1=27e-12",             a: "0.25"}
+          - {n: ci1_17_ci2_6,  x: "ci1=17e-12 ci2=6e-12",   a: "0.15"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: "80"
+          OTA_WN: "80"
+          OTA_L: "1.0"
+          OTA_HDR: "60"
+          OTA_FTR: "20"
+        run: |
+          mkdir -p out
+          python3 sim/run_dsm2.py tt 8192 7 out/${{ matrix.pt.n }}.json osr=256 temp=125 cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=${{ matrix.pt.a }} nfac=2 sref=100e-6 seed=1 ${{ matrix.pt.x }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "hd2h-${{ matrix.pt.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: |
+          python3 - <<'P' | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os, numpy as np
+          print("### tt/125, tone bin 7, kT/C + 100 uV reference noise, seed 1, OTA L 1.0 W 80. References at 0.15 V, ci1 10 pF: real L1_W80 -77.5 dBc / 77.0 dB, out1 swing 1.2 x Vref; ideal OTA -85.9 / 81.1\n")
+          print("| run (settings) | corner / T / Vdd | strict SNDR (dB) | ENOB | HD2 at bin 14 (dBc) | SNDR without HD2 (dB) | out1 / out2 swing (x Vref) | mean Idd (uA) | attempts |\n|---|---|---|---|---|---|---|---|---|")
+          for jf in sorted(glob.glob("res/*/*.json")):
+              r = json.load(open(jf)); bf = jf[:-5] + "_bits.npy"; n = os.path.basename(jf)[:-5]
+              cond = "%s / %s / %s" % (r.get("corner"), r.get("temp"), r.get("vdd", ""))
+              att = [(a["end_clock"], a["complete"]) for a in r.get("sim_attempts", [])]
+              if r.get("SIM_ABORTED") or not os.path.exists(bf):
+                  print(f"| {n} | {cond} | SIM_ABORTED | | | | | | {att} |"); continue
+              b = np.load(bf).astype(float); N = len(b); M = int(r["M"]); nb = int(r["band_bins"]); w = np.hanning(N+1)[:-1]
+              P = np.abs(np.fft.rfft((b-(b*w).sum()/w.sum())*w))**2; P[0] = 0
+              ks = [k for k in range(1, nb+1) if not (M-1 <= k <= M+1)]; tone = P[M-1:M+2].sum(); h2 = P[2*M-1:2*M+2].sum()
+              s = 10*np.log10(tone/P[ks].sum()); sh = 10*np.log10(tone/(P[ks].sum()-h2))
+              print(f"| {n} | {cond} | {s:.1f} | {(s-1.76)/6.02:.2f} | {10*np.log10(h2/tone):.1f} | {sh:.1f} | {r['out1_swing_vref']:.2f} / {r['out2_swing_vref']:.2f} | {r['Idd_uA_mean']:.0f} | {att} |")
+          print("\nCompare with the hd2g table in the header: HD2 against the out1 swing, SNDR without HD2 against the loop gain, and the full-scale rows against 73.9 dB (0.20 V) and 71.2 dB (0.25 V) at ci1 10 pF.")
+          P
+      - uses: actions/upload-artifact@v4
+        with: {name: hd2h-summary, path: summary.md}
