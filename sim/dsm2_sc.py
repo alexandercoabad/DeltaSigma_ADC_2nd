@@ -27,7 +27,7 @@ def phases(T, vdd, a_end=0.44, b_end=0.47, p2_start=0.52, gb=0.0):
     return s
 
 def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12, rleak=1e10, vref=0.4, vin_amp=0.2, fin=375.0,
-            comp_gain=30000.0, tg_scale=2.0, vin_levels=None, hold_cycles=1024, ota_scale2=1.0, ideal_sw=0.0, ideal_ota=0.0, cvcm=0.0, real_latch=0.0, lat_vos=0.0, a_end=0.44, b_end=0.47, p2_start=0.52, nfac=0.0, sref=0.0, gboost=0.0, seed=1, ncyc=0, temp_k=300.0):
+            comp_gain=30000.0, tg_scale=2.0, vin_levels=None, hold_cycles=1024, ota_scale2=1.0, ideal_sw=0.0, ideal_ota=0.0, cvcm=0.0, real_latch=0.0, lat_vos=0.0, a_end=0.44, b_end=0.47, p2_start=0.52, nfac=0.0, sref=0.0, gboost=0.0, seed=1, ncyc=0, temp_k=300.0, rst_cyc=0.0, ic_v=-1.0):
     # DEBUG options: ideal_sw = Ron in ohm of ideal voltage-controlled switches replacing every transmission gate (0 = real TGs);
     # ideal_ota = gain of an ideal inverting amplifier around vcm (soft limit +-0.9 V) replacing both OTAs (0 = real inverter OTAs)
     T = 1.0/fclk
@@ -50,6 +50,8 @@ def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12
         return amp_core.tg(name, a, b, en, enb)
     s = f"Vdda vdda 0 {vdd}\n" + phases(T, vdd, a_end, b_end, p2_start, gboost)
     if cvcm: s += f"Cvcm vcm 0 {cvcm}\n"        # decoupling capacitor on the common-mode node
+    if rst_cyc:   # 29 Dec: start-up reset. A transmission gate across each integrator capacitor (g to out) is closed for the first rst_cyc clocks, then opened; with it closed the OTA is in unity feedback and settles at its own trip point.
+        s += f"Vrst rst 0 PWL(0 {vdd} {rst_cyc*T:.6g} {vdd} {rst_cyc*T+2e-9:.6g} 0)\nVrstb rstb 0 PWL(0 0 {rst_cyc*T:.6g} 0 {rst_cyc*T+2e-9:.6g} {vdd})\n"
     k = 4.0                                                          # vcm replica = 1/4 of the OTA
     s += amp_core.mos("rhp",'p','rcp','0','vdda','vdda', amp_core.HDR_W/k, 0.5)
     s += amp_core.mos("rp", 'p','vcm','vcm','rcp','rcp', amp_core.WP/k, amp_core.L)
@@ -71,10 +73,13 @@ def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12
             s += amp_core.mos(f"n{i}", 'n',out,g,f"vcn{i}",'0',      amp_core.WN*sc, amp_core.L)
             s += amp_core.mos(f"hn{i}",'n',f"vcn{i}",'vdda','0','0', amp_core.FTR_W*sc, 0.5)
         s += f"Cs{i} {t} {b} {cs}\nCi{i} {g} {out} {ci}\nRleak{i} {out} {g} {rleak}\n"
+        if rst_cyc: s += tg(f"rst{i}", g, out, "rst", "rstb", sc=1.0)
         s += tg(f"sin{i}", vin_node, b, "p1", "p1b")
         s += tg(f"st1{i}", "vcm", t, "p1a", "p1ab")
         s += tg(f"sb2{i}", "dac", b, "p2", "p2b")
         s += tg(f"st2{i}", t, g, "p2", "p2b")
+    if ic_v >= 0:   # 29 Dec: forced initial state (start-up test): both integrator nodes of both stages start at ic_v volts (the operating point is solved with them fixed, then released)
+        s += ".ic " + " ".join(f"v({n})={ic_v}" for n in ("out1", "g1", "out2", "g2")) + "\n"
     s += tg("dp","vrp","dac","q","qb") + tg("dn","vrn","dac","qb","q")
     vn1 = f" + v(nz1)" if nfac else ""
     if nfac:

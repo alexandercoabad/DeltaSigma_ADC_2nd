@@ -3,6 +3,7 @@ Two copies ('p' and 'n') of the single-ended loop on the same inverter OTAs, dri
 the decision is out2p versus out2n (StrongARM latch: gate of l2 on out2n instead of vcm). One vcm replica and one 50 pF vcm capacitor are shared.
 Common mode of each inverter is set by its own 10 GOhm leak (as in the single-ended loop), so there is no CMFB circuit: this is the 'pseudo-differential' form, not a true tail-coupled amplifier.
 Differential signal = out_p - out_n.  Options on top of dsm2_sc: mm_cs (relative Cs mismatch of the n side, both integrators), mm_ota (relative width mismatch of the n-side OTA cores), mm_vref (relative Vref mismatch of the n side).
+cmfb (siemens, 0 = none): ideal common-mode feedback current at all four OTA outputs (see netlist).
 Noise: nfac as in dsm2_sc but independent on both sides (seed offsets differ). Not modelled: CMFB, mismatch other than the three above, 1/f noise, layout parasitics."""
 import os, sys
 os.environ.setdefault('DEVSET', '1v8')
@@ -12,7 +13,7 @@ from dsm2_sc import phases
 
 def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12, rleak=1e10, vref=0.4, vin_amp=0.2, fin=375.0,
             comp_gain=30000.0, tg_scale=2.0, ota_scale2=1.0, cvcm=0.0, real_latch=0.0, lat_vos=0.0, a_end=0.44, b_end=0.47, p2_start=0.52,
-            nfac=0.0, sref=0.0, gboost=0.0, seed=1, ncyc=0, temp_k=300.0, mm_cs=0.0, mm_ota=0.0, mm_vref=0.0, hold_cycles=1024, vin_levels=None):
+            nfac=0.0, sref=0.0, gboost=0.0, seed=1, ncyc=0, temp_k=300.0, mm_cs=0.0, mm_ota=0.0, mm_vref=0.0, hold_cycles=1024, vin_levels=None, cmfb=0.0):
     T = 1.0/fclk; KB = 1.380649e-23
     def held(name, n1, n0, rms, sd):
         import numpy as _np
@@ -60,8 +61,11 @@ def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12
             s += f"Bvin{sd} vin{sd} 0 V = v(vcm) + {sg}*pwl(time,{pts})\n"
         else:
             s += f"Bvin{sd} vin{sd} 0 V = v(vcm) + {sg}*{vin_amp}*sin(2*3.14159265358979*{fin}*time){vn1}\n"
-    if sref:
-        pass
+    if cmfb:   # 29 Dec: IDEAL common-mode feedback (model, not a circuit): a controlled current at each OTA output, the same on the p and n side, proportional to (common mode of the two outputs) - vcm.
+        # cmfb = its transconductance in siemens (try 2e-4: well above the inverter's output conductance, well below its gm). It acts on the common mode only; the differential signal sees no extra load.
+        for i in (1, 2):
+            for sd in ('p', 'n'):
+                s += f"Bcm{i}{sd} out{i}{sd} 0 I = {cmfb}*(0.5*(v(out{i}p)+v(out{i}n)) - v(vcm))\n"
     if real_latch:
         s += (f"Vlos cin out2p {lat_vos}\n" if lat_vos else "Rlos cin out2p 1\n") + "Rlon cref out2n 1\n"
         s += m("lt",'n','ltail','pl','0','0',4.0,0.15) + m("l1",'n','lx1','cin','ltail','0',4.0,0.3) + m("l2",'n','lx2','cref','ltail','0',4.0,0.3)
