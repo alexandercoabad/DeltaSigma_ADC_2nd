@@ -1,0 +1,56 @@
+name: dsm2-fd
+# Pseudo-differential version of the 2nd-order loop (sim/dsm2_fd.py, run by sim/run_dsm2_fd.py): two copies of the inverter-OTA loop driven with +vin and -vin, +Vref/-Vref feedback of opposite polarity,
+# latch input out2p versus out2n, one vcm replica and one 50 pF capacitor. No CMFB circuit (each inverter keeps its own 10 GOhm self-bias leak). Differential input amplitude 2 x 0.15 V against differential reference 2 x 0.3 V (same ratios as the single-ended loop).
+# Question: the single-ended loop at tt/125, tone bin 7, 0.15 V has HD2 -74.1 dBc (73.7 dB strict), and dsm2-hd2d showed the OTA's gain nonlinearity is the source (ideal OTA: HD2 -85.9 dBc). A differential pair should cancel the even-order term.
+# Jobs: fd_match (matched halves); fd_mmcs1 / fd_mmcs3 (n-side Cs 1 % / 3 % larger); fd_mmota2 (n-side OTA cores 2 % wider); fd_mmref1 (n-side Vref 1 % larger); fd_ss40_b7 (ss, -40 C, bin 7: the worst single-ended corner);
+# fd_tt27_b9 (tt, 27 C, bin 9); se_ctrl (single-ended control in the same run, tt/125 bin 7, expected 73.7 dB / -74.1 dBc).
+# kT/C (nfac 2) on both sides, independent, + 100 uV reference noise, seed 1, N = 8192, 80 um core, 16x switches, StrongARM latch. About 25-60 min each (the differential netlist is twice the size).
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - {n: fd_match,   c: tt, t: "125", m: "7", s: run_dsm2_fd.py, x: ""}
+          - {n: fd_mmcs1,   c: tt, t: "125", m: "7", s: run_dsm2_fd.py, x: "mm_cs=0.01"}
+          - {n: fd_mmcs3,   c: tt, t: "125", m: "7", s: run_dsm2_fd.py, x: "mm_cs=0.03"}
+          - {n: fd_mmota2,  c: tt, t: "125", m: "7", s: run_dsm2_fd.py, x: "mm_ota=0.02"}
+          - {n: fd_mmref1,  c: tt, t: "125", m: "7", s: run_dsm2_fd.py, x: "mm_vref=0.01"}
+          - {n: fd_ss40_b7, c: ss, t: "-40", m: "7", s: run_dsm2_fd.py, x: ""}
+          - {n: fd_tt27_b9, c: tt, t: "27",  m: "9", s: run_dsm2_fd.py, x: ""}
+          - {n: se_ctrl,    c: tt, t: "125", m: "7", s: run_dsm2.py,    x: ""}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: "80"
+          OTA_WN: "80"
+        run: |
+          mkdir -p out
+          python3 sim/${{ matrix.pt.s }} ${{ matrix.pt.c }} 8192 ${{ matrix.pt.m }} out/${{ matrix.pt.n }}.json osr=256 temp=${{ matrix.pt.t }} cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.15 nfac=2 sref=100e-6 seed=1 ${{ matrix.pt.x }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "fd-${{ matrix.pt.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with: {path: res}
+      - run: |
+          mkdir -p all && cp res/*/*.json res/*/*_bits.npy all/ 2>/dev/null || true
+          python3 sim/hd2tab.py all | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: fd-summary, path: summary.md}
