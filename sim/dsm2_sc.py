@@ -60,7 +60,11 @@ def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12
         g, out, t, b = f"g{i}", f"out{i}", f"t{i}", f"b{i}"
         if ideal_ota:
             # ideal amplifier behind 1 kohm into 50 fF (pole at 3 GHz, settling still complete) and 5 fF on the input: a zero-impedance source in a capacitor loop made ngspice abort
-            s += f"Bota{i} oi{i} 0 V = v(vcm) - 0.9*tanh({ideal_ota}*(v({g})-v(vcm))/0.9)\nRota{i} oi{i} {out} 1k\nCpo{i} {out} 0 50f\nCpg{i} {g} 0 5f\n"
+            if os.environ.get('OTA_TBL'):     # static transfer curve of the real OTA (sim/ota_table.py): out = vcm + pwl(v(g) - vcm), memoryless
+                pts = ",".join(" ".join(l.split()[:2]).replace(" ", ",") for l in open(os.environ['OTA_TBL']) if l.strip())
+                bsrc = f"v(vcm) + pwl(v({g})-v(vcm),{pts})"
+            else: bsrc = f"v(vcm) - 0.9*tanh({ideal_ota}*(v({g})-v(vcm))/0.9)"
+            s += f"Bota{i} oi{i} 0 V = {bsrc}\nRota{i} oi{i} {out} 1k\nCpo{i} {out} 0 50f\nCpg{i} {g} 0 5f\n"
         else:
             s += amp_core.mos(f"hp{i}",'p',f"vcp{i}",'0','vdda','vdda', amp_core.HDR_W*sc, 0.5)
             s += amp_core.mos(f"p{i}", 'p',out,g,f"vcp{i}",f"vcp{i}", amp_core.WP*sc, amp_core.L)
