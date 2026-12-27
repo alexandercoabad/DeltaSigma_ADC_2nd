@@ -21,6 +21,7 @@ Working point D: 16x switches (nfet 8 um, pfet 24 um), OTA core 80 um, Vref 0.3 
 | Strict SNDR, single-ended, tt/125, 0.15 V (half scale) | 73.7 dB (L 0.5), 77.0 dB (L 1.0, W 80); 78.5 to 82.2 dB at ss/125, tt/-40, tt/27; ss/-40 starts dead (L 1.0, W 80), one seed | `docs/HD2_FINDING.md` |
 | Second harmonic at tt/125 | -74.1 dBc, from the static curve of the inverter OTA; not settling, switches or gain | `docs/HD2_FINDING.md` sections 1 to 6 |
 | **Pseudo-differential loop, ideal common-mode feedback (1 mS)** | 83.9 to 86.8 dB strict at five corners, 91.8 dB at 0.25 V, HD2 -88.6 dBc or lower, 1 to 3 % mismatch costs 0 to 3 dB; supply current 1.7x; without the feedback 52.7 dB | `docs/HD2_FINDING.md` section 9, `docs/FD_FINDING.md` |
+| Common-source OTA with a mirror-set PMOS load, tried against the ss/-40 problem | **negative**: stage current constant (180 to 201 uA at every corner) but the decimated output is only 32 to 72 dB in all 14 N = 8192 runs (inverter loop 81 to 88 dB at the warm corners). Warm corners lose the integrator-2 common mode to the low rail; ss/-40 keeps it but has HD3 -31 dBc that grows with current. Cause not tested | `docs/CS_OTA_FINDING.md`, `docs/CS_OTA_REFERENCE.md` |
 | Analog layout | single-ended point-D cells drawn with Magic/KLayout DRC and Netgen LVS (OTA core, vcm replica, 16x switch, StrongARM latch, 50 pF MIM); no tile assembly, no extraction | `layout_pointD` |
 
 Not done: a real (circuit) common-mode feedback; Monte Carlo mismatch; strict multi-seed noisy numbers at all corners; device noise; parasitics; area of the 50 pF capacitor (MIM about 35,000 um2) and of the differential pair; silicon.
@@ -42,11 +43,11 @@ Hann window, window-weighted mean removed, tone exactly on a bin (fin = M x fclk
 ## Reproduce
 - Behavioural: `model/` (`model/sweeps/s8_osr256.py`, `s9_cic_osr256.py`), results in `model/results/`.
 - Transistor-level run: `python3 sim/run_dsm2.py <corner> 8192 <tone bin> out.json osr=256 temp=27 cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.15` (needs ngspice and `SKY130PR` pointing at a clone of `google/skywater-pdk-libs-sky130_fd_pr`, `OTA_WP=OTA_WN=80`). A run takes 15 to 60 minutes.
-- Workflows (Actions, manual dispatch): `dsm2-coldfix`, `dsm2-dtests`, `dsm2-dsweep`, `dsm2-noise`, `dsm2-skip`, `dsm2-bin1`, `dsm2-ota`, `dsm2-ss40`, `dsm2-ss40fix`, `dsm2-rerun`, `dsm2-numeric`, `dsm2-bins`, `dsm2-hd2` to `dsm2-hd2f`, `dsm2-fd`, `dsm2-fd2`, `dsm2-fd3`, `gds`, `test`. The differential loop is `python3 sim/run_dsm2_fd.py <corner> 8192 <bin> out.json ... cmfb=1e-3` (netlist `sim/dsm2_fd.py`).
+- Workflows (Actions, manual dispatch): `dsm2-coldfix`, `dsm2-dtests`, `dsm2-dsweep`, `dsm2-noise`, `dsm2-skip`, `dsm2-bin1`, `dsm2-ota`, `dsm2-ss40`, `dsm2-ss40fix`, `dsm2-rerun`, `dsm2-numeric`, `dsm2-bins`, `dsm2-hd2` to `dsm2-hd2f`, `dsm2-fd`, `dsm2-fd2`, `dsm2-fd3`, `dsm2-cs`, `dsm2-cs2` (not run), `dsm2-cs3`, `gds`, `test`. The differential loop is `python3 sim/run_dsm2_fd.py <corner> 8192 <bin> out.json ... cmfb=1e-3` (netlist `sim/dsm2_fd.py`).
 - Digital: `make -C test` (cocotb, bit-exact against `test/cic_model.py`); the GDS flow runs in the `gds` workflow.
 
 ## Documents
-`docs/DESIGN_TARGETS.md` (targets and status), `docs/LOOP_SIM.md`, `docs/SWITCH_FINDING.md`, `docs/COLD_SWITCH.md`, `docs/BIN1_FINDING.md`, `docs/RERUN_FINDING.md`, `docs/SS40_FINDING.md`, `docs/CIC3_NOTES.md`, `docs/REUSE_MAP.md`, `docs/HD2_FINDING.md`, `docs/FD_FINDING.md`; the paper is `paper/paper_2nd.tex` (four pages).
+`docs/DESIGN_TARGETS.md` (targets and status), `docs/LOOP_SIM.md`, `docs/SWITCH_FINDING.md`, `docs/COLD_SWITCH.md`, `docs/BIN1_FINDING.md`, `docs/RERUN_FINDING.md`, `docs/SS40_FINDING.md`, `docs/CIC3_NOTES.md`, `docs/REUSE_MAP.md`, `docs/HD2_FINDING.md`, `docs/FD_FINDING.md`, `docs/CS_OTA_FINDING.md`, `docs/CS_OTA_REFERENCE.md`, `docs/DIFF_LOOP_STATUS.md`; the paper is `paper/paper_2nd.tex` (four pages).
 `docs/OTA_FINDING.md` and the bin-9 sections of older findings are superseded by `BIN1_FINDING.md`.
 
 ## Licence and contact

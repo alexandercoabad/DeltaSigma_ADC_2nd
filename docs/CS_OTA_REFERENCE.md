@@ -24,7 +24,7 @@ With the resistor the total current spans 43 to 69 uA (+/-23 %) over the seven c
 The static output at dv = 0 sits 400 to 560 mV below vcm: the replica and the stage differ in Vds, and at gain 140 to 170 that is a 5 to 8 mV input offset. In the loop the leak self-bias and the CMFB act on this; the transient runs decide whether it matters.
 
 ## Transient
-No transient result yet. Two 512-clock runs with the resistor reference (ss/-40, tt/125, with noise) produced no output within a 50-minute timeout and were recorded as aborted, so they say nothing about the loop. A 256-clock run without noise is still running at the time of writing. N = 8192 runs: `dsm2-cs2` (14 jobs, same matrix as `dsm2-cs`, with `ref_r`), not run.
+See `docs/CS_OTA_FINDING.md` ('Quick transient check'): `dsm2-cs3` (N = 1024, no noise, 5 corners, ideal vs 230 kOhm) shows all loops alive, the same out1/out2 undershoot below ground at the warm corners and HD3 -31 to -35 dBc with either reference. At ss/-40 the resistor reference drew 153 uA against 192 uA with HD3 -34.8 against -32.4 dBc. The reference is not what limits this loop. `dsm2-cs2` (N = 8192) was not run.
 
 ## Not shown
 Noise and area of the reference, supply rejection of the bias node (a resistor reference makes the load current follow Vdd directly), mismatch of the mirror, start-up of the reference, any SNDR or HD3 number.
