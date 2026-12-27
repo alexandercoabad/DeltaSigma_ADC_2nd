@@ -1,0 +1,77 @@
+name: dsm2-fd5
+# Decisions before the differential layout (27 Dec). fd4 (5 Mohm sense resistors, 20 um CMFB inverters, L 1.0 / W 80 OTA) gave 81.0 to 87.1 dB strict at every corner that ran; 12 of 14 jobs gave files (fd4_w20_rs5e5 and fd4_mmcs3 gave none).
+# A 5 Mohm resistor is about 2500 squares of high-resistance poly each (four in the loop), so the layout wants 1 or 2 Mohm. In fd4 only tt/125 was run at 1 Mohm (86.3 dB against 86.8 dB at 5 Mohm), while the static screen (dsm2-fdota) says 1 to 2 Mohm costs gain at ss/-40 (2 Mohm: gain peak 80 against 124 at 5 Mohm).
+# Matrix (13 jobs, each about 1-3 h). Everything else as fd4: bin 7 (bin 9 where named), 0.15 V per side, N = 8192, kT/C on both sides + 100 uV reference noise, 16x switches, 50 pF on vcm, StrongARM latch, cmfb_w 20 um.
+#   rs1e6 / rs2e6 at ssm40 and ttm40   the two cold corners that matter for the resistor choice (ss at 1.62 V, tt at 1.8 V). Compare with fd4 at 5 Mohm: ssm40 87.1 dB / -93.9 dBc, ttm40 81.0 dB / -84.5 dBc.
+#   rs1e6 at ss125, tt125 mm_ota / mm_cs   the 1 Mohm candidate with the OTA width 2 % apart and with Cs 3 % apart (fd4 at 5 Mohm: mmota2 82.7 dB; the Cs case gave no files)
+#   rs5e5 tt125, mmcs3                the two fd4 jobs that gave no files, repeated unchanged (5e5 and 5e6 resistors). If they fail again, read the job log: it may be a timeout or a solver failure, not a result.
+#   s2_*                              the same cases with seed 2 (and seed 3 for ttm40): one seed per run was the limit of fd4, so these show how much of the 81.0 dB at tt/-40 and of the ss/-40 result is scatter.
+# Reading: choose the smallest sense resistor that holds the SNDR within about 2 dB of 5 Mohm at ssm40, ttm40 and ss125, and that survives the two mismatch cases; use the seed pairs to judge what 2 dB means. Not shown: CMFB device noise, area, layout, Monte Carlo mismatch.
+# All raw files are collected in the artifact fd5-ALL-RAW; fd5-summary is the table.
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - {n: fd5_ssm40_rs1e6, l: "1.0", c: ss, t: "-40", v: "1.62", m: "7", s: run_dsm2_fd.py, x: "cmfb_w=20 cm_rs=1e6"}
+          - {n: fd5_ssm40_rs2e6, l: "1.0", c: ss, t: "-40", v: "1.62", m: "7", s: run_dsm2_fd.py, x: "cmfb_w=20 cm_rs=2e6"}
+          - {n: fd5_ttm40_rs1e6, l: "1.0", c: tt, t: "-40", v: "1.8", m: "7", s: run_dsm2_fd.py, x: "cmfb_w=20 cm_rs=1e6"}
+          - {n: fd5_ttm40_rs2e6, l: "1.0", c: tt, t: "-40", v: "1.8", m: "7", s: run_dsm2_fd.py, x: "cmfb_w=20 cm_rs=2e6"}
+          - {n: fd5_ss125_rs1e6, l: "1.0", c: ss, t: "125", v: "1.62", m: "7", s: run_dsm2_fd.py, x: "cmfb_w=20 cm_rs=1e6"}
+          - {n: fd5_mmota2_rs1e6, l: "1.0", c: tt, t: "125", v: "1.8", m: "7", s: run_dsm2_fd.py, x: "cmfb_w=20 cm_rs=1e6 mm_ota=0.02"}
+          - {n: fd5_mmcs3_rs1e6, l: "1.0", c: tt, t: "125", v: "1.8", m: "7", s: run_dsm2_fd.py, x: "cmfb_w=20 cm_rs=1e6 mm_cs=0.03"}
+          - {n: fd5_rs5e5, l: "1.0", c: tt, t: "125", v: "1.8", m: "7", s: run_dsm2_fd.py, x: "cmfb_w=20 cm_rs=5e5"}
+          - {n: fd5_mmcs3, l: "1.0", c: tt, t: "125", v: "1.8", m: "7", s: run_dsm2_fd.py, x: "cmfb_w=20 cm_rs=5e6 mm_cs=0.03"}
+          - {n: fd5_s2_ttm40, l: "1.0", c: tt, t: "-40", v: "1.8", m: "7", s: run_dsm2_fd.py, x: "cmfb_w=20 cm_rs=5e6 seed=2"}
+          - {n: fd5_s3_ttm40, l: "1.0", c: tt, t: "-40", v: "1.8", m: "7", s: run_dsm2_fd.py, x: "cmfb_w=20 cm_rs=5e6 seed=3"}
+          - {n: fd5_s2_ssm40, l: "1.0", c: ss, t: "-40", v: "1.62", m: "7", s: run_dsm2_fd.py, x: "cmfb_w=20 cm_rs=5e6 seed=2"}
+          - {n: fd5_s2_w20, l: "1.0", c: tt, t: "125", v: "1.8", m: "7", s: run_dsm2_fd.py, x: "cmfb_w=20 cm_rs=5e6 seed=2"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: "80"
+          OTA_WN: "80"
+          OTA_L: ${{ matrix.pt.l }}
+          OTA_HDR: "60"
+          OTA_FTR: "20"
+        run: |
+          mkdir -p out
+          python3 sim/${{ matrix.pt.s }} ${{ matrix.pt.c }} 8192 ${{ matrix.pt.m }} out/${{ matrix.pt.n }}.json osr=256 temp=${{ matrix.pt.t }} vdd=${{ matrix.pt.v }} cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.15 nfac=2 sref=100e-6 seed=1 ${{ matrix.pt.x }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "fd5-${{ matrix.pt.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - name: download every job's files into one folder
+        uses: actions/download-artifact@v4
+        with:
+          pattern: fd5-*
+          merge-multiple: true
+          path: raw
+      - run: |
+          ls raw | wc -l
+          python3 sim/hd2tab.py raw | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      # all raw files of all jobs (json, bit streams, spectra, waveforms, logs) as ONE artifact: download it once and it is a single zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fd5-ALL-RAW
+          path: raw/
+          compression-level: 6
+      - uses: actions/upload-artifact@v4
+        with: {name: fd5-summary, path: summary.md}
