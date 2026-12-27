@@ -26,10 +26,13 @@ Where they are ahead: complete extracted layout, device noise, 24-seed Monte Car
 What differs here: a switched-capacitor loop, a 2 kHz band at a 1.024 MHz clock, a documented trail of false limits, and the differential common-mode and second-harmonic findings.
 
 ## tt_um_tilesos_dual_adc (Tiny Tapeout, 2x2 analog tile)
-Two first-order ADCs on one input: a VCO pulse-frequency path and a first-order switched-capacitor delta-sigma modulator; 500 kHz clock, OSR 128; raw outputs, off-chip decimation. Its own datasheet reports about 44 dB SNDR (7.1 bits, estimated) for the delta-sigma path and states that no transistor-level SNDR is claimed for the selected point (the 8,192-bit run did not complete). Strong on assembled and extracted layout, coexistence and fault-injection checks; a different target (about 7 bits, first order, no on-chip decimator).
+Two first-order ADCs on one input: a VCO pulse-frequency path and a first-order switched-capacitor delta-sigma modulator; 500 kHz clock, OSR 128; raw outputs, off-chip decimation. Its datasheet lists about 44 dB (7.1 bits) only as a historical, unrecomputed figure that it says is not a supported claim, and states that no transistor-level SNDR is claimed for the selected point (the 8,192-bit run did not complete). Strong on assembled and extracted layout, coexistence and fault-injection checks; a different target (about 7 bits, first order, no on-chip decimator).
 
 ## Other titles seen in the search, not read
 A Tiny Tapeout "Dual-Path Noise-Shaping ADC" (ttsky26c/265, not the repository above unless the names coincide); Sky130 SAR ADCs (JKU 12-bit non-binary, SKY130_SAR-ADC): another architecture.
 
-## Use in the paper (not yet done)
-Cite tt-vco-adc and tilesos_dual_adc as related work; state our SNDR definition (strict in-band, Hann, tone on a bin) next to their CIC-output and raw-Hann figures; state the gaps (no OTA device noise, no Monte Carlo, no assembled layout, ss/-40 not passing).
+## Use in the paper (done 27 December)
+`paper/paper_2nd.tex` has a section "Related Open-Source Work" and a bibliography entry for tt-vco-adc (Z. Zhang, arXiv:2612.18739 as given in its README, not checked online; github.com/Arcadia-1/tt-vco-adc). It states our SNDR definition next to their reported figures and the gaps (no OTA device noise, no Monte Carlo, no assembled layout, ss/-40 not passing at 1.62 V). tilesos_dual_adc (Tyler McClure, github.com/TilesOS/tt_um_tilesos_dual_adc, "Dual-Path Noise-Shaping ADC") is cited too. Correction: its datasheet lists 44.3 / 43.2 dB (7.07 / 6.88 bits) only as *historical, unrecomputed* values from a helper that counted out-of-band harmonics, and says they are not supported performance claims; the raw records are gone. The "about 44 dB" above must not be read as their result.
+
+## Their OTA, tried here (27 December)
+Their integrator amplifier is a 5-transistor differential pair (NMOS input 48/3 um, PMOS mirror load 16/2, tail 8/2) in a continuous-time resistor integrator at 20 MHz, passing 8 corners down to -20 C. Moving it into this switched-capacitor loop was screened statically (`docs/OTA5T_SCREEN.md`): inconclusive in the loop, see that file. Their lowest temperature is -20 C, so a -20 C claim here is comparable in range, not in method.

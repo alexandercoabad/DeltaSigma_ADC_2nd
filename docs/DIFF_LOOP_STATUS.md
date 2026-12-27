@@ -15,11 +15,17 @@ One page for the 2nd-order differential loop with the transistor CMFB (sim/dsm2_
 - Not the header/footer width (240/80: same 11 uA, same HD3). Not low-threshold core devices (worse at every corner, 20 to 45 times the cold current but lower gain). A current-referenced header cannot help at 1.62 V (DC operating point: the stack needs Vgs(NMOS) + Vsg(PMOS) inside the supply).
 - Cause of the low current: the static current of one OTA is 1.3 uA at ss/-40 and 1.62 V and 11.5 uA at 1.8 V; the core devices limit it (`docs/OTA_BIAS_DC.md`).
 
-## 12-bit status
-Met in simulation at tt/125, ss/125, ff/125 and tt/-40 (output 84.8 to 90 dB up to 83 to 90 % of full scale). **Not met at ss/-40 (1.62 V)**: 3 dB of margin at half scale, a 9 to 20 dB shortfall at 83 % of full scale. Options left: a minimum supply at low temperature (`dsm2-vmin`), a smaller input amplitude at cold, or a different OTA topology. The first different topology tried (common-source NMOS with a PMOS current-source load, below) did NOT work. Everything is simulation; single seeds; no device noise of the OTA, no device-level mismatch, no layout.
+## 12-bit status and the specification
+- **Met in simulation** at tt/125, ss/125, ff/125 and tt/-40 at 1.8 V (output 84.8 to 90 dB up to 83 to 90 % of full scale), and at ss/-40 for **VDD of at least 1.74 V** (dsm2-vmin: 81.3 dB at 83 % of full scale, 86.4 dB at 0.15 V; 74 dB is crossed at about 1.71 V).
+- **Not met at 1.62 V** at ss/-40 (54 to 65 dB at 83 %, 66.7 dB at 0.15 V), nor at ss/0 (66.6 dB), tt/-40 (68.8 dB) or ss/-20 (60.0 dB) at 0.25 V. ss/125 passes at 1.62 V (87.9 dB).
+- **Decision (27 Dec): specify a minimum supply of 1.74 V at low temperature.** The cause is the OTA current (1.3 uA per OTA at ss/-40 and 1.62 V, 9 times more at 1.8 V), which a supply minimum avoids; header width and low-threshold cores did not fix it.
+- **Not mapped:** the temperature above which 1.62 V works (between 0 and 125 C), so the specification is stated as 1.74 V "at low temperature". A circuit alternative (a common-source OTA with a current-source load, `docs/CS_OTA_FINDING.md`) was built and simulated at N = 8192: negative, see below.
+- Everything is simulation; single seeds; no device noise of the OTA, no device-level mismatch, no layout.
 
 ## Runner losses
 Jobs that died or were not delivered: fd4 (three), fd5 (three), dsm2-cic (all jobs, twice), fd6 (15 of 24), dsm2-spur (5 of 12). The cause found for the long runs is the memory use of ngspice (every node kept: 9.8 of 15.7 GB at N = 4096); `sim/run_dsm2_fd.py` now saves nine vectors only (`docs/SPUR_FINDING.md`). The three fd5 jobs that died before (0.5 MOhm sense resistor, Cs +3 %, both) completed in the rerun: 84.6, 84.9 and 86.6 dB.
 
-## Common-source OTA with a mirror-set current (27 Dec): tried, negative
-`docs/CS_OTA_FINDING.md`, `docs/CS_OTA_REFERENCE.md`, data in results/hd2/cs and cs3. The stage current is constant (180 to 201 uA over all corners, ideal sink; 153 to 251 uA with a 230 kOhm resistor reference), but the decimated output is 32 to 72 dB in all 14 N = 8192 runs (inverter loop at the warm corners: 81 to 88 dB). At the warm corners the common mode of integrator 2 falls to the low rail (out2 about 0.4 V below vcm at tt/125) and the swing clips; at ss/-40 the common mode holds but HD3 is -31 dBc and gets worse with more current (20/40/80 uA: -41/-31/-23 dBc). Cause not tested. The real 230 kOhm resistor reference (dsm2-cs2, N = 8192) gave the same results (output 43.9 to 74.5 dB; only ff/-40 passes, 74.5 dB), so the reference is not the cause. **This configuration is closed.** Next: the push-pull stage with mirror-set current (`docs/PP_OTA.md`, workflow `dsm2-pp`). The inverter loop stays the reference design, with ss/-40 at 1.62 V still failing.
+## Other OTA topologies and related work (27 Dec)
+- Common-source OTA (PMOS current-source load): decimated output 32 to 75 dB in 28 runs, only ff/-40 passes: negative. Push-pull OTA: 39 to 70 dB, 199 to 353 uA: negative. 5T OTA of tt-vco-adc: static screen only, in-loop run failed for an unfound reason: inconclusive (`docs/OTA5T_SCREEN.md`).
+- tt-vco-adc (Z. Zhang, arXiv:2612.18739) is cited in the paper; see `docs/RELATED_WORK.md`.
+- Open: temperature map for a 12-bit claim at -20 C / -30 C at 1.62 V (`dsm2-tmin`, not run).
