@@ -12,7 +12,7 @@ from dsm2_sc import phases
 
 def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12, rleak=1e10, vref=0.4, vin_amp=0.2, fin=375.0,
             comp_gain=30000.0, tg_scale=2.0, ota_scale2=1.0, cvcm=0.0, real_latch=0.0, lat_vos=0.0, a_end=0.44, b_end=0.47, p2_start=0.52,
-            nfac=0.0, sref=0.0, gboost=0.0, seed=1, ncyc=0, temp_k=300.0, mm_cs=0.0, mm_ota=0.0, mm_vref=0.0, cmfb=0.0, hold_cycles=1024, vin_levels=None, cmfb_w=0.0, cm_rs=5e6, cm_c=20e-15, cm_vn=0.0, cm_vnc=0.0, ota_cs=0.0, cs_wp=40.0, cs_l=1.0, cs_ratio=8.0):
+            nfac=0.0, sref=0.0, gboost=0.0, seed=1, ncyc=0, temp_k=300.0, mm_cs=0.0, mm_ota=0.0, mm_vref=0.0, cmfb=0.0, hold_cycles=1024, vin_levels=None, cmfb_w=0.0, cm_rs=5e6, cm_c=20e-15, cm_vn=0.0, cm_vnc=0.0, ota_cs=0.0, cs_wp=40.0, cs_l=1.0, cs_ratio=8.0, ref_r=0.0, ref_w=10.0, ref_l=2.0):
     T = 1.0/fclk; KB = 1.380649e-23
     def held(name, n1, n0, rms, sd):
         import numpy as _np
@@ -34,7 +34,10 @@ def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12
         return m(f"cl{nm}",'p',out_,'vbp','vdda','vdda', cs_wp*sc_, cs_l) + m(f"cd{nm}",'n',out_,g_,'0','0', amp_core.WN*sc_, amp_core.L)
     if ota_cs:
         # bias: diode-connected PMOS (1/cs_ratio of the load) fed by an IDEAL current sink of ota_cs/cs_ratio (a stand-in for a reference current; area and noise of the reference are not modelled)
-        s += m("bpref",'p','vbp','vbp','vdda','vdda', cs_wp/cs_ratio, cs_l) + f"Ibp vbp 0 {ota_cs/cs_ratio:.6g}\n"
+        s += m("bpref",'p','vbp','vbp','vdda','vdda', cs_wp/cs_ratio, cs_l)
+        if ref_r:   # REAL reference (not an ideal sink): resistor ref_r from vdda into a diode-connected NMOS (ref_w/ref_l), mirrored 1:1 to pull the diode PMOS. I = (Vdd - Vgs)/ref_r: the threshold enters only as a fraction of (Vdd - Vgs); NOT supply-independent.
+            s += f"Rref vdda rfn {ref_r}\n" + m("rfd",'n','rfn','rfn','0','0', ref_w, ref_l) + m("rfo",'n','vbp','rfn','0','0', ref_w, ref_l)
+        else: s += f"Ibp vbp 0 {ota_cs/cs_ratio:.6g}\n"
         # vcm replica: 1/4 of the OTA (diode-connected NMOS, the same current density): vcm = the gate voltage at which the OTA stage carries its current
         s += m("rlp",'p','vcm','vbp','vdda','vdda', cs_wp/k, cs_l) + m("rn",'n','vcm','vcm','0','0', amp_core.WN/k, amp_core.L)
     else:
