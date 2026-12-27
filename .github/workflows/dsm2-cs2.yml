@@ -1,0 +1,97 @@
+name: dsm2-cs2
+# 28 Dec, v2 of dsm2-cs: the bias mirror is fed by a REAL reference (resistor ref_r from vdda into a diode NMOS, mirrored to the PMOS diode) instead of an ideal current sink; I = (Vdd - Vgs)/ref_r, so it follows the supply (+/-25 % over the corners in the static check) but not the sum of the two thresholds. Everything else as dsm2-cs.
+# A NEW OTA TOPOLOGY for the differential loop (28 Dec): common-source NMOS driver with a PMOS CURRENT-SOURCE load, in place of the self-biased inverter (sim/dsm2_fd.py, option ota_cs = current per OTA in A).
+# Why: the inverter stack needs Vgs(N) + Vsg(P) inside the supply, so at ss/-40 and 1.62 V one OTA carries 1.3 uA (9 times more at 1.8 V), and the loop then has a third harmonic (HD3 -45 dBc at 83 % of full scale, decimated output 54 to 65 dB).
+# The new stage needs Vds(N) + Vsd(P) instead, and its current is set by a mirror: a diode-connected PMOS (1/8 of the load) fed by an IDEAL reference current sink (a stand-in: a real design needs a reference current; its area, noise and supply sensitivity are not modelled).
+# The vcm replica is the same stage at 1/4 size (diode-connected NMOS, same current density). The CMFB inverters of the old loop are replaced by the same stage (cmfb_w scales its current). Static check (sim/ota_cs_dc.py, ngspice DC): about 40 uA per OTA at every corner
+# from ss/-40 (1.62 V) to ff/125 (1.98 V), gain peak 89 to 105 (the inverter: 135 at ss/-40 with 1.3 uA). A 512-clock run at ss/-40 and tt/125 is alive; a local N = 8192 run is in docs/CS_OTA_FINDING.md.
+# 14 jobs, N = 8192, tone bin 5 (625 Hz: HD2 and HD3 in the band) unless stated, 0.25 V per side (83 % of full scale) unless stated, cm_rs 1 MOhm, cmfb_w 20 um, kT/C + reference noise, one seed.
+# A) corners at 0.25 V: ss/-40, ss/-20, ss/0, ss/125 (1.62 V), tt/27, tt/125, tt/-40 (1.8 V), ff/-40, ff/125 (1.98 V).
+# B) ss/-40 variants: 0.15 V; 0.28 V (93 % of full scale); tone bin 7 at 0.25 V (compare dsm2-spur: 64.7 dB with the inverter OTA); 20 uA and 80 uA per OTA; one lumped-mismatch draw.
+# Read: the OUTPUT SNDR (decimated, 16 bit) and HD3 against the 74 dB line, and the Idd column. Reference with the inverter OTA, 0.25 V, bin 5 (dsm2-lvt base): tt/125 87.2, tt/-40 87.6, ss/125 87.9, ff/125 84.8, ss/-40 54.0 dB output.
+# Not covered: noise of the OTA, the reference current's cost, the extra supply current (about 40 uA per OTA all the time against 118 uA total at tt/-40 and 808 uA at tt/125 for the inverter loop).
+on:
+  workflow_dispatch:
+    inputs:
+      cmfb_w: {description: "CMFB stage width (um)", default: "20"}
+      cm_rs: {description: "CMFB sense resistor (ohm)", default: "1e6"}
+      ref_r: {description: "reference resistor from vdda into the NMOS mirror (ohm); 230e3 = about 5 uA in the diode branch (1/8 of 40 uA)", default: "230e3"}
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - {n: cs_ssm40,    c: ss, t: "-40", v: "1.62", m: "5", a: "0.25", ib: "40e-6", x: ""}
+          - {n: cs_ssm20,    c: ss, t: "-20", v: "1.62", m: "5", a: "0.25", ib: "40e-6", x: ""}
+          - {n: cs_ss0,      c: ss, t: "0",   v: "1.62", m: "5", a: "0.25", ib: "40e-6", x: ""}
+          - {n: cs_ss125,    c: ss, t: "125", v: "1.62", m: "5", a: "0.25", ib: "40e-6", x: ""}
+          - {n: cs_tt27,     c: tt, t: "27",  v: "1.8",  m: "5", a: "0.25", ib: "40e-6", x: ""}
+          - {n: cs_tt125,    c: tt, t: "125", v: "1.8",  m: "5", a: "0.25", ib: "40e-6", x: ""}
+          - {n: cs_ttm40,    c: tt, t: "-40", v: "1.8",  m: "5", a: "0.25", ib: "40e-6", x: ""}
+          - {n: cs_ffm40,    c: ff, t: "-40", v: "1.98", m: "5", a: "0.25", ib: "40e-6", x: ""}
+          - {n: cs_ff125,    c: ff, t: "125", v: "1.98", m: "5", a: "0.25", ib: "40e-6", x: ""}
+          - {n: cs_ssm40_a15,   c: ss, t: "-40", v: "1.62", m: "5", a: "0.15", ib: "40e-6", x: ""}
+          - {n: cs_ssm40_a28,   c: ss, t: "-40", v: "1.62", m: "5", a: "0.28", ib: "40e-6", x: ""}
+          - {n: cs_ssm40_b7,    c: ss, t: "-40", v: "1.62", m: "7", a: "0.25", ib: "40e-6", x: ""}
+          - {n: cs_ssm40_i20,   c: ss, t: "-40", v: "1.62", m: "5", a: "0.25", ib: "20e-6", x: ""}
+          - {n: cs_ssm40_i80,   c: ss, t: "-40", v: "1.62", m: "5", a: "0.25", ib: "80e-6", x: ""}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: "80"
+          OTA_WN: "80"
+          OTA_L: "1.0"
+        run: |
+          mkdir -p out
+          ( while true; do date +%T; free -m | sed -n 2p; df -h . | tail -1; sleep 300; done > out/resources.log 2>&1 & )
+          timeout 18000 python3 sim/run_dsm2_fd.py ${{ matrix.pt.c }} 8192 ${{ matrix.pt.m }} out/${{ matrix.pt.n }}.json osr=256 temp=${{ matrix.pt.t }} vdd=${{ matrix.pt.v }} cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=${{ matrix.pt.a }} nfac=2 sref=100e-6 seed=1 cmfb_w=${{ inputs.cmfb_w }} cm_rs=${{ inputs.cm_rs }} ota_cs=${{ matrix.pt.ib }} cs_wp=40 cs_l=1.0 ref_r=${{ inputs.ref_r }} ${{ matrix.pt.x }} 2>&1 | tee out/log.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "cs2-${{ matrix.pt.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cs2-*
+          merge-multiple: true
+          path: raw
+      - run: |
+          ls raw | wc -l
+          python3 sim/hd2tab.py raw | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: output SNDR after the CIC3
+        run: python3 sim/cic3_eval.py "raw/*_bits.npy" 2>&1 | tee -a summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: HD2 / HD3
+        run: |
+          python3 - <<'P' | tee -a summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os, numpy as np
+          print("\n### HD2 / HD3, swing and current\n\n| run | in-band strict SNDR (dB) | HD2 (dBc) | HD3 (dBc) | Idd (uA) | vcm (V) | out1 min / max (V) | out2 min / max (V) |\n|---|---|---|---|---|---|---|---|")
+          for jf in sorted(glob.glob("raw/*.json")):
+              r = json.load(open(jf)); bf = jf[:-5] + "_bits.npy"; n = os.path.basename(jf)[:-5]
+              if r.get("SIM_ABORTED") or not os.path.exists(bf): print(f"| {n} | aborted | | | | | | |"); continue
+              b = np.load(bf).astype(float); N = len(b); M = int(r["M"]); nb = int(r["band_bins"]); w = np.hanning(N+1)[:-1]
+              P = np.abs(np.fft.rfft((b-(b*w).sum()/w.sum())*w))**2; P[0] = 0
+              sig = P[M-1:M+2].sum(); h = lambda k: 10*np.log10(P[k-1:k+2].sum()/sig)
+              ks = [k for k in range(1, nb+1) if not (M-1 <= k <= M+1)]
+              print(f"| {n} | {10*np.log10(sig/P[ks].sum()):.1f} | {h(2*M):.1f} | {h(3*M):.1f} | {r.get('Idd_uA_mean',0):.0f} | {r.get('vcm',0):.3f} | {r.get('out1_min',0):.2f} / {r.get('out1_max',0):.2f} | {r.get('out2_min',0):.2f} / {r.get('out2_max',0):.2f} |")
+          P
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cs2-ALL-RAW
+          path: raw/
+          compression-level: 6
+      - uses: actions/upload-artifact@v4
+        with: {name: cs2-summary, path: summary.md}
