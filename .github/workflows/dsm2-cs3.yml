@@ -1,0 +1,76 @@
+name: dsm2-cs3
+
+# TRANSIENT CHECK of the common-source OTA (28 Dec): N = 1024 clocks, NO noise sources (the noisy N = 512 runs did not finish locally in 50 min), tone bin 5, 0.25 V per side, cmfb_w 20, cm_rs 1 MOhm.
+# Each of 5 corners is run with the IDEAL current sink (ref_r = 0) and with the REAL resistor reference (ref_r = 230 kOhm): 10 jobs. N = 1024 is too short for a 74 dB claim (the in-band SNDR is only a screen): read ALIVE or not, out1/out2 swing, vcm, Idd, and HD2/HD3 roughly.
+# Then run dsm2-cs (ideal, N = 8192) or dsm2-cs2 (resistor reference, N = 8192) for the real numbers.
+on:
+  workflow_dispatch:
+    inputs:
+      cmfb_w: {description: "CMFB stage width (um)", default: "20"}
+      ref_r: {description: "reference resistor (ohm) for the 'rr' jobs", default: "230e3"}
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - {n: t_id_ssm40, c: ss, t: "-40", v: "1.62", r: "0"}
+          - {n: t_id_ss125, c: ss, t: "125", v: "1.62", r: "0"}
+          - {n: t_id_tt27, c: tt, t: "27", v: "1.8", r: "0"}
+          - {n: t_id_tt125, c: tt, t: "125", v: "1.8", r: "0"}
+          - {n: t_id_ff125, c: ff, t: "125", v: "1.98", r: "0"}
+          - {n: t_rr_ssm40, c: ss, t: "-40", v: "1.62", r: "R"}
+          - {n: t_rr_ss125, c: ss, t: "125", v: "1.62", r: "R"}
+          - {n: t_rr_tt27, c: tt, t: "27", v: "1.8", r: "R"}
+          - {n: t_rr_tt125, c: tt, t: "125", v: "1.8", r: "R"}
+          - {n: t_rr_ff125, c: ff, t: "125", v: "1.98", r: "R"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "12000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: "80"
+          OTA_WN: "80"
+          OTA_L: "1.0"
+        run: |
+          mkdir -p out
+          R=${{ matrix.pt.r }}; [ "$R" = "R" ] && R=${{ inputs.ref_r }}
+          timeout 10800 python3 sim/run_dsm2_fd.py ${{ matrix.pt.c }} 1024 5 out/${{ matrix.pt.n }}.json osr=256 temp=${{ matrix.pt.t }} vdd=${{ matrix.pt.v }} cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.25 seed=1 cmfb_w=${{ inputs.cmfb_w }} cm_rs=1e6 ota_cs=40e-6 cs_wp=40 cs_l=1.0 ref_r=$R 2>&1 | tee out/log.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "cs3-${{ matrix.pt.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cs3-*
+          merge-multiple: true
+          path: raw
+      - run: |
+          python3 - <<'P' | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os, numpy as np
+          print("### Common-source OTA, transient check (N = 1024, no noise)\n\n| run | alive | in-band SNDR (dB, screen only) | HD2 | HD3 | Idd (uA) | vcm (V) | out1 min / max | out2 min / max |\n|---|---|---|---|---|---|---|---|---|")
+          for jf in sorted(glob.glob("raw/*.json")):
+              r = json.load(open(jf)); n = os.path.basename(jf)[:-5]; bf = jf[:-5] + "_bits.npy"
+              if r.get("SIM_ABORTED") or not os.path.exists(bf): print(f"| {n} | NO (aborted) | | | | | | | |"); continue
+              b = np.load(bf).astype(float); N = len(b); M = int(r["M"]); nb = int(r["band_bins"]); w = np.hanning(N+1)[:-1]
+              P = np.abs(np.fft.rfft((b-(b*w).sum()/w.sum())*w))**2; P[0] = 0
+              sig = P[M-1:M+2].sum(); h = lambda k: 10*np.log10(max(P[k-1:k+2].sum(), 1e-30)/sig) if k+1 < len(P) else float('nan')
+              ks = [k for k in range(1, nb+1) if not (M-1 <= k <= M+1) and k < len(P)]
+              print(f"| {n} | yes | {10*np.log10(sig/P[ks].sum()):.1f} | {h(2*M):.1f} | {h(3*M):.1f} | {r.get('Idd_uA_mean',0):.0f} | {r.get('vcm',0):.3f} | {r.get('out1_min',0):.2f} / {r.get('out1_max',0):.2f} | {r.get('out2_min',0):.2f} / {r.get('out2_max',0):.2f} |")
+          P
+      - uses: actions/upload-artifact@v4
+        with: {name: cs3-ALL-RAW, path: raw/}
+      - uses: actions/upload-artifact@v4
+        with: {name: cs3-summary, path: summary.md}
