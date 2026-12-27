@@ -38,8 +38,9 @@ The spur table of the first version of `dsm2-cic` started its search window at 4
 - At tt/125, ss/125, ff/125 and tt/-40 the output is 84.8 to 87.9 dB at 83 % of full scale (tt/125 at 90 %: 86.4 dB). The failure is confined to the cold slow corner in the data so far.
 - Widening the header and footer (60/20 to 120/40 and 240/80 um) does not change the current (11, 11, 11 uA) or HD3 (-58.7, -58.6, -58.7 dBc). The quiescent current of one OTA is 1.3 uA at ss/-40 (1.62 V) and rises 9 times between 1.62 and 1.8 V; the core devices limit it, not the header (`docs/OTA_BIAS_DC.md`).
 - Low-threshold core devices raise the cold current 20 to 45 times but make the loop worse at every corner (lower DC gain), and ss/-40 fails with them as well (`docs/LVT_FINDING.md`).
-- Still open: the supply where the existing OTA works at -40 C (`dsm2-vmin`, prepared, not yet run), a smaller amplitude at cold, and the cost of either on the specification.
+- **dsm2-vmin (27 Dec, inverter OTA, tone bin 5):** ss/-40 at 0.25 V per side gives output SNDR 61.5 / 71.9 / 81.3 / 86.7 dB at 1.66 / 1.70 / 1.74 / 1.80 V (Idd 13 / 21 / 35 / 69 uA) and at 0.15 V 66.7 / 74.2 / 81.9 / 86.4 / 83.6 dB at 1.62 / 1.66 / 1.70 / 1.74 / 1.80 V. HD3 explains it (-62.5 dBc at 1.70 V, -84 at 1.80 V). The 74 dB line at 83 % of full scale is crossed at about 1.71 V. **Specified fix: minimum VDD of 1.74 V at low temperature** (7 dB of margin; -3 % on 1.8 V instead of -10 %).
+- At 1.62 V and 0.25 V the output is also 66.6 dB at ss/0, 68.8 dB at tt/-40 and 60.0 dB at ss/-20 (79.4 dB at 1.70 V); ss/125 passes (87.9 dB). Where 1.62 V starts to pass between 0 and 125 C is not mapped.
 
 ## 5. Not known
 
-The loop at ss/-40 between 1.62 and 1.8 V; mismatch at the cold corners (fd6 jobs not delivered); the python model against the Verilog; full-scale (above 90 %) behaviour at any corner.
+The temperature below which 1.74 V is needed (ss at 27 and 85 C, tt at 27 C, 1.62 to 1.74 V); mismatch at the cold corners (fd6 jobs not delivered); the python model against the Verilog; full-scale (above 90 %) behaviour at any corner.
