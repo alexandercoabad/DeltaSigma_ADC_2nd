@@ -48,7 +48,7 @@ Hann window, window-weighted mean removed, tone exactly on a bin (fin = M x fclk
 - Digital: `make -C test` (cocotb, bit-exact against `test/cic_model.py`); the GDS flow runs in the `gds` workflow.
 
 ## Documents
-`docs/DESIGN_TARGETS.md` (targets and status), `docs/LOOP_SIM.md`, `docs/SWITCH_FINDING.md`, `docs/COLD_SWITCH.md`, `docs/BIN1_FINDING.md`, `docs/RERUN_FINDING.md`, `docs/SS40_FINDING.md`, `docs/CIC3_NOTES.md`, `docs/REUSE_MAP.md`, `docs/HD2_FINDING.md`, `docs/FD_FINDING.md`, `docs/CS_OTA_FINDING.md`, `docs/CS_OTA_REFERENCE.md`, `docs/PP_OTA.md`, `docs/DIFF_LOOP_STATUS.md`; the paper is `paper/paper_2nd.tex` (four pages).
+`docs/DESIGN_TARGETS.md` (targets and status), `docs/LOOP_SIM.md`, `docs/SWITCH_FINDING.md`, `docs/COLD_SWITCH.md`, `docs/BIN1_FINDING.md`, `docs/RERUN_FINDING.md`, `docs/SS40_FINDING.md`, `docs/CIC3_NOTES.md`, `docs/REUSE_MAP.md`, `docs/HD2_FINDING.md`, `docs/FD_FINDING.md`, `docs/CS_OTA_FINDING.md`, `docs/CS_OTA_REFERENCE.md`, `docs/PP_OTA.md`, `docs/DIFF_LOOP_STATUS.md`, `docs/RELATED_WORK.md` (comparison with two open Tiny Tapeout ADCs), `docs/LESSONS_TIME.md`; the paper is `paper/paper_2nd.tex` (four pages).
 `docs/OTA_FINDING.md` and the bin-9 sections of older findings are superseded by `BIN1_FINDING.md`.
 
 ## Licence and contact
