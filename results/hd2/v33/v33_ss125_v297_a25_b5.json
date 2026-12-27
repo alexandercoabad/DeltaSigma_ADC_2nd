@@ -1,0 +1,71 @@
+{
+ "corner": "ss",
+ "temp": 125.0,
+ "vdd": 2.97,
+ "N": 8192,
+ "M": 5,
+ "osr": 256,
+ "fclk": 1024000.0,
+ "fin": 625.0,
+ "band_bins": 16,
+ "reltol": 0.0001,
+ "dtdiv": 200.0,
+ "cvcm": 5e-11,
+ "real_latch": 1.0,
+ "tg_scale": 16.0,
+ "vref": 0.3,
+ "vin_amp": 0.25,
+ "nfac": 2.0,
+ "sref": 0.0001,
+ "seed": 1.0,
+ "cmfb_w": 20.0,
+ "cm_rs": 1000000.0,
+ "SNDR_dB": 84.01745723391227,
+ "SNDR_plainmean_dB": 83.94253642883561,
+ "ENOB": 13.664029440849214,
+ "vcm": 1.48938337,
+ "out1_min": 1.09406622,
+ "out1_max": 1.8723053,
+ "out2_min": 1.18641887,
+ "out2_max": 1.75616537,
+ "out1_swing_vref": 1.2970651333333336,
+ "out2_swing_vref": 0.9495775,
+ "sim_s": 4696.0,
+ "sim_attempts": [
+  {
+   "opt": "method=gear reltol=0.0001 abstol=1e-13 vntol=1e-07",
+   "end_clock": 6335.53,
+   "complete": false
+  },
+  {
+   "opt": "method=gear reltol=0.0001 abstol=1e-13 vntol=1e-07 itl4=100 gmin=1e-11",
+   "end_clock": 1055.52,
+   "complete": false
+  },
+  {
+   "opt": "reltol=0.0001 abstol=1e-13 vntol=1e-07",
+   "end_clock": 385.52,
+   "complete": false
+  },
+  {
+   "opt": "method=gear reltol=0.0002 abstol=1e-13 vntol=1e-07 itl4=100 gmin=1e-11",
+   "end_clock": 8322.0,
+   "complete": true
+  }
+ ],
+ "sim_end_clock": 8322.0,
+ "n_feedback_mismatch": 0,
+ "n_latch_midlevel": 0,
+ "mismatch_samples": [],
+ "out1_frac_low": 0.0,
+ "out1_frac_high": 0.0,
+ "out1_p01": 1.1541654235525358,
+ "out1_p99": 1.818548804903038,
+ "out2_frac_low": 0.0,
+ "out2_frac_high": 0.0,
+ "out2_p01": 1.2458770234340164,
+ "out2_p99": 1.7010679882546365,
+ "diff_out1_swing_vref": 1.2742045333333334,
+ "diff_out2_swing_vref": 0.9108246416666668,
+ "Idd_uA_mean": 730.7427987250691
+}

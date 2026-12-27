@@ -29,3 +29,6 @@ Jobs that died or were not delivered: fd4 (three), fd5 (three), dsm2-cic (all jo
 - Common-source OTA (PMOS current-source load): decimated output 32 to 75 dB in 28 runs, only ff/-40 passes: negative. Push-pull OTA: 39 to 70 dB, 199 to 353 uA: negative. 5T OTA of tt-vco-adc: static screen only, in-loop run failed for an unfound reason: inconclusive (`docs/OTA5T_SCREEN.md`).
 - tt-vco-adc (Z. Zhang, arXiv:2612.18739) is cited in the paper; see `docs/RELATED_WORK.md`.
 - **Temperature map at 1.62 V (27 Dec, 12 runs):** 12 bits holds from 0 C (half scale) and at 27 C (83 %); fails for ss at -20 C (73.0/66.4 dB) and -30 C (69.8/57.0 dB). Supply 1.70 V restores -30 C (76.1 dB). See `docs/TMIN_FINDING.md`.
+
+## 3.3 V thick-oxide option (28 Dec, dsm2-v33, `docs/V33_SCREEN.md`)
+Decision of 28 Dec: the 1.8 V limitation at low temperature is accepted (minimum supply about 1.74 V, 12 bits from about 0 C at 1.62 V) and the 3.3 V thick-oxide version of the loop is pursued for the cold corner. Simulation, N = 8192, one seed, 8 of 10 jobs complete: ss/-40 C at 2.97 V gives 85.1 to 90.1 dB at the decimated output (1.8 V: 54 dB), the warm corners and tt/-40 86.9 to 89.3 dB. Open: tt/27 C and ff/-40 C (solver stops), device noise, level shifters, whether the shuttle provides 3.3 V, layout, and a power of 1.9 to 7.3 mW.
