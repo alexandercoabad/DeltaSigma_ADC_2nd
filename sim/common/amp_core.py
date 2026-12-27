@@ -27,6 +27,7 @@ def split(W,wmax=16.0):
 def mos(name,kind,d,g,s_,b,W,l,wmax=16.0):
     """emit parallel copies (this PDK model ignores mult)"""
     w,n=split(W,wmax); mod='nfet' if kind=='n' else 'pfet'
+    l=max(float(l),LMIN)      # 28 Dec: thick-oxide devices (DEVSET=5v0) have a 0.5 um minimum length; no change for 01v8 (LMIN 0.15)
     sfx = DEV + ('_lvt' if _CORE_RE.match(name) and ((kind == 'p' and OTA_PLVT) or (kind == 'n' and OTA_NLVT)) else '')   # 27 Dec: OTA_PLVT / OTA_NLVT = 1 puts the CORE inverter devices (OTA, vcm replica, CMFB inverters; not headers, switches or latch) on the low-threshold models
     return ''.join(f"X{name}_{i} {d} {g} {s_} {b} sky130_fd_pr__{mod}_{sfx} w={w:.4f} l={l} nf=1\n" for i in range(n))
 def rl(R): return R/2000.0*RES_W     # resistor length in um for res_xhigh_po_5p73 (2 kohm/sq nominal)
