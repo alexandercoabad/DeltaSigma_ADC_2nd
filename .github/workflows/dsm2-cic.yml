@@ -1,0 +1,86 @@
+name: dsm2-cic
+# The decimated 16-bit output of the differential loop. A python model of src/cic3.v + src/cic3_adc_out.v (sim/cic3_eval.py) was run on the saved N = 8192 bit streams of dsm2-fd4 (27 Dec): 32 output samples, so only a coarse check.
+# Result there: output SNDR 82.4 to 85.0 dB at tt/125, ss/125, tt/-40 and tt/27 (in line with the in-band numbers), but 76.9 dB at ss/-40 (1.62 V) against 87.1 dB in band: that bit stream has a spur at bin 21 (about 2.6 kHz, -59 dBc) just OUTSIDE the 2 kHz band,
+# which the decimation by 256 aliases back into the band (4 kS/s output). The in-band SNDR of the modulator does not see it. Is that spur real and does it persist, or an artefact of one 8192-clock record?
+# Four runs with N = 32768 clocks (128 output samples; tone bin 28 = the same 875 Hz), about 2-4 h each: ss/-40 (1.62 V) with seed 1 and seed 2, tt/125 and tt/-40. The collect job prints (a) the in-band strict SNDR, (b) the output SNDR after the CIC3 and 16-bit word,
+# and (c) the largest bin between 2 and 6 kHz in dBc, which is where such a spur would show.
+# Inputs cm_rs and cmfb_w as in dsm2-fd6 (set cm_rs to the value chosen from dsm2-fd5).
+on:
+  workflow_dispatch:
+    inputs:
+      cmfb_w: {description: "CMFB inverter width (um)", default: "20"}
+      cm_rs: {description: "CMFB sense resistor (ohm): use the value chosen from dsm2-fd5", default: "5e6"}
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - {n: cic_ssm40_s1, c: ss, t: "-40", v: "1.62", m: "28", x: "seed=1", mc: ""}
+          - {n: cic_ssm40_s2, c: ss, t: "-40", v: "1.62", m: "28", x: "seed=2", mc: ""}
+          - {n: cic_tt125, c: tt, t: "125", v: "1.8", m: "28", x: "", mc: ""}
+          - {n: cic_ttm40, c: tt, t: "-40", v: "1.8", m: "28", x: "", mc: ""}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: "80"
+          OTA_WN: "80"
+          OTA_L: "1.0"
+          OTA_HDR: "60"
+          OTA_FTR: "20"
+        run: |
+          mkdir -p out
+          X="${{ matrix.pt.x }}"
+          if [ -n "${{ matrix.pt.mc }}" ]; then
+            X="$X $(python3 -c "import numpy as np; r=np.random.default_rng(${{ matrix.pt.mc }}); print('mm_cs=%.5f mm_ota=%.5f mm_vref=%.5f lat_vos=%.5f seed=%d' % (r.normal(0,0.01), r.normal(0,0.02), r.normal(0,0.005), r.normal(0,0.01), ${{ matrix.pt.mc }}))")"
+          fi
+          echo "extra arguments: $X"
+          python3 sim/run_dsm2_fd.py ${{ matrix.pt.c }} 32768 ${{ matrix.pt.m }} out/${{ matrix.pt.n }}.json osr=256 temp=${{ matrix.pt.t }} vdd=${{ matrix.pt.v }} cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.15 nfac=2 sref=100e-6 seed=1 cmfb_w=${{ inputs.cmfb_w }} cm_rs=${{ inputs.cm_rs }} $X
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "cic-${{ matrix.pt.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cic-*
+          merge-multiple: true
+          path: raw
+      - run: |
+          ls raw | wc -l
+          python3 sim/hd2tab.py raw | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: output SNDR after the CIC3
+        run: |
+          python3 sim/cic3_eval.py "raw/*_bits.npy" | tee -a summary.md >> "$GITHUB_STEP_SUMMARY"
+          python3 - <<'P' | tee -a summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os, numpy as np
+          print("\n### Largest bin outside the band (2 to 6 kHz), dBc re the tone\n\n| run | in-band strict SNDR (dB) | largest bin 2-6 kHz (dBc) | at (Hz) |\n|---|---|---|---|")
+          for jf in sorted(glob.glob("raw/*.json")):
+              r = json.load(open(jf)); bf = jf[:-5] + "_bits.npy"
+              if r.get("SIM_ABORTED") or not os.path.exists(bf): print(f"| {os.path.basename(jf)[:-5]} | aborted | | |"); continue
+              b = np.load(bf).astype(float); N = len(b); M = int(r["M"]); nb = int(r["band_bins"]); w = np.hanning(N+1)[:-1]
+              P = np.abs(np.fft.rfft((b-(b*w).sum()/w.sum())*w))**2; P[0] = 0
+              ks = [k for k in range(1, nb+1) if not (M-1 <= k <= M+1)]; sig = P[M-1:M+2].sum()
+              k0 = int(2*nb); k1 = int(6000/(r["fclk"]/N)); kk = np.arange(k0+3, k1); j = kk[np.argmax(P[kk])]
+              print(f"| {os.path.basename(jf)[:-5]} | {10*np.log10(sig/P[ks].sum()):.1f} | {10*np.log10(P[j]/sig):.1f} | {j*r['fclk']/N:.0f} |")
+          P
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cic-ALL-RAW
+          path: raw/
+          compression-level: 6
+      - uses: actions/upload-artifact@v4
+        with: {name: cic-summary, path: summary.md}

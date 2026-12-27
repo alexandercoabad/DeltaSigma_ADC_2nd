@@ -1,0 +1,115 @@
+name: dsm2-fd6
+# Noise and random mismatch of the differential loop with the transistor CMFB (the two gaps left by dsm2-fd4: CMFB noise, mismatch other than one parameter at a time). 24 jobs, each about 0.5-1 h.
+# Inputs: cm_rs (sense resistor, default 5e6: SET IT to the value chosen from dsm2-fd5) and cmfb_w (default 20 um). Everything else as fd4/fd5: L 1.0 / W 80 OTA, bin 7, 0.15 V per side, N = 8192, kT/C (nfac 2) + 100 uV reference noise, 16x switches, 50 pF on vcm, StrongARM latch.
+# A) NOISE SENSITIVITY OF THE CMFB (9 jobs). ngspice transient has no MOS noise, so the noise of the feedback circuit is injected as voltage sources at the inverter gates (sim/dsm2_fd.py, cm_vn and cm_vnc), one Gaussian value per clock, held:
+#    cm_vn   independent noise at EACH of the two inverter gates of an integrator (the inverter's input-referred noise; that is differential noise). 1e-5, 1e-4, 1e-3, 3e-3 V rms at tt/125.
+#            My estimate for the real value is about 10 uV (4kT*gamma/gm with gm about 1 mS over about 1 MHz); I did not verify it. The sweep shows how much margin there is: where does the SNDR start to fall?
+#    cm_vnc  noise common to both gates (the kT/C of the 20 fF sense node, 0.45 mV rms). Together with cm_vn = 1e-4 at tt/125, tt/-40 and ss/-40 (1.62 V).
+#    nfac 4  the pessimistic kT/C of fd4 (nfac 2) at tt/-40 and ss/-40.
+#    Reference (fd4, no CMFB noise): tt/125 86.8 dB, ss/-40 87.1 dB, tt/-40 81.0 dB (at 5 Mohm).
+# B) RANDOM (LUMPED) MISMATCH (15 jobs). Per run one random draw of the four parameters the model has: mm_cs sigma 1 %, mm_ota (OTA width, n side) sigma 2 %, mm_vref sigma 0.5 %, latch offset sigma 10 mV; the noise seed changes too.
+#    6 draws at tt/125, 5 at tt/-40, 4 at ss/-40 (1.62 V). The sigmas are deliberately generous, not measured numbers. It is a Monte Carlo of lumped parameters, NOT device-level mismatch: no random Vth, no layout gradients.
+#    Reading: the lowest SNDR and the spread (mean, std, min) per corner against 74 dB; the summary prints them.
+# Not covered: device-level mismatch, comparator noise, 1/f noise, layout parasitics, charge-injection asymmetry between the halves.
+on:
+  workflow_dispatch:
+    inputs:
+      cmfb_w: {description: "CMFB inverter width (um)", default: "20"}
+      cm_rs: {description: "CMFB sense resistor (ohm): use the value chosen from dsm2-fd5", default: "5e6"}
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - {n: fd6_vn1e-5_tt125, c: tt, t: "125", v: "1.8", m: "7", x: "cm_vn=1e-05", mc: ""}
+          - {n: fd6_vn1e-4_tt125, c: tt, t: "125", v: "1.8", m: "7", x: "cm_vn=0.0001", mc: ""}
+          - {n: fd6_vn1e-3_tt125, c: tt, t: "125", v: "1.8", m: "7", x: "cm_vn=0.001", mc: ""}
+          - {n: fd6_vn3e-3_tt125, c: tt, t: "125", v: "1.8", m: "7", x: "cm_vn=0.003", mc: ""}
+          - {n: fd6_vnc_tt125, c: tt, t: "125", v: "1.8", m: "7", x: "cm_vn=1e-4 cm_vnc=4.5e-4", mc: ""}
+          - {n: fd6_vnc_ttm40, c: tt, t: "-40", v: "1.8", m: "7", x: "cm_vn=1e-4 cm_vnc=4.5e-4", mc: ""}
+          - {n: fd6_vnc_ssm40, c: ss, t: "-40", v: "1.62", m: "7", x: "cm_vn=1e-4 cm_vnc=4.5e-4", mc: ""}
+          - {n: fd6_nf4_ttm40, c: tt, t: "-40", v: "1.8", m: "7", x: "nfac=4", mc: ""}
+          - {n: fd6_nf4_ssm40, c: ss, t: "-40", v: "1.62", m: "7", x: "nfac=4", mc: ""}
+          - {n: fd6_mc_tt125_1, c: tt, t: "125", v: "1.8", m: "7", x: "", mc: "101"}
+          - {n: fd6_mc_tt125_2, c: tt, t: "125", v: "1.8", m: "7", x: "", mc: "102"}
+          - {n: fd6_mc_tt125_3, c: tt, t: "125", v: "1.8", m: "7", x: "", mc: "103"}
+          - {n: fd6_mc_tt125_4, c: tt, t: "125", v: "1.8", m: "7", x: "", mc: "104"}
+          - {n: fd6_mc_tt125_5, c: tt, t: "125", v: "1.8", m: "7", x: "", mc: "105"}
+          - {n: fd6_mc_tt125_6, c: tt, t: "125", v: "1.8", m: "7", x: "", mc: "106"}
+          - {n: fd6_mc_ttm40_1, c: tt, t: "-40", v: "1.8", m: "7", x: "", mc: "201"}
+          - {n: fd6_mc_ttm40_2, c: tt, t: "-40", v: "1.8", m: "7", x: "", mc: "202"}
+          - {n: fd6_mc_ttm40_3, c: tt, t: "-40", v: "1.8", m: "7", x: "", mc: "203"}
+          - {n: fd6_mc_ttm40_4, c: tt, t: "-40", v: "1.8", m: "7", x: "", mc: "204"}
+          - {n: fd6_mc_ttm40_5, c: tt, t: "-40", v: "1.8", m: "7", x: "", mc: "205"}
+          - {n: fd6_mc_ssm40_1, c: ss, t: "-40", v: "1.62", m: "7", x: "", mc: "301"}
+          - {n: fd6_mc_ssm40_2, c: ss, t: "-40", v: "1.62", m: "7", x: "", mc: "302"}
+          - {n: fd6_mc_ssm40_3, c: ss, t: "-40", v: "1.62", m: "7", x: "", mc: "303"}
+          - {n: fd6_mc_ssm40_4, c: ss, t: "-40", v: "1.62", m: "7", x: "", mc: "304"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: "80"
+          OTA_WN: "80"
+          OTA_L: "1.0"
+          OTA_HDR: "60"
+          OTA_FTR: "20"
+        run: |
+          mkdir -p out
+          X="${{ matrix.pt.x }}"
+          if [ -n "${{ matrix.pt.mc }}" ]; then
+            X="$X $(python3 -c "import numpy as np; r=np.random.default_rng(${{ matrix.pt.mc }}); print('mm_cs=%.5f mm_ota=%.5f mm_vref=%.5f lat_vos=%.5f seed=%d' % (r.normal(0,0.01), r.normal(0,0.02), r.normal(0,0.005), r.normal(0,0.01), ${{ matrix.pt.mc }}))")"
+          fi
+          echo "extra arguments: $X"
+          python3 sim/run_dsm2_fd.py ${{ matrix.pt.c }} 8192 ${{ matrix.pt.m }} out/${{ matrix.pt.n }}.json osr=256 temp=${{ matrix.pt.t }} vdd=${{ matrix.pt.v }} cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.15 nfac=2 sref=100e-6 seed=1 cmfb_w=${{ inputs.cmfb_w }} cm_rs=${{ inputs.cm_rs }} $X
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "fd6-${{ matrix.pt.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fd6-*
+          merge-multiple: true
+          path: raw
+      - run: |
+          ls raw | wc -l
+          python3 sim/hd2tab.py raw | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: mismatch statistics per group
+        run: |
+          python3 - <<'P' | tee -a summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os, re, numpy as np
+          g = {}
+          for jf in sorted(glob.glob("raw/fd6_mc_*.json")):
+              r = json.load(open(jf)); n = os.path.basename(jf)[:-5]; bf = jf[:-5] + "_bits.npy"
+              if r.get("SIM_ABORTED") or not os.path.exists(bf): g.setdefault(re.sub(r"_\d+$", "", n), []).append(None); continue
+              b = np.load(bf).astype(float); N = len(b); M = int(r["M"]); nb = int(r["band_bins"]); w = np.hanning(N+1)[:-1]
+              P = np.abs(np.fft.rfft((b-(b*w).sum()/w.sum())*w))**2; P[0] = 0
+              ks = [k for k in range(1, nb+1) if not (M-1 <= k <= M+1)]
+              g.setdefault(re.sub(r"_\d+$", "", n), []).append(10*np.log10(P[M-1:M+2].sum()/P[ks].sum()))
+          print("\n### Random lumped mismatch, strict SNDR per group\n\n| group | runs ok / total | mean (dB) | std (dB) | min (dB) | max (dB) |\n|---|---|---|---|---|---|")
+          for k, v in g.items():
+              ok = [x for x in v if x is not None]
+              if ok: print(f"| {k} | {len(ok)} / {len(v)} | {np.mean(ok):.1f} | {np.std(ok):.1f} | {min(ok):.1f} | {max(ok):.1f} |")
+              else: print(f"| {k} | 0 / {len(v)} | | | | |")
+          P
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fd6-ALL-RAW
+          path: raw/
+          compression-level: 6
+      - uses: actions/upload-artifact@v4
+        with: {name: fd6-summary, path: summary.md}
