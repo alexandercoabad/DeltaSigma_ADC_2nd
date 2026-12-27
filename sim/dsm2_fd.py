@@ -12,7 +12,7 @@ from dsm2_sc import phases
 
 def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12, rleak=1e10, vref=0.4, vin_amp=0.2, fin=375.0,
             comp_gain=30000.0, tg_scale=2.0, ota_scale2=1.0, cvcm=0.0, real_latch=0.0, lat_vos=0.0, a_end=0.44, b_end=0.47, p2_start=0.52,
-            nfac=0.0, sref=0.0, gboost=0.0, seed=1, ncyc=0, temp_k=300.0, mm_cs=0.0, mm_ota=0.0, mm_vref=0.0, cmfb=0.0, hold_cycles=1024, vin_levels=None, cmfb_w=0.0, cm_rs=5e6, cm_c=20e-15):
+            nfac=0.0, sref=0.0, gboost=0.0, seed=1, ncyc=0, temp_k=300.0, mm_cs=0.0, mm_ota=0.0, mm_vref=0.0, cmfb=0.0, hold_cycles=1024, vin_levels=None, cmfb_w=0.0, cm_rs=5e6, cm_c=20e-15, cm_vn=0.0, cm_vnc=0.0):
     T = 1.0/fclk; KB = 1.380649e-23
     def held(name, n1, n0, rms, sd):
         import numpy as _np
@@ -50,10 +50,17 @@ def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12
                 # Its trip point equals the vcm replica's, so the common mode settles at about vcm; for the differential signal the sense node is a virtual ground and the inverters only add their output conductance.
                 sc_c = cmfb_w/amp_core.WP; cmn = f"cm{i}"
                 s += f"Rcmp{i} out{i}p {cmn} {cm_rs}\nRcmn{i} out{i}n {cmn} {cm_rs}\nCcm{i} {cmn} 0 {cm_c}\n"
+                # 27 Dec noise stand-ins (ngspice transient has no MOS noise): cm_vnc = rms (V) of a noise voltage COMMON to both inverter gates of this integrator (the kT/C of the sense node is sqrt(kT/cm_c) = 0.45 mV at 20 fF),
+                # cm_vn = rms (V) of an independent noise voltage at EACH inverter gate (the inverter's input-referred noise); one Gaussian value per clock, held through the cycle, as kT/C elsewhere. They are sensitivity sources, not a noise model of the circuit.
+                if cm_vnc: s += held(f"nzcc{i}", f"nzcc{i}", "0", cm_vnc, 1000*int(seed)+40+i)
                 for sx in ('p', 'n'):
-                    o_ = f"out{i}{sx}"
-                    s += m(f"chp{i}{sx}",'p',f"cvp{i}{sx}",'0','vdda','vdda', amp_core.HDR_W*sc_c, 0.5) + m(f"cp{i}{sx}",'p',o_,cmn,f"cvp{i}{sx}",f"cvp{i}{sx}", amp_core.WP*sc_c, amp_core.L)
-                    s += m(f"cn{i}{sx}",'n',o_,cmn,f"cvn{i}{sx}",'0', amp_core.WN*sc_c, amp_core.L) + m(f"chn{i}{sx}",'n',f"cvn{i}{sx}",'vdda','0','0', amp_core.FTR_W*sc_c, 0.5)
+                    o_ = f"out{i}{sx}"; gn = cmn
+                    if cm_vn or cm_vnc:
+                        gn = f"cg{i}{sx}"
+                        if cm_vn: s += held(f"nzc{i}{sx}", f"nzc{i}{sx}", "0", cm_vn, 1000*int(seed)+50+2*i+(0 if sx == 'p' else 1))
+                        s += f"Bcg{i}{sx} {gn} 0 V = v({cmn})" + (f" + v(nzcc{i})" if cm_vnc else "") + (f" + v(nzc{i}{sx})" if cm_vn else "") + "\n"
+                    s += m(f"chp{i}{sx}",'p',f"cvp{i}{sx}",'0','vdda','vdda', amp_core.HDR_W*sc_c, 0.5) + m(f"cp{i}{sx}",'p',o_,gn,f"cvp{i}{sx}",f"cvp{i}{sx}", amp_core.WP*sc_c, amp_core.L)
+                    s += m(f"cn{i}{sx}",'n',o_,gn,f"cvn{i}{sx}",'0', amp_core.WN*sc_c, amp_core.L) + m(f"chn{i}{sx}",'n',f"cvn{i}{sx}",'vdda','0','0', amp_core.FTR_W*sc_c, 0.5)
             s += f"Cs{i}{sd} {t} {b} {cs*f}\nCi{i}{sd} {g} {out} {ci}\nRleak{i}{sd} {out} {g} {rleak}\n"
             s += tg(f"sin{i}{sd}", vin_node, b, "p1", "p1b") + tg(f"st1{i}{sd}", "vcm", t, "p1a", "p1ab")
             s += tg(f"sb2{i}{sd}", f"dac{sd}", b, "p2", "p2b") + tg(f"st2{i}{sd}", t, g, "p2", "p2b")
