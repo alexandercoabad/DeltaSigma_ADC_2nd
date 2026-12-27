@@ -12,7 +12,7 @@ from dsm2_sc import phases
 
 def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12, rleak=1e10, vref=0.4, vin_amp=0.2, fin=375.0,
             comp_gain=30000.0, tg_scale=2.0, ota_scale2=1.0, cvcm=0.0, real_latch=0.0, lat_vos=0.0, a_end=0.44, b_end=0.47, p2_start=0.52,
-            nfac=0.0, sref=0.0, gboost=0.0, seed=1, ncyc=0, temp_k=300.0, mm_cs=0.0, mm_ota=0.0, mm_vref=0.0, cmfb=0.0, hold_cycles=1024, vin_levels=None, cmfb_w=0.0, cm_rs=5e6, cm_c=20e-15, cm_vn=0.0, cm_vnc=0.0, ota_cs=0.0, cs_wp=40.0, cs_l=1.0, cs_ratio=8.0, ref_r=0.0, ref_w=10.0, ref_l=2.0):
+            nfac=0.0, sref=0.0, gboost=0.0, seed=1, ncyc=0, temp_k=300.0, mm_cs=0.0, mm_ota=0.0, mm_vref=0.0, cmfb=0.0, hold_cycles=1024, vin_levels=None, cmfb_w=0.0, cm_rs=5e6, cm_c=20e-15, cm_vn=0.0, cm_vnc=0.0, ota_cs=0.0, cs_wp=40.0, cs_l=1.0, cs_ratio=8.0, ref_r=0.0, pp_cc=0.0, ref_w=10.0, ref_l=2.0):
     T = 1.0/fclk; KB = 1.380649e-23
     def held(name, n1, n0, rms, sd):
         import numpy as _np
@@ -31,6 +31,9 @@ def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12
     def cs_cell(nm, out_, g_, sc_):
         """28 Dec: OTA of a NEW TOPOLOGY (ota_cs > 0): NMOS common-source driver (gate g_, source on ground, W = WN x sc_) loaded by a PMOS CURRENT-SOURCE (gate vbp, W = cs_wp x sc_, L = cs_l). The stack is Vds(N) + Vsd(P), not Vgs(N) + Vsg(P): it does not need the sum of the two thresholds inside the supply.
         The current is set by the mirror (ideal reference current, see below), not by the thresholds."""
+        if pp_cc:   # PUSH-PULL (pp_cc > 0, farads per unit scale): the PMOS gate follows the NMOS gate through a coupling capacitor and is biased by the mirror node vbp through a 10 GOhm leak, so the PMOS carries the MIRROR-SET current at DC and adds its gm to the NMOS gm for the signal (gain gm_n + alpha*gm_p, symmetric swing like the inverter) without needing Vgs(N) + Vsg(P) inside the supply.
+            gp = f"gp{nm}"
+            return m(f"cl{nm}",'p',out_,gp,'vdda','vdda', cs_wp*sc_, cs_l) + m(f"cd{nm}",'n',out_,g_,'0','0', amp_core.WN*sc_, amp_core.L) + f"Ccc{nm} {g_} {gp} {pp_cc*sc_}\nRgp{nm} {gp} vbp 1e10\n"
         return m(f"cl{nm}",'p',out_,'vbp','vdda','vdda', cs_wp*sc_, cs_l) + m(f"cd{nm}",'n',out_,g_,'0','0', amp_core.WN*sc_, amp_core.L)
     if ota_cs:
         # bias: diode-connected PMOS (1/cs_ratio of the load) fed by an IDEAL current sink of ota_cs/cs_ratio (a stand-in for a reference current; area and noise of the reference are not modelled)
