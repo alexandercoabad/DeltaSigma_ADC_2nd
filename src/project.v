@@ -37,7 +37,8 @@ module tt_um_cic3_decimator (
   wire        code_valid, sdo, fs;
   wire        p1a, p1ab, p1, p1b, p2, p2b, cc;
 
-  cic3_adc_out #(.LOG2R(LOG2R), .OUTW(OUTW)) u_dec (
+  // 28 Dec: pruned decimator with one shared comb subtractor (docs/CIC3_PRUNED.md); same ports as cic3_adc_out (rtl/cic3_adc_out.v, rtl/cic3.v are kept for reference and tests)
+  cic3p_adc_out #(.LOG2R(LOG2R), .OUTW(OUTW), .P3(1), .PC(4)) u_dec (
       .clk       (clk),
       .rst_n     (rst_n),
       .din       (ui_in[0]),

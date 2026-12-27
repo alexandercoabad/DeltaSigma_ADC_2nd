@@ -14,8 +14,7 @@ project:
 
   source_files:
     - "project.v"
-    - "cic3.v"
-    - "cic3_adc_out.v"
+    - "cic3p_adc_out.v"
     - "cic3_serial.v"
     - "clkgen_sc.v"
 

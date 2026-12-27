@@ -72,9 +72,12 @@ async def test_pins(dut):
     assert int(dut.uo_out.value) == 0, "SDO, FS and uo[7:2] are 0 after reset"
 
 
+TOL = 1   # 28 Dec: the decimator is Hogenauer-pruned (cic3p_adc_out, P3 = 1, PC = 4): codes differ from the full-width model by at most 1 LSB of 16 bits (docs/CIC3_PRUNED.md); with P3 = PC = 0 set TOL = 0 (bit-exact)
+
+
 @cocotb.test()
 async def test_against_model(dut):
-    """2nd-order delta-sigma bitstream of a sine: every 16-bit word received on SDO equals the model code"""
+    """2nd-order delta-sigma bitstream of a sine: every 16-bit word received on SDO is within TOL (pruning, 1 LSB) of the model code of the full-width decimator"""
     await start(dut)
     bits = dsm2_bits(R * 40)
     exp = [cic_model.code(w, LOG2R) for w in cic_model.cic(bits, LOG2R)]
@@ -84,7 +87,7 @@ async def test_against_model(dut):
     ok = False
     for a in range(5):
         m = min(len(seen) - a, len(exp)) - 3
-        ok = ok or (m > 12 and seen[a:a + m] == exp[:m])
+        ok = ok or (m > 12 and max(abs(x - y) for x, y in zip(seen[a:a + m], exp[:m])) <= TOL)
     assert ok, f"{seen[:8]} vs {exp[:8]}"
     assert max(seen[4:]) > 45000 and min(seen[4:]) < 21000, "the decimated sine should swing around mid-scale (32768)"
 
