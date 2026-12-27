@@ -12,7 +12,7 @@ from dsm2_sc import phases
 
 def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12, rleak=1e10, vref=0.4, vin_amp=0.2, fin=375.0,
             comp_gain=30000.0, tg_scale=2.0, ota_scale2=1.0, cvcm=0.0, real_latch=0.0, lat_vos=0.0, a_end=0.44, b_end=0.47, p2_start=0.52,
-            nfac=0.0, sref=0.0, gboost=0.0, seed=1, ncyc=0, temp_k=300.0, mm_cs=0.0, mm_ota=0.0, mm_vref=0.0, cmfb=0.0, hold_cycles=1024, vin_levels=None, cmfb_w=0.0, cm_rs=5e6, cm_c=20e-15, cm_vn=0.0, cm_vnc=0.0):
+            nfac=0.0, sref=0.0, gboost=0.0, seed=1, ncyc=0, temp_k=300.0, mm_cs=0.0, mm_ota=0.0, mm_vref=0.0, cmfb=0.0, hold_cycles=1024, vin_levels=None, cmfb_w=0.0, cm_rs=5e6, cm_c=20e-15, cm_vn=0.0, cm_vnc=0.0, ota_cs=0.0, cs_wp=40.0, cs_l=1.0, cs_ratio=8.0):
     T = 1.0/fclk; KB = 1.380649e-23
     def held(name, n1, n0, rms, sd):
         import numpy as _np
@@ -28,8 +28,18 @@ def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12
     s = f"Vdda vdda 0 {vdd}\n" + phases(T, vdd, a_end, b_end, p2_start, gboost)
     if cvcm: s += f"Cvcm vcm 0 {cvcm}\n"
     k = 4.0                                                      # vcm replica = 1/4 of the OTA
-    s += m("rhp",'p','rcp','0','vdda','vdda', amp_core.HDR_W/k, 0.5) + m("rp",'p','vcm','vcm','rcp','rcp', amp_core.WP/k, amp_core.L)
-    s += m("rn",'n','vcm','vcm','rcn','0', amp_core.WN/k, amp_core.L) + m("rhn",'n','rcn','vdda','0','0', amp_core.FTR_W/k, 0.5)
+    def cs_cell(nm, out_, g_, sc_):
+        """28 Dec: OTA of a NEW TOPOLOGY (ota_cs > 0): NMOS common-source driver (gate g_, source on ground, W = WN x sc_) loaded by a PMOS CURRENT-SOURCE (gate vbp, W = cs_wp x sc_, L = cs_l). The stack is Vds(N) + Vsd(P), not Vgs(N) + Vsg(P): it does not need the sum of the two thresholds inside the supply.
+        The current is set by the mirror (ideal reference current, see below), not by the thresholds."""
+        return m(f"cl{nm}",'p',out_,'vbp','vdda','vdda', cs_wp*sc_, cs_l) + m(f"cd{nm}",'n',out_,g_,'0','0', amp_core.WN*sc_, amp_core.L)
+    if ota_cs:
+        # bias: diode-connected PMOS (1/cs_ratio of the load) fed by an IDEAL current sink of ota_cs/cs_ratio (a stand-in for a reference current; area and noise of the reference are not modelled)
+        s += m("bpref",'p','vbp','vbp','vdda','vdda', cs_wp/cs_ratio, cs_l) + f"Ibp vbp 0 {ota_cs/cs_ratio:.6g}\n"
+        # vcm replica: 1/4 of the OTA (diode-connected NMOS, the same current density): vcm = the gate voltage at which the OTA stage carries its current
+        s += m("rlp",'p','vcm','vbp','vdda','vdda', cs_wp/k, cs_l) + m("rn",'n','vcm','vcm','0','0', amp_core.WN/k, amp_core.L)
+    else:
+        s += m("rhp",'p','rcp','0','vdda','vdda', amp_core.HDR_W/k, 0.5) + m("rp",'p','vcm','vcm','rcp','rcp', amp_core.WP/k, amp_core.L)
+        s += m("rn",'n','vcm','vcm','rcn','0', amp_core.WN/k, amp_core.L) + m("rhn",'n','rcn','vdda','0','0', amp_core.FTR_W/k, 0.5)
     vnr = " + v(nzr)" if sref else ""; vnrm = " - v(nzr)" if sref else ""
     if sref: s += held("nzr", "nzr", "0", sref, 1000*int(seed)+3)
     s += f"Bvrp vrp 0 V = v(vcm) + {vref}{vnr}\nBvrn vrn 0 V = v(vcm) - {vref}{vnrm}\n"
@@ -42,8 +52,10 @@ def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12
         for i, (cs, ci, vin_node, sc) in enumerate(((cs1, ci1, f'vin{sd}', 1.0), (cs2, ci2, f'out1{sd}', ota_scale2)), start=1):
             g, out, t, b = f"g{i}{sd}", f"out{i}{sd}", f"t{i}{sd}", f"b{i}{sd}"
             sc = sc*fo
-            s += m(f"hp{i}{sd}",'p',f"vcp{i}{sd}",'0','vdda','vdda', amp_core.HDR_W*sc, 0.5) + m(f"p{i}{sd}",'p',out,g,f"vcp{i}{sd}",f"vcp{i}{sd}", amp_core.WP*sc, amp_core.L)
-            s += m(f"n{i}{sd}",'n',out,g,f"vcn{i}{sd}",'0', amp_core.WN*sc, amp_core.L) + m(f"hn{i}{sd}",'n',f"vcn{i}{sd}",'vdda','0','0', amp_core.FTR_W*sc, 0.5)
+            if ota_cs: s += cs_cell(f"o{i}{sd}", out, g, sc)
+            else:
+                s += m(f"hp{i}{sd}",'p',f"vcp{i}{sd}",'0','vdda','vdda', amp_core.HDR_W*sc, 0.5) + m(f"p{i}{sd}",'p',out,g,f"vcp{i}{sd}",f"vcp{i}{sd}", amp_core.WP*sc, amp_core.L)
+                s += m(f"n{i}{sd}",'n',out,g,f"vcn{i}{sd}",'0', amp_core.WN*sc, amp_core.L) + m(f"hn{i}{sd}",'n',f"vcn{i}{sd}",'vdda','0','0', amp_core.FTR_W*sc, 0.5)
             if cmfb and sd == 'p':   # BEHAVIOURAL common-mode feedback (declared): current gm*(CM(out_p,out_n) - vcm) drained from BOTH outputs, so the loop's common mode is restored and the differential signal is untouched
                 s += f"Bcm{i}p out{i}p 0 I = {cmfb}*((v(out{i}p)+v(out{i}n))/2 - v(vcm))\nBcm{i}n out{i}n 0 I = {cmfb}*((v(out{i}p)+v(out{i}n))/2 - v(vcm))\n"
             if cmfb_w and sd == 'p':   # REAL common-mode feedback (circuit, not a stand-in): sense the output common mode with two cm_rs resistors, drive a self-biased inverter (a copy of the vcm replica geometry, width cmfb_w um) from the sensed node into EACH output.
@@ -59,8 +71,10 @@ def netlist(fclk=1.024e6, vdd=1.8, cs1=3.5e-12, ci1=10e-12, cs2=2e-12, ci2=4e-12
                         gn = f"cg{i}{sx}"
                         if cm_vn: s += held(f"nzc{i}{sx}", f"nzc{i}{sx}", "0", cm_vn, 1000*int(seed)+50+2*i+(0 if sx == 'p' else 1))
                         s += f"Bcg{i}{sx} {gn} 0 V = v({cmn})" + (f" + v(nzcc{i})" if cm_vnc else "") + (f" + v(nzc{i}{sx})" if cm_vn else "") + "\n"
-                    s += m(f"chp{i}{sx}",'p',f"cvp{i}{sx}",'0','vdda','vdda', amp_core.HDR_W*sc_c, 0.5) + m(f"cp{i}{sx}",'p',o_,gn,f"cvp{i}{sx}",f"cvp{i}{sx}", amp_core.WP*sc_c, amp_core.L)
-                    s += m(f"cn{i}{sx}",'n',o_,gn,f"cvn{i}{sx}",'0', amp_core.WN*sc_c, amp_core.L) + m(f"chn{i}{sx}",'n',f"cvn{i}{sx}",'vdda','0','0', amp_core.FTR_W*sc_c, 0.5)
+                    if ota_cs: s += cs_cell(f"c{i}{sx}", o_, gn, sc_c)
+                    else:
+                        s += m(f"chp{i}{sx}",'p',f"cvp{i}{sx}",'0','vdda','vdda', amp_core.HDR_W*sc_c, 0.5) + m(f"cp{i}{sx}",'p',o_,gn,f"cvp{i}{sx}",f"cvp{i}{sx}", amp_core.WP*sc_c, amp_core.L)
+                        s += m(f"cn{i}{sx}",'n',o_,gn,f"cvn{i}{sx}",'0', amp_core.WN*sc_c, amp_core.L) + m(f"chn{i}{sx}",'n',f"cvn{i}{sx}",'vdda','0','0', amp_core.FTR_W*sc_c, 0.5)
             s += f"Cs{i}{sd} {t} {b} {cs*f}\nCi{i}{sd} {g} {out} {ci}\nRleak{i}{sd} {out} {g} {rleak}\n"
             s += tg(f"sin{i}{sd}", vin_node, b, "p1", "p1b") + tg(f"st1{i}{sd}", "vcm", t, "p1a", "p1ab")
             s += tg(f"sb2{i}{sd}", f"dac{sd}", b, "p2", "p2b") + tg(f"st2{i}{sd}", t, g, "p2", "p2b")
