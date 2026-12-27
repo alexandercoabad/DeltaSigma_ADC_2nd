@@ -1,0 +1,99 @@
+name: dsm2-vmin
+# How low can the supply go at the cold slow corner? (27 Dec) The self-biased inverter cannot carry current when Vtn + |Vtp| is close to VDD. DC operating point of the vcm replica (sim/ota_replica_dc.py, current of one OTA, uA):
+#   VDD       1.62   1.66   1.70   1.74   1.80   1.98
+#   ss/-40     1.3    2.2    3.6    5.8   11.5   61.5
+#   ss/-20     2.7    4.3    6.7   10.3   18.9   79.8
+#   ss/0       5.0    7.6   11.4   16.7   28.4   98.7
+#   tt/-40     2.4    4.0    6.5   10.4   20.1   91.8
+# The current rises by a factor of 9 between 1.62 and 1.8 V, so the supply, not the device size, sets the cold current. A current-referenced header (the standard fix) cannot help either: at ss/-40, 1.62 V, a header forcing 10 uA
+# through the replica stack ends in triode with the stack carrying about nothing (OP: vcm 0.548 V, stack current < 1 uA), because Vgs(NMOS) + Vsg(PMOS) at that current exceeds VDD. So this workflow does not test a bias fix; it finds the supply
+# where the existing OTA works at -40 C, which is a specification (a minimum VDD at low temperature).
+# 13 jobs, N = 8192, tone bin 5 (625 Hz: HD2 and HD3 in the band), ss/-40 at 1.66, 1.70, 1.74, 1.80 V with 0.15 V and 0.25 V per side, plus ss/-40 at 1.62 V with 0.15 V, ss/-20 at 1.62 and 1.70 V, ss/0 at 1.62 V, tt/-40 at 1.62 V (0.25 V each).
+# Base design (WP 80 / WN 80, header 60 / footer 20, cmfb_w 20, cm_rs 1 MOhm). Reference: dsm2-lvt base at ss/-40 and 1.62 V, 0.25 V: strict 44.8 dB, output 54.0 dB, Idd 10 uA. Read: the output SNDR and HD3 against VDD, and where it reaches 74 dB at 0.25 V.
+on:
+  workflow_dispatch:
+    inputs:
+      cm_rs: {description: "CMFB sense resistor (ohm)", default: "1e6"}
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - {n: vmin_ssm40_v166_a15, c: ss, t: "-40", v: "1.66", a: "0.15", pl: "0", nl: "0", wp: "80", wn: "80", cw: "20"}
+          - {n: vmin_ssm40_v166_a25, c: ss, t: "-40", v: "1.66", a: "0.25", pl: "0", nl: "0", wp: "80", wn: "80", cw: "20"}
+          - {n: vmin_ssm40_v170_a15, c: ss, t: "-40", v: "1.7", a: "0.15", pl: "0", nl: "0", wp: "80", wn: "80", cw: "20"}
+          - {n: vmin_ssm40_v170_a25, c: ss, t: "-40", v: "1.7", a: "0.25", pl: "0", nl: "0", wp: "80", wn: "80", cw: "20"}
+          - {n: vmin_ssm40_v174_a15, c: ss, t: "-40", v: "1.74", a: "0.15", pl: "0", nl: "0", wp: "80", wn: "80", cw: "20"}
+          - {n: vmin_ssm40_v174_a25, c: ss, t: "-40", v: "1.74", a: "0.25", pl: "0", nl: "0", wp: "80", wn: "80", cw: "20"}
+          - {n: vmin_ssm40_v180_a15, c: ss, t: "-40", v: "1.8", a: "0.15", pl: "0", nl: "0", wp: "80", wn: "80", cw: "20"}
+          - {n: vmin_ssm40_v180_a25, c: ss, t: "-40", v: "1.8", a: "0.25", pl: "0", nl: "0", wp: "80", wn: "80", cw: "20"}
+          - {n: vmin_ssm40_v162_a15, c: ss, t: "-40", v: "1.62", a: "0.15", pl: "0", nl: "0", wp: "80", wn: "80", cw: "20"}
+          - {n: vmin_ssm20_v162_a25, c: ss, t: "-20", v: "1.62", a: "0.25", pl: "0", nl: "0", wp: "80", wn: "80", cw: "20"}
+          - {n: vmin_ssm20_v170_a25, c: ss, t: "-20", v: "1.7", a: "0.25", pl: "0", nl: "0", wp: "80", wn: "80", cw: "20"}
+          - {n: vmin_ss0_v162_a25, c: ss, t: "0", v: "1.62", a: "0.25", pl: "0", nl: "0", wp: "80", wn: "80", cw: "20"}
+          - {n: vmin_ttm40_v162_a25, c: tt, t: "-40", v: "1.62", a: "0.25", pl: "0", nl: "0", wp: "80", wn: "80", cw: "20"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: ${{ matrix.pt.wp }}
+          OTA_WN: ${{ matrix.pt.wn }}
+          OTA_L: "1.0"
+          OTA_HDR: "60"
+          OTA_FTR: "20"
+          OTA_PLVT: ${{ matrix.pt.pl }}
+          OTA_NLVT: ${{ matrix.pt.nl }}
+        run: |
+          mkdir -p out
+          ( while true; do date +%T; free -m | sed -n 2p; sleep 300; done > out/resources.log 2>&1 & )
+          python3 sim/run_dsm2_fd.py ${{ matrix.pt.c }} 8192 5 out/${{ matrix.pt.n }}.json osr=256 temp=${{ matrix.pt.t }} vdd=${{ matrix.pt.v }} cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=${{ matrix.pt.a }} nfac=2 sref=100e-6 seed=1 cmfb_w=${{ matrix.pt.cw }} cm_rs=${{ inputs.cm_rs }} 2>&1 | tee out/log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "vmin-${{ matrix.pt.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: vmin-*
+          merge-multiple: true
+          path: raw
+      - run: |
+          ls raw | wc -l
+          python3 sim/hd2tab.py raw | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: output SNDR after the CIC3
+        run: |
+          python3 sim/cic3_eval.py "raw/*_bits.npy" 2>&1 | tee -a summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: harmonics and swing
+        run: |
+          python3 - <<'P' | tee -a summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os, numpy as np
+          print("\n### HD2 / HD3 (tone bin 5), swing and current\n\n| run | in-band strict SNDR (dB) | HD2 (dBc) | HD3 (dBc) | Idd (uA) | vcm (V) | out1 min / max (V) | out2 min / max (V) |\n|---|---|---|---|---|---|---|---|")
+          for jf in sorted(glob.glob("raw/*.json")):
+              r = json.load(open(jf)); bf = jf[:-5] + "_bits.npy"; n = os.path.basename(jf)[:-5]
+              if r.get("SIM_ABORTED") or not os.path.exists(bf): print(f"| {n} | aborted | | | | | | |"); continue
+              b = np.load(bf).astype(float); N = len(b); M = int(r["M"]); nb = int(r["band_bins"]); w = np.hanning(N+1)[:-1]
+              P = np.abs(np.fft.rfft((b-(b*w).sum()/w.sum())*w))**2; P[0] = 0
+              sig = P[M-1:M+2].sum(); ks = [k for k in range(1, nb+1) if not (M-1 <= k <= M+1)]
+              h2 = P[2*M-1:2*M+2].sum(); h3 = P[3*M-1:3*M+2].sum()
+              print(f"| {n} | {10*np.log10(sig/P[ks].sum()):.1f} | {10*np.log10(h2/sig):.1f} | {10*np.log10(h3/sig):.1f} | {r['Idd_uA_mean']:.0f} | {r['vcm']:.3f} | {r['out1_min']:.2f} / {r['out1_max']:.2f} | {r['out2_min']:.2f} / {r['out2_max']:.2f} |")
+          P
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vmin-ALL-RAW
+          path: raw/
+          compression-level: 6
+      - uses: actions/upload-artifact@v4
+        with: {name: vmin-summary, path: summary.md}
