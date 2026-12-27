@@ -1,6 +1,6 @@
 # A common-source OTA with a current-source load for the differential loop (27-28 Dec 2026)
 
-**Result: negative.** The stage current is now constant (180 to 200 uA at every corner) but the decimated output is 32 to 72 dB in all 14 N = 8192 runs, below the inverter loop's 81 to 88 dB at the warm corners and still below 74 dB at ss/-40. This stage is not the fix. See 'Results' below.
+**Result: negative.** The stage current is now constant (180 to 200 uA at every corner) but the decimated output is 32 to 72 dB in all 14 N = 8192 runs, below the inverter loop's 81 to 88 dB at the warm corners and still below 74 dB at ss/-40. This stage is not the fix. See 'Results' below. **Closed 27 Dec: this configuration is dropped; work continues with the push-pull stage (`docs/PP_OTA.md`).** The real resistor reference (dsm2-cs2, N = 8192) gave the same results as the ideal sink (`docs/CS_OTA_REFERENCE.md`), so the reference is not the cause.
 
 ## Why
 The self-biased inverter needs Vgs(N) + Vsg(P) of its current inside the supply, so at ss/-40 and 1.62 V one OTA carries 1.3 uA (`docs/OTA_BIAS_DC.md`) and the loop has a third harmonic (`docs/CIC3_OUTPUT_FINDING.md`). dsm2-vmin showed the inverter loop works at ss/-40 only above about 1.71 V for 83 % of full scale (output SNDR at 0.25 V per side: 61.5 dB at 1.66 V, 71.9 at 1.70, 81.3 at 1.74, 86.7 at 1.80). Header width and low-threshold cores did not help. A topology whose current does not depend on the two thresholds is the remaining circuit-level option.
@@ -52,10 +52,10 @@ Inverter-OTA reference (same tone and amplitude, dsm2-lvt base): tt/125 87.2, tt
 5. Smaller input helps: 0.15 V gives -58 dBc (output 67.4 dB), 0.28 V gives -25 dBc.
 
 ## Quick transient check (dsm2-cs3: N = 1024, no noise, ideal sink and 230 kOhm resistor reference, 5 corners; results/hd2/cs3/)
-N = 1024 includes the start-up and is a screen only; the in-band SNDR column is not comparable with N = 8192. All 10 runs are alive. out1 and out2 go below ground (-0.05 to -0.31 V) at tt/27, tt/125, ss/125, ff/125 with either reference; at ss/-40 they stay at 0.30 to 1.14 V. Supply current: ideal 190 to 201 uA, resistor 153 (ss/-40) to 251 (ff/125) uA. HD3 is -31 to -35 dBc in all ten runs. The resistor reference changes the loop little; no N = 8192 run with it exists (`dsm2-cs2` was not run, and is not worth running on this result).
+N = 1024 includes the start-up and is a screen only; the in-band SNDR column is not comparable with N = 8192. All 10 runs are alive. out1 and out2 go below ground (-0.05 to -0.31 V) at tt/27, tt/125, ss/125, ff/125 with either reference; at ss/-40 they stay at 0.30 to 1.14 V. Supply current: ideal 190 to 201 uA, resistor 153 (ss/-40) to 251 (ff/125) uA. HD3 is -31 to -35 dBc in all ten runs. The resistor reference changes the loop little; the N = 8192 run with it (`dsm2-cs2`) came later and agrees with the ideal sink (`dsm2-cs2` was run later: same results at N = 8192, see `CS_OTA_REFERENCE.md`).
 
 ## Not shown
 Why the common mode is lost at warm corners (no test of a stronger CMFB or of a different replica for this stage). Why more current worsens HD3 at ss/-40. Noise of the stage and of any reference, area, mismatch. Static-curve gains in this file (89 to 105) and in `CS_OTA_REFERENCE.md` (136 to 173) disagree for nominal sizes; the run conditions of the first table were not recorded.
 
 ## Next
-A push-pull stage whose current is set by a mirror (NMOS and PMOS gates driven together through coupling capacitors), or the inverter OTA with a higher minimum supply at cold (`dsm2-vmin`: about 1.71 V for 83 % of full scale at ss/-40). Nothing of this has been simulated.
+The push-pull stage with a mirror-set current (`docs/PP_OTA.md`, workflow `dsm2-pp`). Fallback: the inverter OTA with a higher minimum supply at cold (`dsm2-vmin`: about 1.71 V for 83 % of full scale at ss/-40).
