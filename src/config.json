@@ -13,7 +13,7 @@
 
   "//": "PL_TARGET_DENSITY_PCT - You can increase this if Global Placement fails with error GPL-0302.",
   "//": "Users have reported that values up to 80 worked well for them.",
-  "PL_TARGET_DENSITY_PCT": 60,
+  "PL_TARGET_DENSITY_PCT": 70,
 
   "//": "CLOCK_PERIOD - Increase this in case you are getting setup time violations.",
   "//": "250 ns: the clock generator (ui_in[1] -> p1a ... cc) is timed as a combinational input-to-output path (up to about 100 ns at ss); the decimator is meant to run at 4.096 MHz (244 ns), so 250 ns also constrains it to that.",
