@@ -19,12 +19,16 @@ RES_W = 5.73                          # xhigh_po wide resistor model (same famil
 LPC = [0.0, 1e-12, 4e-12, 16e-12]     # Cf bank (across Rf) -> 4 settings (LP)
 HPC = [None, 10e-12, 30e-12, 50e-12] # Cc bank: None = off, external cap on CEXT
 GAIN_TARGETS_DB = [11.5, 13.5, 15.5, 17.5, 19.5, 21.5, 23.5, 25.5]   # 8 codes, 2 dB steps
+import re as _re
+_CORE_RE = _re.compile(r'^(rp|rn|p[12][pn]|n[12][pn]|cp[12][pn]|cn[12][pn])$')
+OTA_PLVT = int(_os.environ.get('OTA_PLVT', 0)); OTA_NLVT = int(_os.environ.get('OTA_NLVT', 0))
 def split(W,wmax=16.0):
     n=int(np.ceil(W/wmax-1e-9)); return W/n, n
 def mos(name,kind,d,g,s_,b,W,l,wmax=16.0):
     """emit parallel copies (this PDK model ignores mult)"""
     w,n=split(W,wmax); mod='nfet' if kind=='n' else 'pfet'
-    return ''.join(f"X{name}_{i} {d} {g} {s_} {b} sky130_fd_pr__{mod}_{DEV} w={w:.4f} l={l} nf=1\n" for i in range(n))
+    sfx = DEV + ('_lvt' if _CORE_RE.match(name) and ((kind == 'p' and OTA_PLVT) or (kind == 'n' and OTA_NLVT)) else '')   # 27 Dec: OTA_PLVT / OTA_NLVT = 1 puts the CORE inverter devices (OTA, vcm replica, CMFB inverters; not headers, switches or latch) on the low-threshold models
+    return ''.join(f"X{name}_{i} {d} {g} {s_} {b} sky130_fd_pr__{mod}_{sfx} w={w:.4f} l={l} nf=1\n" for i in range(n))
 def rl(R): return R/2000.0*RES_W     # resistor length in um for res_xhigh_po_5p73 (2 kohm/sq nominal)
 IDEAL_RES=False   # noise runs: sky130 poly-R model has no thermal noise in ngspice -> use ideal R
 def res(name,a,b,R):

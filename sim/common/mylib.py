@@ -16,4 +16,4 @@ def lib(corner, rc=None):
 .include "{R}/cells/pfet_01v8/sky130_fd_pr__pfet_01v8__mismatch.corner.spice"
 .include "{R}/cells/nfet_g5v0d10v5/sky130_fd_pr__nfet_g5v0d10v5__mismatch.corner.spice"
 .include "{R}/cells/pfet_g5v0d10v5/sky130_fd_pr__pfet_g5v0d10v5__mismatch.corner.spice"
-"""
+""" + ("".join(f'.include "{R}/cells/{d}/sky130_fd_pr__{d}__{c}.corner.spice"\n.include "{R}/cells/{d}/sky130_fd_pr__{d}__mismatch.corner.spice"\n' for d in ("nfet_01v8_lvt", "pfet_01v8_lvt")) if (os.environ.get("OTA_PLVT") == "1" or os.environ.get("OTA_NLVT") == "1") else "")   # 27 Dec: low-threshold core models, only when asked for

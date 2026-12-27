@@ -27,6 +27,7 @@ for att, L in enumerate(LADDER, start=1):
     body = netl + f"""
 .options {opt}
 .control
+save v(q) v(out1p) v(out1n) v(out2p) v(out2n) v(vcm) v(dacp) v(h) i(Vdda)
 tran {T/L['dtdiv']:.6g} {ncyc*T:.6g} 0 {T/L['dtdiv']:.6g}
 wrdata OUT v(q) v(out1p) v(out1n) v(out2p) v(out2n) v(vcm) v(dacp) v(h) i(Vdda)
 .endc
