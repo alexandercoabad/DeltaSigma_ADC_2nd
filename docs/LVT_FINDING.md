@@ -20,3 +20,15 @@
 
 ## Where this leaves the ss/-40 corner
 Not fixed. What is established: header/footer width does nothing (dsm2-spur2); low-threshold core devices as used here do not work (this run). What is not yet tried: a current-referenced bias (header and footer set as current sources from a mirror instead of tied to the rails, so that the quiescent current is set, not the threshold), a smaller amplitude, or accepting ss/-40 as a corner where the target is met only at about half scale (0.15 V per side gave 84 to 89 dB in band but 76.5 to 77 dB at the output because of HD3 at 2.6 kHz).
+
+## Why a current-referenced header would not work either (27 Dec, DC operating point)
+A header pfet whose gate comes from a mirror (an ideal 10 uA reference) in the vcm replica stack, ss/-40, 1.62 V: the mirror gate sits at 0.43 V (header fully on), the header goes to zero Vds (source 1.618 V of 1.62 V) and the stack carries well below 1 uA (vcm 0.548 V, the same as without the mirror). The stack is series header - PMOS - NMOS - footer with both core gates at vcm, so it needs Vgs(NMOS) + Vsg(PMOS) of the carried current inside VDD; at ss/-40 that sum is about equal to 1.62 V already near 1 uA. A current source in the header cannot add headroom. The static current of one OTA against the supply (sim/ota_replica_dc.py):
+
+| VDD | 1.62 | 1.66 | 1.70 | 1.74 | 1.80 | 1.98 |
+|---|---|---|---|---|---|---|
+| ss/-40 | 1.3 | 2.2 | 3.6 | 5.8 | 11.5 | 61.5 |
+| ss/-20 | 2.7 | 4.3 | 6.7 | 10.3 | 18.9 | 79.8 |
+| ss/0 | 5.0 | 7.6 | 11.4 | 16.7 | 28.4 | 98.7 |
+| tt/-40 | 2.4 | 4.0 | 6.5 | 10.4 | 20.1 | 91.8 |
+
+(uA per OTA.) The current changes 9 times between 1.62 and 1.8 V at ss/-40. `dsm2-vmin` runs the loop at ss/-40 for 1.62 to 1.8 V to find the supply where the cold corner works.
