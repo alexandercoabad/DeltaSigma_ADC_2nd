@@ -7,7 +7,7 @@ project:
   language:     "Verilog"
   clock_hz:     1024000       # 1.024 MHz: bitstream clock (OSR 256, 2 kHz band, 4 kS/s); 2.048 MHz (4 kHz band) is a later test
 
-  tiles: "1x1"             # 28 Dec: pruned decimator (docs/CIC3_PRUNED.md), about 8,260 um2 of cells + clock generator 890 um2 = about 9,150 um2 after synthesis, about 55 % of a 1x1 core (about 16,500 um2); needs PL_TARGET_DENSITY_PCT 70 in src/config.json. NOT yet hardened: if the GDS run fails (GPL-0302, routing or hold), raise the density to 75 to 80 or go back to "1x2" (the full-width version needed 1x2). The analog tile it goes into is 2x2; see docs/CIC3_NOTES.md
+  tiles: "1x2"             # 1x1 was tried on 28 Dec with the pruned decimator (about 9,150 um2 of cells after synthesis) and failed to harden: GPL-0302 (target density 0.70 too low), then 129 hold buffers (+9.5 %) and DPL-0036 detailed placement failed. 1x2 is the size that closes; see docs/CIC3_PRUNED.md. The analog tile it goes into is 2x2; see docs/CIC3_NOTES.md
 
   # Used as a macro inside the analog tile the name does not have to be unique; for a stand-alone shuttle submission make it unique, e.g. tt_um_<user>_cic3_decimator (then update test/tb.v too)
   top_module:  "tt_um_cic3_decimator"
