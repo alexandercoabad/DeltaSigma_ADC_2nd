@@ -33,26 +33,16 @@ module tt_um_cic3_decimator (
   localparam LOG2R = 8;   // decimation ratio R = 2**LOG2R: 8 -> R = 256 (OSR 256, intended), 9 -> R = 512 (OSR 512); see docs/CIC3_NOTES.md
   localparam OUTW  = 16;
 
-  wire [OUTW-1:0] code;
-  wire        code_valid, sdo, fs;
+  wire        sdo, fs;
   wire        p1a, p1ab, p1, p1b, p2, p2b, cc;
 
-  // 28 Dec: pruned decimator with one shared comb subtractor (docs/CIC3_PRUNED.md); same ports as cic3_adc_out (rtl/cic3_adc_out.v, rtl/cic3.v are kept for reference and tests)
-  cic3p_adc_out #(.LOG2R(LOG2R), .OUTW(OUTW), .P3(1), .PC(4)) u_dec (
-      .clk       (clk),
-      .rst_n     (rst_n),
-      .din       (ui_in[0]),
-      .code      (code),
-      .code_valid(code_valid)
-  );
-
-  cic3_serial #(.OUTW(OUTW)) u_ser (
-      .clk       (clk),
-      .rst_n     (rst_n),
-      .code      (code),
-      .code_valid(code_valid),
-      .sdo       (sdo),
-      .fs        (fs)
+  // 28 Dec: decimator and serializer in one module (docs/CIC3_1X1.md): the word is sent straight from the comb result register
+  cic3q_ser #(.LOG2R(LOG2R), .OUTW(OUTW), .P3(1), .PC(4)) u_dec (
+      .clk   (clk),
+      .rst_n (rst_n),
+      .din   (ui_in[0]),
+      .sdo   (sdo),
+      .fs    (fs)
   );
 
   clkgen_sc u_clkgen (

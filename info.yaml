@@ -7,15 +7,14 @@ project:
   language:     "Verilog"
   clock_hz:     1024000       # 1.024 MHz: bitstream clock (OSR 256, 2 kHz band, 4 kS/s); 2.048 MHz (4 kHz band) is a later test
 
-  tiles: "1x2"             # 1x1 was tried on 28 Dec with the pruned decimator (about 9,150 um2 of cells after synthesis) and failed to harden: GPL-0302 (target density 0.70 too low), then 129 hold buffers (+9.5 %) and DPL-0036 detailed placement failed. 1x2 is the size that closes; see docs/CIC3_PRUNED.md. The analog tile it goes into is 2x2; see docs/CIC3_NOTES.md
+  tiles: "1x1"             # 28 Dec: decimator and serializer merged, ripple-carry adders (docs/CIC3_1X1.md); about 8,200 um2 of cells in my synthesis model (default flow about 4 % higher) plus the clock generator 720 um2. NOT yet hardened. If it fails, see the fallback list in docs/CIC3_1X1.md; last resort "1x2" (known to pass)
 
   # Used as a macro inside the analog tile the name does not have to be unique; for a stand-alone shuttle submission make it unique, e.g. tt_um_<user>_cic3_decimator (then update test/tb.v too)
   top_module:  "tt_um_cic3_decimator"
 
   source_files:
     - "project.v"
-    - "cic3p_adc_out.v"
-    - "cic3_serial.v"
+    - "cic3q_ser.v"
     - "clkgen_sc.v"
 
 pinout:
