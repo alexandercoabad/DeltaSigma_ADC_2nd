@@ -1,0 +1,91 @@
+name: dsm2-pp
+# 27 Dec: PUSH-PULL OTA with a MIRROR-SET current (sim/dsm2_fd.py, ota_cs = current per OTA, pp_cc = coupling capacitor per unit scale).
+# Why: the common-source stage with a fixed PMOS load (dsm2-cs: 32 to 72 dB output at all 14 points) lost the integrator-2 common mode to the low rail at the warm corners and had HD3 -31 dBc at ss/-40 that grew with current.
+# Stage: NMOS driver (gate = summing node) + PMOS whose gate follows the NMOS gate through a coupling capacitor pp_cc and is biased at the mirror node vbp through a 10 GOhm leak. The PMOS carries the mirror-set current at DC (not Vgs(N) + Vsg(P) inside the supply)
+# and adds its gm to the NMOS gm for the signal: small-signal gain at 1 kHz with 3 pF: 183 to 226 (the current-source load: 126 to 160), supply current 38 to 42 uA at the five corners checked (static AC check, sim/pp_ac.py). The CMFB stages use the same cell (cmfb_w scales them).
+# Reference: the IDEAL current sink as in dsm2-cs (ref_r = 0); the resistor reference changed the loop little in dsm2-cs3. Same conditions as dsm2-cs so the tables compare directly: N = 8192, 0.25 V per side, bin 5, kT/C + 100 uV reference noise, cm_rs 1 MOhm, cmfb_w 20, one seed.
+# 12 jobs: A) ss/-40, ss/0, ss/125, tt/27, tt/125, tt/-40, ff/-40, ff/125. B) ss/-40: 0.15 V, bin 7, pp_cc 1.5 pF, pp_cc 6 pF.
+# Read the OUTPUT SNDR against the 74 dB line and the HD3 column; also out1/out2 min (the CS version went below ground at the warm corners) and Idd.
+# Reference, dsm2-cs (current-source load) output SNDR: ff/-40 71.9, tt/27 68.4, tt/125 64.3, ss/125 62.6, ss/-40 40.3. Inverter loop: tt/125 87.2, ss/125 87.9, ff/125 84.8, ss/-40 54.0.
+on:
+  workflow_dispatch:
+    inputs:
+      cmfb_w: {description: "CMFB stage width (um)", default: "20"}
+      cm_rs: {description: "CMFB sense resistor (ohm)", default: "1e6"}
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - {n: pp_ssm40, c: ss, t: "-40", v: "1.62", m: "5", a: "0.25", cc: "3e-12"}
+          - {n: pp_ss0, c: ss, t: "0", v: "1.62", m: "5", a: "0.25", cc: "3e-12"}
+          - {n: pp_ss125, c: ss, t: "125", v: "1.62", m: "5", a: "0.25", cc: "3e-12"}
+          - {n: pp_tt27, c: tt, t: "27", v: "1.8", m: "5", a: "0.25", cc: "3e-12"}
+          - {n: pp_tt125, c: tt, t: "125", v: "1.8", m: "5", a: "0.25", cc: "3e-12"}
+          - {n: pp_ttm40, c: tt, t: "-40", v: "1.8", m: "5", a: "0.25", cc: "3e-12"}
+          - {n: pp_ffm40, c: ff, t: "-40", v: "1.98", m: "5", a: "0.25", cc: "3e-12"}
+          - {n: pp_ff125, c: ff, t: "125", v: "1.98", m: "5", a: "0.25", cc: "3e-12"}
+          - {n: pp_ssm40_a15, c: ss, t: "-40", v: "1.62", m: "5", a: "0.15", cc: "3e-12"}
+          - {n: pp_ssm40_b7, c: ss, t: "-40", v: "1.62", m: "7", a: "0.25", cc: "3e-12"}
+          - {n: pp_ssm40_c15, c: ss, t: "-40", v: "1.62", m: "5", a: "0.25", cc: "1.5e-12"}
+          - {n: pp_ssm40_c60, c: ss, t: "-40", v: "1.62", m: "5", a: "0.25", cc: "6e-12"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: "80"
+          OTA_WN: "80"
+          OTA_L: "1.0"
+        run: |
+          mkdir -p out
+          ( while true; do date +%T; free -m | sed -n 2p; df -h . | tail -1; sleep 300; done > out/resources.log 2>&1 & )
+          timeout 18000 python3 sim/run_dsm2_fd.py ${{ matrix.pt.c }} 8192 ${{ matrix.pt.m }} out/${{ matrix.pt.n }}.json osr=256 temp=${{ matrix.pt.t }} vdd=${{ matrix.pt.v }} cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=${{ matrix.pt.a }} nfac=2 sref=100e-6 seed=1 cmfb_w=${{ inputs.cmfb_w }} cm_rs=${{ inputs.cm_rs }} ota_cs=40e-6 pp_cc=${{ matrix.pt.cc }} cs_wp=40 cs_l=1.0 2>&1 | tee out/log.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "pp-${{ matrix.pt.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pp-*
+          merge-multiple: true
+          path: raw
+      - run: |
+          ls raw | wc -l
+          python3 sim/hd2tab.py raw | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: output SNDR after the CIC3
+        run: python3 sim/cic3_eval.py "raw/*_bits.npy" 2>&1 | tee -a summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: HD2 / HD3
+        run: |
+          python3 - <<'P' | tee -a summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os, numpy as np
+          print("\n### HD2 / HD3, swing and current\n\n| run | in-band strict SNDR (dB) | HD2 (dBc) | HD3 (dBc) | Idd (uA) | vcm (V) | out1 min / max (V) | out2 min / max (V) |\n|---|---|---|---|---|---|---|---|")
+          for jf in sorted(glob.glob("raw/*.json")):
+              r = json.load(open(jf)); bf = jf[:-5] + "_bits.npy"; n = os.path.basename(jf)[:-5]
+              if r.get("SIM_ABORTED") or not os.path.exists(bf): print(f"| {n} | aborted | | | | | | |"); continue
+              b = np.load(bf).astype(float); N = len(b); M = int(r["M"]); nb = int(r["band_bins"]); w = np.hanning(N+1)[:-1]
+              P = np.abs(np.fft.rfft((b-(b*w).sum()/w.sum())*w))**2; P[0] = 0
+              sig = P[M-1:M+2].sum(); h = lambda k: 10*np.log10(P[k-1:k+2].sum()/sig)
+              ks = [k for k in range(1, nb+1) if not (M-1 <= k <= M+1)]
+              print(f"| {n} | {10*np.log10(sig/P[ks].sum()):.1f} | {h(2*M):.1f} | {h(3*M):.1f} | {r.get('Idd_uA_mean',0):.0f} | {r.get('vcm',0):.3f} | {r.get('out1_min',0):.2f} / {r.get('out1_max',0):.2f} | {r.get('out2_min',0):.2f} / {r.get('out2_max',0):.2f} |")
+          P
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pp-ALL-RAW
+          path: raw/
+          compression-level: 6
+      - uses: actions/upload-artifact@v4
+        with: {name: pp-summary, path: summary.md}
