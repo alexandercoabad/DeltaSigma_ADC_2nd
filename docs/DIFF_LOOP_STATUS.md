@@ -19,7 +19,7 @@ One page for the 2nd-order differential loop with the transistor CMFB (sim/dsm2_
 - **Met in simulation** at tt/125, ss/125, ff/125 and tt/-40 at 1.8 V (output 84.8 to 90 dB up to 83 to 90 % of full scale), and at ss/-40 for **VDD of at least 1.74 V** (dsm2-vmin: 81.3 dB at 83 % of full scale, 86.4 dB at 0.15 V; 74 dB is crossed at about 1.71 V).
 - **Not met at 1.62 V** at ss/-40 (54 to 65 dB at 83 %, 66.7 dB at 0.15 V), nor at ss/0 (66.6 dB), tt/-40 (68.8 dB) or ss/-20 (60.0 dB) at 0.25 V. ss/125 passes at 1.62 V (87.9 dB).
 - **Decision (27 Dec): specify a minimum supply of 1.74 V at low temperature.** The cause is the OTA current (1.3 uA per OTA at ss/-40 and 1.62 V, 9 times more at 1.8 V), which a supply minimum avoids; header width and low-threshold cores did not fix it.
-- **Not mapped:** the temperature above which 1.62 V works (between 0 and 125 C), so the specification is stated as 1.74 V "at low temperature". A circuit alternative (a common-source OTA with a current-source load, `docs/CS_OTA_FINDING.md`) was built and simulated at N = 8192: negative, see below.
+- **Mapped (dsm2-tmin):** 1.62 V works from about 0 C (half scale) and 27 C (83 %); the specification stays 1.74 V "at low temperature". A circuit alternative (a common-source OTA with a current-source load, `docs/CS_OTA_FINDING.md`) was built and simulated at N = 8192: negative, see below.
 - Everything is simulation; single seeds; no device noise of the OTA, no device-level mismatch, no layout.
 
 ## Runner losses
@@ -28,4 +28,4 @@ Jobs that died or were not delivered: fd4 (three), fd5 (three), dsm2-cic (all jo
 ## Other OTA topologies and related work (27 Dec)
 - Common-source OTA (PMOS current-source load): decimated output 32 to 75 dB in 28 runs, only ff/-40 passes: negative. Push-pull OTA: 39 to 70 dB, 199 to 353 uA: negative. 5T OTA of tt-vco-adc: static screen only, in-loop run failed for an unfound reason: inconclusive (`docs/OTA5T_SCREEN.md`).
 - tt-vco-adc (Z. Zhang, arXiv:2612.18739) is cited in the paper; see `docs/RELATED_WORK.md`.
-- Open: temperature map for a 12-bit claim at -20 C / -30 C at 1.62 V (`dsm2-tmin`, not run).
+- **Temperature map at 1.62 V (27 Dec, 12 runs):** 12 bits holds from 0 C (half scale) and at 27 C (83 %); fails for ss at -20 C (73.0/66.4 dB) and -30 C (69.8/57.0 dB). Supply 1.70 V restores -30 C (76.1 dB). See `docs/TMIN_FINDING.md`.
