@@ -1,0 +1,62 @@
+name: dsm2-fd5b
+# The three jobs of dsm2-fd5 that gave no files (again; dsm2-fd4 lost fd4_w20_rs5e5 and fd4_mmcs3 the same way): fd5_rs5e5 (500 kohm sense resistors), fd5_mmcs3 (Cs of the n side 3 % larger, 5 Mohm) and fd5_mmcs3_rs1e6.
+# All other fd5 jobs, with other settings, completed, so these three fail for a reason tied to the setting or to memory. sim/run_dsm2_fd.py now saves only the nine vectors that are written out (the bit stream is identical, peak memory 927 -> 175 MB at 392 clocks).
+# Each job now writes out/log.txt and out/resources.log (free memory every 5 min) so that, if it dies again, the cause can be read from the artifact.
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - {n: fd5_mmcs3_rs1e6, l: "1.0", c: tt, t: "125", v: "1.8", m: "7", s: run_dsm2_fd.py, x: "cmfb_w=20 cm_rs=1e6 mm_cs=0.03"}
+          - {n: fd5_rs5e5, l: "1.0", c: tt, t: "125", v: "1.8", m: "7", s: run_dsm2_fd.py, x: "cmfb_w=20 cm_rs=5e5"}
+          - {n: fd5_mmcs3, l: "1.0", c: tt, t: "125", v: "1.8", m: "7", s: run_dsm2_fd.py, x: "cmfb_w=20 cm_rs=5e6 mm_cs=0.03"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: "80"
+          OTA_WN: "80"
+          OTA_L: ${{ matrix.pt.l }}
+          OTA_HDR: "60"
+          OTA_FTR: "20"
+        run: |
+          mkdir -p out
+          ( while true; do date +%T; free -m | sed -n 2p; sleep 300; done > out/resources.log 2>&1 & )
+          python3 sim/${{ matrix.pt.s }} ${{ matrix.pt.c }} 8192 ${{ matrix.pt.m }} out/${{ matrix.pt.n }}.json osr=256 temp=${{ matrix.pt.t }} vdd=${{ matrix.pt.v }} cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.15 nfac=2 sref=100e-6 seed=1 ${{ matrix.pt.x }} 2>&1 | tee out/log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "fd5-${{ matrix.pt.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - name: download every job's files into one folder
+        uses: actions/download-artifact@v4
+        with:
+          pattern: fd5-*
+          merge-multiple: true
+          path: raw
+      - run: |
+          ls raw | wc -l
+          python3 sim/hd2tab.py raw | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      # all raw files of all jobs (json, bit streams, spectra, waveforms, logs) as ONE artifact: download it once and it is a single zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fd5-ALL-RAW
+          path: raw/
+          compression-level: 6
+      - uses: actions/upload-artifact@v4
+        with: {name: fd5-summary, path: summary.md}

@@ -1,0 +1,111 @@
+name: dsm2-lvt
+# Fix for the cold-corner distortion (HD3 of the differential loop at ss/-40; 27 Dec). What the 27 Dec spur runs and a DC check showed:
+#  - dsm2-spur2: widening the OTA header/footer (OTA_HDR/OTA_FTR 120/40 and 240/80 against 60/20) changes NOTHING at ss/-40: Idd 11, 11, 11 uA and HD3 -58.7, -58.6, -58.7 dBc re the tone (the same at 0.25 V: -46.3, -46.3). At tt/125 it adds 11 % current (898 against 809 uA).
+#  - sim/ota_replica_dc.py (ngspice operating point of the vcm replica, 4 x = one OTA, docs/OTA_BIAS_DC.md): at ss/-40 and 1.62 V one OTA draws only 1.3 uA at vcm 0.55 V; header 240/80 leaves it at 1.3; WP 240 gives 2.4; WP 240 / WN 160 gives 3.4; L 0.5 gives 2.4.
+#    The OTA current across corners spans 1.3 uA (ss/-40) to 326 uA (ff/125), a factor of 250. The core PMOS (|Vth| high when cold and slow, W/L equal to the NMOS) is the bottleneck, not the header.
+#  - With LOW-THRESHOLD core devices (sky130_fd_pr__pfet_01v8_lvt, nfet_01v8_lvt; OTA_PLVT / OTA_NLVT = 1 in sim/common/amp_core.py, core inverter, vcm replica and CMFB inverters only, not headers, switches or latch) the same operating point gives
+#    P-lvt 10 / N-lvt 10: 29 uA at ss/-40, 60 at ss/125, 112 at tt/125 (against 147 uA at tt/125 today); P-lvt 20 / N-lvt 20: 57, 116, 211 uA. The spread shrinks from 250x to about 4-6x. Static numbers only: gain, linearity and settling must come from the loop runs below.
+# Variants (OTA core L 1.0 um; the CMFB inverter width is scaled with the OTA, cmfb_w / WP = 0.25 as in fd4):
+#   base  WP 80 / WN 80 normal-threshold (reference, the design of fd4)        A  P-lvt 10 / N-lvt 10, cmfb_w 2.5       B  P-lvt 20 / N-lvt 20, cmfb_w 5       C  P-lvt 20 / N 80 (normal NMOS), cmfb_w 5
+# Corners at 0.25 V (83 % of full scale, the amplitude where HD3 hurt): ss/-40 (1.62 V), tt/125, ss/125 (1.62 V), tt/-40, ff/125 (1.98 V, the power corner); plus A and B at ss/-40 with 0.15 V. 22 jobs, each about 1 h.
+# Tone bin 5 (625 Hz, N = 8192), so that HD2 (1250 Hz) AND HD3 (1875 Hz) fall INSIDE the 2 kHz band and the in-band strict SNDR counts them; the collect job also prints the decimated 16-bit output SNDR and HD2 / HD3 in dBc.
+# Read: (1) Idd at each corner (the spread, and the hot-corner cost against base); (2) strict SNDR and the output SNDR at ss/-40 against base (base ss/-40 0.25 V was 64.7 dB at the output with bin 7); (3) whether any corner got worse (ff/125, tt/125);
+# (4) HD2 / HD3. Not covered: noise of the LVT devices (the sim has kT/C and reference noise only), mismatch, the OTA gain/swing change (the vcm moves from 0.55-0.67 V to 0.66-0.8 V: check the out1/out2 swing columns), leakage of LVT devices at 125 C (the sim current includes it).
+# New in this repo state: sim/run_dsm2_fd.py now has a `save` line, so ngspice keeps only the nine vectors that are written out. The bit stream is identical (checked at 136 and 392 clocks) and the peak memory fell from 927 MB to 175 MB at 392 clocks; the earlier runs
+# that died at N = 16384 (exit 143, no resources.log) were most likely out of memory (resources.log of dsm2-spur2 showed 9.8 of 15.7 GB used at N = 4096).
+on:
+  workflow_dispatch:
+    inputs:
+      cm_rs: {description: "CMFB sense resistor (ohm); 1e6 was as good as 5e6 in dsm2-fd5", default: "1e6"}
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - {n: lvt_base_ssm40_a25, c: ss, t: "-40", v: "1.62", a: "0.25", pl: "0", nl: "0", wp: "80", wn: "80", cw: "20"}
+          - {n: lvt_base_tt125_a25, c: tt, t: "125", v: "1.8", a: "0.25", pl: "0", nl: "0", wp: "80", wn: "80", cw: "20"}
+          - {n: lvt_base_ss125_a25, c: ss, t: "125", v: "1.62", a: "0.25", pl: "0", nl: "0", wp: "80", wn: "80", cw: "20"}
+          - {n: lvt_base_ttm40_a25, c: tt, t: "-40", v: "1.8", a: "0.25", pl: "0", nl: "0", wp: "80", wn: "80", cw: "20"}
+          - {n: lvt_base_ff125_a25, c: ff, t: "125", v: "1.98", a: "0.25", pl: "0", nl: "0", wp: "80", wn: "80", cw: "20"}
+          - {n: lvt_A_ssm40_a25, c: ss, t: "-40", v: "1.62", a: "0.25", pl: "1", nl: "1", wp: "10", wn: "10", cw: "2.5"}
+          - {n: lvt_A_tt125_a25, c: tt, t: "125", v: "1.8", a: "0.25", pl: "1", nl: "1", wp: "10", wn: "10", cw: "2.5"}
+          - {n: lvt_A_ss125_a25, c: ss, t: "125", v: "1.62", a: "0.25", pl: "1", nl: "1", wp: "10", wn: "10", cw: "2.5"}
+          - {n: lvt_A_ttm40_a25, c: tt, t: "-40", v: "1.8", a: "0.25", pl: "1", nl: "1", wp: "10", wn: "10", cw: "2.5"}
+          - {n: lvt_A_ff125_a25, c: ff, t: "125", v: "1.98", a: "0.25", pl: "1", nl: "1", wp: "10", wn: "10", cw: "2.5"}
+          - {n: lvt_B_ssm40_a25, c: ss, t: "-40", v: "1.62", a: "0.25", pl: "1", nl: "1", wp: "20", wn: "20", cw: "5"}
+          - {n: lvt_B_tt125_a25, c: tt, t: "125", v: "1.8", a: "0.25", pl: "1", nl: "1", wp: "20", wn: "20", cw: "5"}
+          - {n: lvt_B_ss125_a25, c: ss, t: "125", v: "1.62", a: "0.25", pl: "1", nl: "1", wp: "20", wn: "20", cw: "5"}
+          - {n: lvt_B_ttm40_a25, c: tt, t: "-40", v: "1.8", a: "0.25", pl: "1", nl: "1", wp: "20", wn: "20", cw: "5"}
+          - {n: lvt_B_ff125_a25, c: ff, t: "125", v: "1.98", a: "0.25", pl: "1", nl: "1", wp: "20", wn: "20", cw: "5"}
+          - {n: lvt_C_ssm40_a25, c: ss, t: "-40", v: "1.62", a: "0.25", pl: "1", nl: "0", wp: "20", wn: "80", cw: "5"}
+          - {n: lvt_C_tt125_a25, c: tt, t: "125", v: "1.8", a: "0.25", pl: "1", nl: "0", wp: "20", wn: "80", cw: "5"}
+          - {n: lvt_C_ss125_a25, c: ss, t: "125", v: "1.62", a: "0.25", pl: "1", nl: "0", wp: "20", wn: "80", cw: "5"}
+          - {n: lvt_C_ttm40_a25, c: tt, t: "-40", v: "1.8", a: "0.25", pl: "1", nl: "0", wp: "20", wn: "80", cw: "5"}
+          - {n: lvt_C_ff125_a25, c: ff, t: "125", v: "1.98", a: "0.25", pl: "1", nl: "0", wp: "20", wn: "80", cw: "5"}
+          - {n: lvt_A_ssm40_a15, c: ss, t: "-40", v: "1.62", a: "0.15", pl: "1", nl: "1", wp: "10", wn: "10", cw: "2.5"}
+          - {n: lvt_B_ssm40_a15, c: ss, t: "-40", v: "1.62", a: "0.15", pl: "1", nl: "1", wp: "20", wn: "20", cw: "5"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: ${{ matrix.pt.wp }}
+          OTA_WN: ${{ matrix.pt.wn }}
+          OTA_L: "1.0"
+          OTA_HDR: "60"
+          OTA_FTR: "20"
+          OTA_PLVT: ${{ matrix.pt.pl }}
+          OTA_NLVT: ${{ matrix.pt.nl }}
+        run: |
+          mkdir -p out
+          ( while true; do date +%T; free -m | sed -n 2p; sleep 300; done > out/resources.log 2>&1 & )
+          python3 sim/run_dsm2_fd.py ${{ matrix.pt.c }} 8192 5 out/${{ matrix.pt.n }}.json osr=256 temp=${{ matrix.pt.t }} vdd=${{ matrix.pt.v }} cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=${{ matrix.pt.a }} nfac=2 sref=100e-6 seed=1 cmfb_w=${{ matrix.pt.cw }} cm_rs=${{ inputs.cm_rs }} 2>&1 | tee out/log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "lvt-${{ matrix.pt.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lvt-*
+          merge-multiple: true
+          path: raw
+      - run: |
+          ls raw | wc -l
+          python3 sim/hd2tab.py raw | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: output SNDR after the CIC3
+        run: |
+          python3 sim/cic3_eval.py "raw/*_bits.npy" 2>&1 | tee -a summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: harmonics and swing
+        run: |
+          python3 - <<'P' | tee -a summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os, numpy as np
+          print("\n### HD2 / HD3 (tone bin 5), swing and current\n\n| run | in-band strict SNDR (dB) | HD2 (dBc) | HD3 (dBc) | Idd (uA) | vcm (V) | out1 min / max (V) | out2 min / max (V) |\n|---|---|---|---|---|---|---|---|")
+          for jf in sorted(glob.glob("raw/*.json")):
+              r = json.load(open(jf)); bf = jf[:-5] + "_bits.npy"; n = os.path.basename(jf)[:-5]
+              if r.get("SIM_ABORTED") or not os.path.exists(bf): print(f"| {n} | aborted | | | | | | |"); continue
+              b = np.load(bf).astype(float); N = len(b); M = int(r["M"]); nb = int(r["band_bins"]); w = np.hanning(N+1)[:-1]
+              P = np.abs(np.fft.rfft((b-(b*w).sum()/w.sum())*w))**2; P[0] = 0
+              sig = P[M-1:M+2].sum(); ks = [k for k in range(1, nb+1) if not (M-1 <= k <= M+1)]
+              h2 = P[2*M-1:2*M+2].sum(); h3 = P[3*M-1:3*M+2].sum()
+              print(f"| {n} | {10*np.log10(sig/P[ks].sum()):.1f} | {10*np.log10(h2/sig):.1f} | {10*np.log10(h3/sig):.1f} | {r['Idd_uA_mean']:.0f} | {r['vcm']:.3f} | {r['out1_min']:.2f} / {r['out1_max']:.2f} | {r['out2_min']:.2f} / {r['out2_max']:.2f} |")
+          P
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lvt-ALL-RAW
+          path: raw/
+          compression-level: 6
+      - uses: actions/upload-artifact@v4
+        with: {name: lvt-summary, path: summary.md}
