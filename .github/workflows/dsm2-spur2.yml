@@ -1,0 +1,92 @@
+name: dsm2-spur2
+# Re-run of the five jobs of dsm2-spur (27 Dec) that were killed (exit 143 / "runner lost communication"), plus two controls. dsm2-spur showed that the 2625 Hz spur at ss/-40 is the THIRD HARMONIC of the 875 Hz tone
+# (zero input: no spur; tone moved to 1375 Hz: spur moves; amplitude 0.15 -> 0.25 V: HD3 -59 -> -44.6 dBc, decimated output SNDR 64.7 dB), and that it grows as the OTA current falls (ss/0 28 uA -69 dBc, ss/-20 17 uA -64, ss/-40 11 uA -59;
+# ss/-40 at 1.8 V, 69 uA: -84 dBc). The open question is whether more OTA current (OTA_HDR/OTA_FTR widths, default 60/20 um) removes it, and what that costs at tt/125.
+# Changes against dsm2-spur, because the high-current and long jobs were the ones that died:
+#   - N = 4096 clocks (half the time), tone bin 3 = 750 Hz, so its HD3 is at 2250 Hz (band bins 8, 250 Hz per bin; the spur window now starts right at the band edge).
+#   - the run is wrapped in `timeout 2400` and its console output is saved (out/log.txt) with a memory/disk log (out/resources.log), so that if a job is cut off the files are still uploaded and the cause can be read.
+# Jobs (ss/-40 at 1.62 V unless stated): base (60/20, 0.15 V), base_a25 (60/20, 0.25 V), h120, h240 (0.15 V), h120_a25 (0.25 V), tt125_h120 (tt/125, 0.15 V), ttm40_a25 (tt/-40, 60/20, 0.25 V).
+# Read: HD3 (dBc) and decimated output SNDR of h120/h240 against base, at both amplitudes; the Idd column; the tt/125 current of tt125_h120 against about 800 uA at 60/20.
+# Single runs at N = 4096 (about 16 output samples): differences of 3 dB are noise; HD3 moving by 10 dB is not.
+on:
+  workflow_dispatch:
+    inputs:
+      cmfb_w: {description: "CMFB inverter width (um)", default: "20"}
+      cm_rs: {description: "CMFB sense resistor (ohm)", default: "5e6"}
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - {n: sp2_base,     c: ss, t: "-40", v: "1.62", m: "3", a: "0.15", hdr: "60",  ftr: "20"}
+          - {n: sp2_base_a25, c: ss, t: "-40", v: "1.62", m: "3", a: "0.25", hdr: "60",  ftr: "20"}
+          - {n: sp2_h120,     c: ss, t: "-40", v: "1.62", m: "3", a: "0.15", hdr: "120", ftr: "40"}
+          - {n: sp2_h240,     c: ss, t: "-40", v: "1.62", m: "3", a: "0.15", hdr: "240", ftr: "80"}
+          - {n: sp2_h120_a25, c: ss, t: "-40", v: "1.62", m: "3", a: "0.25", hdr: "120", ftr: "40"}
+          - {n: sp2_tt125_h120, c: tt, t: "125", v: "1.8", m: "3", a: "0.15", hdr: "120", ftr: "40"}
+          - {n: sp2_ttm40_a25, c: tt, t: "-40", v: "1.8",  m: "3", a: "0.25", hdr: "60",  ftr: "20"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: "80"
+          OTA_WN: "80"
+          OTA_L: "1.0"
+          OTA_HDR: ${{ matrix.pt.hdr }}
+          OTA_FTR: ${{ matrix.pt.ftr }}
+        run: |
+          mkdir -p out
+          ( while true; do date +%T; free -m | sed -n 2p; df -h . | tail -1; sleep 120; done > out/resources.log 2>&1 & )
+          timeout 2400 python3 sim/run_dsm2_fd.py ${{ matrix.pt.c }} 4096 ${{ matrix.pt.m }} out/${{ matrix.pt.n }}.json osr=256 temp=${{ matrix.pt.t }} vdd=${{ matrix.pt.v }} cvcm=50e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=${{ matrix.pt.a }} nfac=2 sref=100e-6 seed=1 cmfb_w=${{ inputs.cmfb_w }} cm_rs=${{ inputs.cm_rs }} 2>&1 | tee out/log.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "sp2-${{ matrix.pt.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sp2-*
+          merge-multiple: true
+          path: raw
+      - run: |
+          ls raw | wc -l
+          python3 sim/hd2tab.py raw | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: output SNDR after the CIC3 
+        run: |
+          python3 sim/cic3_eval.py "raw/*_bits.npy" 2>&1 | tee -a summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: spur table
+        run: |
+          python3 - <<'P' | tee -a summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os, numpy as np
+          print("\n### Largest bin between the band edge and 4 kHz\n\n| run | in-band strict SNDR (dB) | bin (Hz) | dBc re measured tone | dB re ideal half-scale tone | 2-4 kHz noise re ideal half-scale tone (dB) | 0-2 kHz noise re ideal half-scale tone (dB) |\n|---|---|---|---|---|---|---|")
+          for jf in sorted(glob.glob("raw/*.json")):
+              r = json.load(open(jf)); bf = jf[:-5] + "_bits.npy"; n = os.path.basename(jf)[:-5]
+              if r.get("SIM_ABORTED") or not os.path.exists(bf): print(f"| {n} | aborted | | | | | |"); continue
+              b = np.load(bf).astype(float); N = len(b); M = int(r["M"]); nb = int(r["band_bins"]); w = np.hanning(N+1)[:-1]
+              P = np.abs(np.fft.rfft((b-(b*w).sum()/w.sum())*w))**2; P[0] = 0
+              sig = P[M-1:M+2].sum(); ref = 1.5*(0.5*w.sum()/2)**2      # ideal tone of half the full scale (amplitude 0.5 of the bit stream) in a 3-bin window
+              ks = [k for k in range(1, nb+1) if not (M-1 <= k <= M+1)]
+              df = r["fclk"]/N; k1 = int(4000/df); kk = np.arange(nb+1, k1); j = kk[np.argmax(P[kk])]
+              n24 = P[nb+1:k1].sum()
+              print(f"| {n} | {10*np.log10(sig/P[ks].sum()):.1f} | {j*df:.0f} | {10*np.log10(P[j]/sig):.1f} | {10*np.log10(P[j]/ref):.1f} | {10*np.log10(n24/ref):.1f} | {10*np.log10(P[ks].sum()/ref):.1f} |")
+          P
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sp2-ALL-RAW
+          path: raw/
+          compression-level: 6
+      - uses: actions/upload-artifact@v4
+        with: {name: sp2-summary, path: summary.md}
