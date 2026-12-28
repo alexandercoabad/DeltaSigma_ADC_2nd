@@ -1,0 +1,12 @@
+VAPWR: 423 nodes in 1 components (423 connected to the pin node); pin node at x=308.0 y=5.0 um
+  vcm_replica     24/24 terminals connected  R_eff pin->block    114.3 ohm   x    61 uA =    7.0 mV
+  comp_compact    30/30 terminals connected  R_eff pin->block     84.8 ohm   x     6 uA =    0.5 mV
+  clkgen          64/64 terminals connected  R_eff pin->block     80.7 ohm   x    51 uA =    4.1 mV
+  ota_core        70/70 terminals connected  R_eff pin->block     98.5 ohm   x   243 uA =   23.9 mV
+  cap_array      no VAPWR terminals inside the block box
+VGND: 609 nodes in 2 components (607 connected to the pin node); pin node at x=296.0 y=5.0 um
+  vcm_replica     16/16 terminals connected  R_eff pin->block    132.7 ohm   x    61 uA =    8.1 mV
+  comp_compact    20/20 terminals connected  R_eff pin->block     92.0 ohm   x     6 uA =    0.6 mV
+  clkgen          47/47 terminals connected  R_eff pin->block     83.5 ohm   x    51 uA =    4.3 mV
+  ota_core        45/45 terminals connected  R_eff pin->block     49.6 ohm   x   243 uA =   12.1 mV
+  cap_array      no VGND terminals inside the block box

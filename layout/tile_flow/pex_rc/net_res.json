@@ -1,0 +1,362 @@
+{
+ "VAPWR": {
+  "terminals": 276,
+  "worst_R_ohm": 6072.4,
+  "between": [
+   "VAPWR.t134",
+   "VAPWR.t114"
+  ],
+  "sum_of_all_resistors_ohm": 1764298.0
+ },
+ "VGND": {
+  "terminals": 175,
+  "worst_R_ohm": 2006.6,
+  "between": [
+   "VGND.t64",
+   "VGND.t55"
+  ],
+  "sum_of_all_resistors_ohm": 40334351.0
+ },
+ "uio_out[2]": {
+  "terminals": 0,
+  "worst_R_ohm": 0,
+  "between": [
+   null,
+   null
+  ],
+  "sum_of_all_resistors_ohm": 77.0
+ },
+ "uio_out[6]": {
+  "terminals": 0,
+  "worst_R_ohm": 0,
+  "between": [
+   null,
+   null
+  ],
+  "sum_of_all_resistors_ohm": 0.0
+ },
+ "uio_out[5]": {
+  "terminals": 0,
+  "worst_R_ohm": 0,
+  "between": [
+   null,
+   null
+  ],
+  "sum_of_all_resistors_ohm": 0.0
+ },
+ "uio_out[4]": {
+  "terminals": 0,
+  "worst_R_ohm": 0,
+  "between": [
+   null,
+   null
+  ],
+  "sum_of_all_resistors_ohm": 0.0
+ },
+ "uio_out[3]": {
+  "terminals": 0,
+  "worst_R_ohm": 0,
+  "between": [
+   null,
+   null
+  ],
+  "sum_of_all_resistors_ohm": 0.0
+ },
+ "uio_out[7]": {
+  "terminals": 0,
+  "worst_R_ohm": 0,
+  "between": [
+   null,
+   null
+  ],
+  "sum_of_all_resistors_ohm": 5.0
+ },
+ "cap_array_0.cs_b": {
+  "terminals": 9,
+  "worst_R_ohm": 288.0,
+  "between": [
+   "cap_array_0.cs_b.t4",
+   "cap_array_0.cs_b.t8"
+  ],
+  "sum_of_all_resistors_ohm": 1265.0
+ },
+ "cap_array_0.cs_t": {
+  "terminals": 9,
+  "worst_R_ohm": 283.2,
+  "between": [
+   "cap_array_0.cs_t.t1",
+   "cap_array_0.cs_t.t6"
+  ],
+  "sum_of_all_resistors_ohm": 1049.0
+ },
+ "clkgen_0.p1": {
+  "terminals": 9,
+  "worst_R_ohm": 1830.0,
+  "between": [
+   "clkgen_0.p1.t5",
+   "clkgen_0.p1.t6"
+  ],
+  "sum_of_all_resistors_ohm": 8722.0
+ },
+ "clkgen_0.p1a": {
+  "terminals": 13,
+  "worst_R_ohm": 1833.0,
+  "between": [
+   "clkgen_0.p1a.t10",
+   "clkgen_0.p1a.t8"
+  ],
+  "sum_of_all_resistors_ohm": 202265.0
+ },
+ "clkgen_0.p1ab": {
+  "terminals": 6,
+  "worst_R_ohm": 908.3,
+  "between": [
+   "clkgen_0.p1ab.t3",
+   "clkgen_0.p1ab.t5"
+  ],
+  "sum_of_all_resistors_ohm": 4744.0
+ },
+ "clkgen_0.p1b": {
+  "terminals": 6,
+  "worst_R_ohm": 941.2,
+  "between": [
+   "clkgen_0.p1b.t3",
+   "clkgen_0.p1b.t5"
+  ],
+  "sum_of_all_resistors_ohm": 4406.0
+ },
+ "clkgen_0.p2": {
+  "terminals": 10,
+  "worst_R_ohm": 1580.8,
+  "between": [
+   "clkgen_0.p2.t3",
+   "clkgen_0.p2.t4"
+  ],
+  "sum_of_all_resistors_ohm": 7356.0
+ },
+ "clkgen_0.p2b": {
+  "terminals": 9,
+  "worst_R_ohm": 877.0,
+  "between": [
+   "clkgen_0.p2b.t3",
+   "clkgen_0.p2b.t4"
+  ],
+  "sum_of_all_resistors_ohm": 9177.0
+ },
+ "clkgen_0.p_a1.G": {
+  "terminals": 3,
+  "worst_R_ohm": 843.0,
+  "between": [
+   "clkgen_0.p_a1.G.t1",
+   "clkgen_0.p_a1.G.t2"
+  ],
+  "sum_of_all_resistors_ohm": 843.0
+ },
+ "clkgen_0.p_a2.G0": {
+  "terminals": 5,
+  "worst_R_ohm": 1597.5,
+  "between": [
+   "clkgen_0.p_a2.G0.t3",
+   "clkgen_0.p_a2.G0.t4"
+  ],
+  "sum_of_all_resistors_ohm": 2238.0
+ },
+ "clkgen_0.p_b1.G": {
+  "terminals": 4,
+  "worst_R_ohm": 1219.8,
+  "between": [
+   "clkgen_0.p_b1.G.t2",
+   "clkgen_0.p_b1.G.t3"
+  ],
+  "sum_of_all_resistors_ohm": 45772.0
+ },
+ "clkgen_0.p_b2.G0": {
+  "terminals": 5,
+  "worst_R_ohm": 1587.3,
+  "between": [
+   "clkgen_0.p_b2.G0.t3",
+   "clkgen_0.p_b2.G0.t4"
+  ],
+  "sum_of_all_resistors_ohm": 104925.0
+ },
+ "clkgen_0.p_cb.G": {
+  "terminals": 5,
+  "worst_R_ohm": 1192.3,
+  "between": [
+   "clkgen_0.p_cb.G.t3",
+   "clkgen_0.p_cb.G.t4"
+  ],
+  "sum_of_all_resistors_ohm": 1254.0
+ },
+ "clkgen_0.p_ck.D": {
+  "terminals": 4,
+  "worst_R_ohm": 1110.0,
+  "between": [
+   "clkgen_0.p_ck.D.t2",
+   "clkgen_0.p_ck.D.t3"
+  ],
+  "sum_of_all_resistors_ohm": 44171.0
+ },
+ "clkgen_0.p_e2.G0": {
+  "terminals": 5,
+  "worst_R_ohm": 1595.8,
+  "between": [
+   "clkgen_0.p_e2.G0.t3",
+   "clkgen_0.p_e2.G0.t4"
+  ],
+  "sum_of_all_resistors_ohm": 2236.0
+ },
+ "comp_compact_0.clk": {
+  "terminals": 7,
+  "worst_R_ohm": 903.4,
+  "between": [
+   "comp_compact_0.clk.t4",
+   "comp_compact_0.clk.t5"
+  ],
+  "sum_of_all_resistors_ohm": 91137.0
+ },
+ "comp_compact_0.p_b1.G0": {
+  "terminals": 8,
+  "worst_R_ohm": 1589.8,
+  "between": [
+   "comp_compact_0.p_b1.G0.t6",
+   "comp_compact_0.p_b1.G0.t7"
+  ],
+  "sum_of_all_resistors_ohm": 3325.0
+ },
+ "comp_compact_0.p_b2.G0": {
+  "terminals": 8,
+  "worst_R_ohm": 1583.4,
+  "between": [
+   "comp_compact_0.p_b2.G0.t5",
+   "comp_compact_0.p_b2.G0.t6"
+  ],
+  "sum_of_all_resistors_ohm": 3334.0
+ },
+ "comp_compact_0.p_cs1.G0": {
+  "terminals": 4,
+  "worst_R_ohm": 664.8,
+  "between": [
+   "comp_compact_0.p_cs1.G0.t2",
+   "comp_compact_0.p_cs1.G0.t3"
+  ],
+  "sum_of_all_resistors_ohm": 991.0
+ },
+ "comp_compact_0.p_cs2.G0": {
+  "terminals": 4,
+  "worst_R_ohm": 664.2,
+  "between": [
+   "comp_compact_0.p_cs2.G0.t2",
+   "comp_compact_0.p_cs2.G0.t3"
+  ],
+  "sum_of_all_resistors_ohm": 16675.0
+ },
+ "comp_compact_0.p_x.D0": {
+  "terminals": 7,
+  "worst_R_ohm": 995.7,
+  "between": [
+   "comp_compact_0.p_x.D0.t3",
+   "comp_compact_0.p_x.D0.t4"
+  ],
+  "sum_of_all_resistors_ohm": 5105.0
+ },
+ "comp_compact_0.p_x.G0": {
+  "terminals": 7,
+  "worst_R_ohm": 996.3,
+  "between": [
+   "comp_compact_0.p_x.G0.t3",
+   "comp_compact_0.p_x.G0.t4"
+  ],
+  "sum_of_all_resistors_ohm": 44148.0
+ },
+ "comp_compact_0.q": {
+  "terminals": 7,
+  "worst_R_ohm": 879.4,
+  "between": [
+   "comp_compact_0.q.t5",
+   "comp_compact_0.q.t6"
+  ],
+  "sum_of_all_resistors_ohm": 5148.0
+ },
+ "comp_compact_0.qb": {
+  "terminals": 7,
+  "worst_R_ohm": 819.1,
+  "between": [
+   "comp_compact_0.qb.t4",
+   "comp_compact_0.qb.t5"
+  ],
+  "sum_of_all_resistors_ohm": 5245.0
+ },
+ "ota_core_0.g": {
+  "terminals": 46,
+  "worst_R_ohm": 331.2,
+  "between": [
+   "ota_core_0.g.t1",
+   "ota_core_0.g.t41"
+  ],
+  "sum_of_all_resistors_ohm": 478849.0
+ },
+ "ota_core_0.hp.D30": {
+  "terminals": 124,
+  "worst_R_ohm": 7655.1,
+  "between": [
+   "ota_core_0.hp.D30.t110",
+   "ota_core_0.hp.D30.t114"
+  ],
+  "sum_of_all_resistors_ohm": 1227381.0
+ },
+ "ota_core_0.mn.S1": {
+  "terminals": 28,
+  "worst_R_ohm": 185.2,
+  "between": [
+   "ota_core_0.mn.S1.t0",
+   "ota_core_0.mn.S1.t19"
+  ],
+  "sum_of_all_resistors_ohm": 1443.0
+ },
+ "ua[2]": {
+  "terminals": 4,
+  "worst_R_ohm": 192.2,
+  "between": [
+   "ua[2].t0",
+   "ua[2].t1"
+  ],
+  "sum_of_all_resistors_ohm": 740.0
+ },
+ "ua[3]": {
+  "terminals": 12,
+  "worst_R_ohm": 1259.8,
+  "between": [
+   "ua[3].t2",
+   "ua[3].t11"
+  ],
+  "sum_of_all_resistors_ohm": 28291.0
+ },
+ "ua[4]": {
+  "terminals": 4,
+  "worst_R_ohm": 1298.4,
+  "between": [
+   "ua[4].t1",
+   "ua[4].t3"
+  ],
+  "sum_of_all_resistors_ohm": 50504.0
+ },
+ "ua[5]": {
+  "terminals": 45,
+  "worst_R_ohm": 879.4,
+  "between": [
+   "ua[5].t38",
+   "ua[5].t48"
+  ],
+  "sum_of_all_resistors_ohm": 13160.0
+ },
+ "vcm_replica_0.hp.D0": {
+  "terminals": 20,
+  "worst_R_ohm": 1474.8,
+  "between": [
+   "vcm_replica_0.hp.D0.t11",
+   "vcm_replica_0.hp.D0.t16"
+  ],
+  "sum_of_all_resistors_ohm": 125525.0
+ }
+}
