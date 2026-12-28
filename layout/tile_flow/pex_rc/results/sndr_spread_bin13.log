@@ -1,0 +1,31 @@
+Traceback (most recent call last):
+  File "/home/claude/rcrun/tb_top_sndr.py", line 29, in <module>
+    r, bits = run(kind, c, temp, vdd, N, fin_bin=int(os.environ.get('FINBIN', '7'))); print(json.dumps(r))
+              ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/rcrun/tb_top_sndr.py", line 23, in run
+    a, so = simlib.run(b, corner, temp, tag='sndr', timeout=20000); check_complete(a, so, ncyc, T); t = a[:, 0]; q = a[:, 1]
+                                                                    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/claude/rcrun/tb_top_sndr.py", line 9, in check_complete
+    if a[-1, 0] < ncyc*T*0.999: raise RuntimeError('ngspice stopped early at %.4g of %.4g s:\n%s' % (a[-1, 0], ncyc*T, so[-600:]))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: ngspice stopped early at 4.737e-05 of 0.004063 s:
+ce value :  4.73657e-05
+ Reference value :  4.73657e-05
+ Reference value :  4.73657e-05
+ Reference value :  4.73657e-05
+ Reference value :  4.73657e-05
+ Reference value :  4.73657e-05
+ Reference value :  4.73657e-05
+ Reference value :  4.73657e-05
+ Reference value :  4.73657e-05
+ Reference value :  4.73657e-05
+ Reference value :  4.73657e-05
+ Reference value :  4.73657e-05
+ Reference value :  4.73657e-05
+ Reference value :  4.73657e-05
+ Reference value :  4.73657e-05
+ Reference value :  4.73657e-05
+ Reference value :  4.73657e-05
+ Reference value :  4.73657e-05
+ Reference value :  4.73657e-05
+

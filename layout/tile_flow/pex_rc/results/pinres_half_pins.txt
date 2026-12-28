@@ -1,0 +1,8 @@
+ua[0]: no resistor network in extresist output (single-terminal net)
+ua[1]: no resistor network in extresist output (single-terminal net)
+ua[2]: pin -> 4 terminals, 118.0 .. 219.0 ohm (farthest ua[2].t1)
+ua[3]: pin -> 12 terminals, 18.2 .. 1062.3 ohm (farthest ua[3].t11)
+ua[4]: pin -> 4 terminals, 334.6 .. 825.2 ohm (farthest ua[4].t3)
+ua[5]: pin -> 25 terminals, 62.8 .. 695.9 ohm (farthest ua[5].t28)
+ua[6]: no resistor network in extresist output (single-terminal net)
+ua[7]: no resistor network in extresist output (single-terminal net)
