@@ -8,7 +8,14 @@ An open-source study and Tiny Tapeout tile for a **second-order, single-bit, swi
 
 **What is simulation only:** the analog modulator (two integrators on a self-biased inverter OTA, transmission-gate switches, replica common mode, one-bit DAC, StrongARM latch), single-ended and pseudo-differential. Single-ended analog cells have been laid out and checked (DRC, LVS) but not assembled or extracted; nothing has been measured on silicon.
 
-## Where it stands (27 December 2026)
+## Papers (28 December 2026)
+The results are split into two papers for SMACD 2027 (4 pages each):
+- **Paper 1, 1.8 V** (`paper/paper1_1v8.tex`, `.pdf`): the second-order loop on the inverter OTA, the second harmonic and its removal by a differential loop with transistor CMFB, the decimated output, and the minimum supply of 1.74 V at low temperature.
+- **Paper 2, 3.3 V** (`paper/paper2_3v3.tex`, `.pdf`): the same topology with thick-oxide devices at 2.97 to 3.63 V. Decimated output 84.3 to 89.5 dB at nine corners, 12-bit level in simulation, before layout, extraction and silicon (`docs/V33_RESULTS.md`, `docs/V33_STABILITY.md`).
+- Older `paper/paper_2nd.*` is the combined version and is superseded by the two above.
+- Datasheet of the tile: `docs/info.md`. History: `docs/Project_History_DeltaSigma_ADC.docx`.
+
+## Where it stands (27 December 2026; the 3.3 V and later results are in the table below and in the papers)
 Working point D: 16x switches (nfet 8 um, pfet 24 um), OTA core 80 um, Vref 0.3 V, input 0.15 V, 50 pF on the common-mode node, StrongARM latch; ngspice, Sky130 01v8, N = 8192.
 
 | result | value | where |

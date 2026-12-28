@@ -1,4 +1,4 @@
-"""Figures for paper/paper_2nd.tex from the stored runs (repo-relative). Needs numpy, matplotlib."""
+"""Figures for paper/paper1_1v8.tex (the loop figure is also used in paper/paper2_3v3.tex) from the stored runs (repo-relative). Needs numpy, matplotlib."""
 import os, sys, json, numpy as np
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'results', 'sim2'); OUT = os.path.dirname(os.path.abspath(__file__))
