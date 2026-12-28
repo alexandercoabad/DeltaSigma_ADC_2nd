@@ -1,0 +1,26 @@
+{
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "sndr_dB": [
+  57.03,
+  58.84,
+  57.46,
+  59.28,
+  59.11,
+  59.77,
+  60.23,
+  54.94
+ ],
+ "mean": 58.33,
+ "sd": 1.75,
+ "no_mismatch_run_dB": 59.51,
+ "assumption": "gate offsets 20 mV*um/sqrt(W*L) per transistor, 1 % per MIM unit cap (PDK g5v0d10v5 models carry no mismatch)"
+}
