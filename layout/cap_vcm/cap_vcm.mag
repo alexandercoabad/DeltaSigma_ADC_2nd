@@ -1,0 +1,71 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 0
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  u_vcm_0_0
+timestamp 0
+transform 1 0 0 0 1 0
+box -2436 -2260 2084 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  u_vcm_0_1
+timestamp 0
+transform 1 0 0 0 1 4752
+box -2436 -2260 2084 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  u_vcm_0_2
+timestamp 0
+transform 1 0 0 0 1 9504
+box -2436 -2260 2084 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  u_vcm_0_3
+timestamp 0
+transform 1 0 0 0 1 14256
+box -2436 -2260 2084 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  u_vcm_0_4
+timestamp 0
+transform 1 0 0 0 1 19008
+box -2436 -2260 2084 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  u_vcm_1_0
+timestamp 0
+transform 1 0 5104 0 1 0
+box -2436 -2260 2084 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  u_vcm_1_1
+timestamp 0
+transform 1 0 5104 0 1 4752
+box -2436 -2260 2084 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  u_vcm_1_2
+timestamp 0
+transform 1 0 5104 0 1 9504
+box -2436 -2260 2084 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  u_vcm_1_3
+timestamp 0
+transform 1 0 5104 0 1 14256
+box -2436 -2260 2084 2260
+use sky130_fd_pr__cap_mim_m3_1_JS2Y8Z  u_vcm_1_4
+timestamp 0
+transform 1 0 5104 0 1 19008
+box -2436 -2260 2084 2260
+<< metal4 >>
+rect -2357 2180 2005 21189
+rect 2336 -2248 2432 21256
+rect -296 21769 -56 22009
+rect -236 21187 -116 22009
+rect 2264 -3068 2504 -2828
+rect 2336 -3068 2432 -2246
+rect 2747 2180 7109 21189
+rect 7440 -2248 7536 21256
+rect 4808 21769 5048 22009
+rect 4868 21187 4988 22009
+rect 7368 -3068 7608 -2828
+rect 7440 -3068 7536 -2246
+<< via4 >>
+rect -294 21771 -58 22007
+rect 2266 -3066 2502 -2830
+rect 4810 21771 5046 22007
+rect 7370 -3066 7606 -2830
+<< metal5 >>
+rect -336 21729 5088 22049
+rect 2224 -3108 7648 -2788
+<< labels >>
+flabel metal5 -176 21889 -176 21889 0 FreeSans 120 0 0 0 vcm
+port 1 nsew
+flabel metal5 2384 -2948 2384 -2948 0 FreeSans 120 0 0 0 gnd
+port 2 nsew
+<< end >>

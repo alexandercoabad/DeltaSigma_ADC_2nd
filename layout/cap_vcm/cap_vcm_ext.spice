@@ -1,0 +1,19 @@
+* NGSPICE file created from cap_vcm.ext - technology: sky130A
+
+.subckt sky130_fd_pr__cap_mim_m3_1_JS2Y8Z C2 C1
+X0 C1 C2 sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+.ends
+
+.subckt cap_vcm vcm gnd
+Xu_vcm_1_0 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xu_vcm_1_1 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xu_vcm_1_2 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xu_vcm_1_3 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xu_vcm_1_4 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xu_vcm_0_0 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xu_vcm_0_1 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xu_vcm_0_2 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xu_vcm_0_3 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+Xu_vcm_0_4 gnd vcm sky130_fd_pr__cap_mim_m3_1_JS2Y8Z
+.ends
+

@@ -1,0 +1,5 @@
+* TG x1 (as simulated at tg_scale 16): nfet 8/0.5, pfet 24/0.5, one device each
+.subckt tg_x1_mf a b en enb vdd vss
+XMN a enb b vss sky130_fd_pr__nfet_g5v0d10v5 w=8.0 l=0.5 nf=1
+XMP a en b vdd sky130_fd_pr__pfet_g5v0d10v5 w=24.0 l=0.5 nf=1
+.ends

@@ -1,0 +1,17 @@
+* NGSPICE file created from tg_x1_mf.ext - technology: sky130A
+
+.subckt sky130_fd_pr__nfet_g5v0d10v5_PXM88V B D S G
+X0 S G D B sky130_fd_pr__nfet_g5v0d10v5 ad=2.32 pd=16.58 as=2.32 ps=16.58 w=8 l=0.5
+.ends
+
+.subckt sky130_fd_pr__pfet_g5v0d10v5_3RXMRX B D0 G S1 D2 S2
+X0 D2 G S1 B sky130_fd_pr__pfet_g5v0d10v5 ad=1.16 pd=8.29 as=1.16 ps=8.29 w=8 l=0.5
+X1 S1 G D0 B sky130_fd_pr__pfet_g5v0d10v5 ad=1.16 pd=8.29 as=2.32 ps=16.58 w=8 l=0.5
+X2 S2 G D2 B sky130_fd_pr__pfet_g5v0d10v5 ad=2.32 pd=16.58 as=1.16 ps=8.29 w=8 l=0.5
+.ends
+
+.subckt tg_x1_mf a b en enb vss vdd
+Xmn vss a b en sky130_fd_pr__nfet_g5v0d10v5_PXM88V
+Xmp vdd a enb b a b sky130_fd_pr__pfet_g5v0d10v5_3RXMRX
+.ends
+

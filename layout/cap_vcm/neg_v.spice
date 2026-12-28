@@ -1,0 +1,12 @@
+.subckt cap_vcm vcm gnd
+XC0 gnd vcm sky130_fd_pr__cap_mim_m3_1 w=22.2 l=22.2
+XC1 vcm gnd sky130_fd_pr__cap_mim_m3_1 w=22.2 l=22.2
+XC2 vcm gnd sky130_fd_pr__cap_mim_m3_1 w=22.2 l=22.2
+XC3 vcm gnd sky130_fd_pr__cap_mim_m3_1 w=22.2 l=22.2
+XC4 vcm gnd sky130_fd_pr__cap_mim_m3_1 w=22.2 l=22.2
+XC5 vcm gnd sky130_fd_pr__cap_mim_m3_1 w=22.2 l=22.2
+XC6 vcm gnd sky130_fd_pr__cap_mim_m3_1 w=22.2 l=22.2
+XC7 vcm gnd sky130_fd_pr__cap_mim_m3_1 w=22.2 l=22.2
+XC8 vcm gnd sky130_fd_pr__cap_mim_m3_1 w=22.2 l=22.2
+XC9 vcm gnd sky130_fd_pr__cap_mim_m3_1 w=22.2 l=22.2
+.ends

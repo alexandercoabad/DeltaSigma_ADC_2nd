@@ -1,0 +1,15 @@
+* SPICE3 file created from cap_vcm.ext - technology: sky130A
+
+X0 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X1 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X2 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X3 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X4 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X5 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X6 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X7 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X8 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+X9 vcm gnd sky130_fd_pr__cap_mim_m3_1 l=22.2 w=22.2
+C0 gnd vcm 0.49143p
+C1 vcm VSUBS 68.6711f
+C2 gnd VSUBS 0.12701p

@@ -1,0 +1,269 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 0
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_cs1_0_0
+timestamp 0
+transform 1 0 0 0 1 0
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_cs1_0_1
+timestamp 0
+transform 1 0 0 0 1 1852
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_cs1_0_2
+timestamp 0
+transform 1 0 0 0 1 3704
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_cs1_0_3
+timestamp 0
+transform 1 0 0 0 1 5556
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_cs1_1_0
+timestamp 0
+transform 1 0 2204 0 1 0
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_cs1_1_1
+timestamp 0
+transform 1 0 2204 0 1 1852
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_cs1_1_2
+timestamp 0
+transform 1 0 2204 0 1 3704
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci1_2_0
+timestamp 0
+transform 1 0 4408 0 1 0
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci1_2_1
+timestamp 0
+transform 1 0 4408 0 1 1852
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci1_2_2
+timestamp 0
+transform 1 0 4408 0 1 3704
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci1_2_3
+timestamp 0
+transform 1 0 4408 0 1 5556
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci1_3_0
+timestamp 0
+transform 1 0 6612 0 1 0
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci1_3_1
+timestamp 0
+transform 1 0 6612 0 1 1852
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci1_3_2
+timestamp 0
+transform 1 0 6612 0 1 3704
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci1_3_3
+timestamp 0
+transform 1 0 6612 0 1 5556
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci1_4_0
+timestamp 0
+transform 1 0 8816 0 1 0
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci1_4_1
+timestamp 0
+transform 1 0 8816 0 1 1852
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci1_4_2
+timestamp 0
+transform 1 0 8816 0 1 3704
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci1_4_3
+timestamp 0
+transform 1 0 8816 0 1 5556
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci1_5_0
+timestamp 0
+transform 1 0 11020 0 1 0
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci1_5_1
+timestamp 0
+transform 1 0 11020 0 1 1852
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci1_5_2
+timestamp 0
+transform 1 0 11020 0 1 3704
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci1_5_3
+timestamp 0
+transform 1 0 11020 0 1 5556
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci1_6_0
+timestamp 0
+transform 1 0 13224 0 1 0
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci1_6_1
+timestamp 0
+transform 1 0 13224 0 1 1852
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci1_6_2
+timestamp 0
+transform 1 0 13224 0 1 3704
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci1_6_3
+timestamp 0
+transform 1 0 13224 0 1 5556
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_cs2_7_0
+timestamp 0
+transform 1 0 15428 0 1 0
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_cs2_7_1
+timestamp 0
+transform 1 0 15428 0 1 1852
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_cs2_7_2
+timestamp 0
+transform 1 0 15428 0 1 3704
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_cs2_7_3
+timestamp 0
+transform 1 0 15428 0 1 5556
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci2_8_0
+timestamp 0
+transform 1 0 17632 0 1 0
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci2_8_1
+timestamp 0
+transform 1 0 17632 0 1 1852
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci2_8_2
+timestamp 0
+transform 1 0 17632 0 1 3704
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci2_8_3
+timestamp 0
+transform 1 0 17632 0 1 5556
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci2_9_0
+timestamp 0
+transform 1 0 19836 0 1 0
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci2_9_1
+timestamp 0
+transform 1 0 19836 0 1 1852
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci2_9_2
+timestamp 0
+transform 1 0 19836 0 1 3704
+box -986 -810 634 810
+use sky130_fd_pr__cap_mim_m3_1_7N9KGX  u_ci2_9_3
+timestamp 0
+transform 1 0 19836 0 1 5556
+box -986 -810 634 810
+<< metal4 >>
+rect -907 730 555 6287
+rect 886 -798 982 6354
+rect -296 6867 -56 7107
+rect -236 6285 -116 7107
+rect 814 -1618 1054 -1378
+rect 886 -1618 982 -796
+rect 1297 730 2759 4435
+rect 3090 -798 3186 4502
+rect 1908 6867 2148 7107
+rect 1968 4433 2088 7107
+rect 3018 -1618 3258 -1378
+rect 3090 -1618 3186 -796
+rect 3501 730 4963 6287
+rect 5294 -798 5390 6354
+rect 4112 6867 4352 7107
+rect 4172 6285 4292 7107
+rect 5222 -1618 5462 -1378
+rect 5294 -1618 5390 -796
+rect 5705 730 7167 6287
+rect 7498 -798 7594 6354
+rect 6316 6867 6556 7107
+rect 6376 6285 6496 7107
+rect 7426 -1618 7666 -1378
+rect 7498 -1618 7594 -796
+rect 7909 730 9371 6287
+rect 9702 -798 9798 6354
+rect 8520 6867 8760 7107
+rect 8580 6285 8700 7107
+rect 9630 -1618 9870 -1378
+rect 9702 -1618 9798 -796
+rect 10113 730 11575 6287
+rect 11906 -798 12002 6354
+rect 10724 6867 10964 7107
+rect 10784 6285 10904 7107
+rect 11834 -1618 12074 -1378
+rect 11906 -1618 12002 -796
+rect 12317 730 13779 6287
+rect 14110 -798 14206 6354
+rect 12928 6867 13168 7107
+rect 12988 6285 13108 7107
+rect 14038 -1618 14278 -1378
+rect 14110 -1618 14206 -796
+rect 14521 730 15983 6287
+rect 16314 -798 16410 6354
+rect 15132 6867 15372 7107
+rect 15192 6285 15312 7107
+rect 16242 -1618 16482 -1378
+rect 16314 -1618 16410 -796
+rect 16725 730 18187 6287
+rect 18518 -798 18614 6354
+rect 17336 6867 17576 7107
+rect 17396 6285 17516 7107
+rect 18446 -1618 18686 -1378
+rect 18518 -1618 18614 -796
+rect 18929 730 20391 6287
+rect 20722 -798 20818 6354
+rect 19540 6867 19780 7107
+rect 19600 6285 19720 7107
+rect 20650 -1618 20890 -1378
+rect 20722 -1618 20818 -796
+<< via4 >>
+rect -294 6869 -58 7105
+rect 816 -1616 1052 -1380
+rect 1910 6869 2146 7105
+rect 3020 -1616 3256 -1380
+rect 4114 6869 4350 7105
+rect 5224 -1616 5460 -1380
+rect 6318 6869 6554 7105
+rect 7428 -1616 7664 -1380
+rect 8522 6869 8758 7105
+rect 9632 -1616 9868 -1380
+rect 10726 6869 10962 7105
+rect 11836 -1616 12072 -1380
+rect 12930 6869 13166 7105
+rect 14040 -1616 14276 -1380
+rect 15134 6869 15370 7105
+rect 16244 -1616 16480 -1380
+rect 17338 6869 17574 7105
+rect 18448 -1616 18684 -1380
+rect 19542 6869 19778 7105
+rect 20652 -1616 20888 -1380
+<< metal5 >>
+rect -336 6827 2188 7147
+rect 774 -1658 3298 -1338
+rect 4072 6827 13208 7147
+rect 5182 -1658 14318 -1338
+rect 15092 6827 15672 7147
+rect 16202 -1658 16782 -1338
+rect 17296 6827 19820 7147
+rect 18406 -1658 20930 -1338
+<< labels >>
+flabel metal5 -176 6987 -176 6987 0 FreeSans 120 0 0 0 cs1_t
+port 1 nsew
+flabel metal5 934 -1498 934 -1498 0 FreeSans 120 0 0 0 cs1_b
+port 2 nsew
+flabel metal5 4232 6987 4232 6987 0 FreeSans 120 0 0 0 ci1_g
+port 3 nsew
+flabel metal5 5342 -1498 5342 -1498 0 FreeSans 120 0 0 0 ci1_o
+port 4 nsew
+flabel metal5 15252 6987 15252 6987 0 FreeSans 120 0 0 0 cs2_t
+port 5 nsew
+flabel metal5 16362 -1498 16362 -1498 0 FreeSans 120 0 0 0 cs2_b
+port 6 nsew
+flabel metal5 17456 6987 17456 6987 0 FreeSans 120 0 0 0 ci2_g
+port 7 nsew
+flabel metal5 18566 -1498 18566 -1498 0 FreeSans 120 0 0 0 ci2_o
+port 8 nsew
+<< end >>

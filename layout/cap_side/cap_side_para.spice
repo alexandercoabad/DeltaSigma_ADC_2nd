@@ -1,0 +1,57 @@
+* SPICE3 file created from cap_side.ext - technology: sky130A
+
+X0 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X1 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X2 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X3 ci2_g ci2_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X4 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X5 ci2_g ci2_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X6 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X7 cs1_t cs1_b sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X8 ci2_g ci2_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X9 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X10 cs1_t cs1_b sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X11 ci2_g ci2_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X12 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X13 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X14 cs1_t cs1_b sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X15 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X16 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X17 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X18 ci2_g ci2_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X19 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X20 ci2_g ci2_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X21 cs2_t cs2_b sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X22 cs2_t cs2_b sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X23 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X24 ci2_g ci2_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X25 cs2_t cs2_b sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X26 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X27 ci2_g ci2_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X28 cs2_t cs2_b sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X29 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X30 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X31 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X32 cs1_t cs1_b sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X33 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X34 cs1_t cs1_b sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X35 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X36 cs1_t cs1_b sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X37 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+X38 cs1_t cs1_b sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+C0 ci2_o ci2_g 53.15593f
+C1 ci2_g cs2_b 1.22213f
+C2 cs2_b cs2_t 25.96373f
+C3 cs2_t ci1_o 1.22213f
+C4 ci1_o ci1_g 0.13473p
+C5 cs1_b ci1_g 0.82567f
+C6 cs1_b cs1_t 46.32186f
+C7 ci1_g cs1_t 0.1101f
+C8 cs1_t VSUBS 12.20423f
+C9 ci1_g VSUBS 32.09092f
+C10 cs1_b VSUBS 22.49856f
+C11 ci1_o VSUBS 64.09889f
+C12 cs2_t VSUBS 6.0054f
+C13 cs2_b VSUBS 12.39098f
+C14 ci2_g VSUBS 12.42516f
+C15 ci2_o VSUBS 25.98629f
