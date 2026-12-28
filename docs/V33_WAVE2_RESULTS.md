@@ -27,7 +27,7 @@ Caps set E (Cs1 0.875, Ci1 2.5, Cs2 0.5, Ci2 1 pF), vcm 10 pF, OTA_SCALE 0.25, n
 - OTA noise is not in these runs. At ss/-40 the injected static estimate cost 1.7 to 2.7 dB in-band strict at 1x to 4x noise power (dsm2-v33n, nominal capacitors); applying that to the weakest strict value (78.8) would leave about 76 dB, not simulated.
 
 ## Claim wording supported now
-"At the 12-bit level (74 dB) in transistor-level simulation at 0.25 V per side (half of full scale), at 7 of 9 corners of ss/tt/ff x -40/27/125 C (2.97 to 3.63 V) plus 2.7 V at ss/-40, with kT/C and reference noise, an OTA-noise allowance, before mismatch, layout and silicon." Not "12-bit ADC" unqualified.
+"At the 12-bit level (74 dB) in transistor-level simulation at 0.25 V per side (0.83 of Vref = 0.3 V; half scale is 0.15 V), at all 9 corners of ss/tt/ff x -40/27/125 C (2.97 to 3.63 V) plus 2.7 V at ss/-40, with kT/C and reference noise, an OTA-noise allowance, before mismatch, layout and silicon." The two tt corners are confirmed by `V33_STABILITY.md` (28 Dec, dsm2-v33f, v33s): earlier text said 7 of 9 and "half of full scale"; both were wrong or out of date. Not "12-bit ADC" unqualified.
 
 ## Still open
 tt/27 and tt/125 with this set; OTA noise at the warm corners; mismatch yield (3 draws at ss/-40 only, 1.8 V sigmas); CIC3 Verilog on the bit streams; floorplan of the 2x2 tile; the shuttle rail (above about 2.7 V) and its tolerance.

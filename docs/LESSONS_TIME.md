@@ -16,3 +16,10 @@ Written after asking why the 12-bit project took so long to settle on a configur
 - Compare against the same table every time (inverter loop: tt/125 87.2, ss/125 87.9, ff/125 84.8, ss/-40 54.0 dB output at 0.25 V, bin 5).
 
 Applied to the push-pull OTA (`PP_OTA.md`): screen first, then `dsm2-pp`.
+
+## 28 December: solver stops
+
+- A run that stops at random clocks on every retry setting is not random: repeat it once unchanged and compare the stop clocks. Identical clocks mean the netlist, not the machine, and more seeds or tolerances will not fix it.
+- Try a tiny node capacitance (ngspice `.options cshunt=1e-15`) before loosening tolerances or switching to the trapezoidal integrator; check on a run that finishes without it that the result moves by less than 1 to 2 dB.
+- Check the integrator swing in every run: loose and trapezoidal runs that gave 72.6 to 80.9 dB had a swing of 2.2 to 2.5 Vref against about 0.9 in the good runs.
+- Write the signal level as a fraction of Vref (0.25 V per side = 0.83), not as 'half scale'.

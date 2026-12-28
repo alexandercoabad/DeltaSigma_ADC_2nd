@@ -42,3 +42,10 @@ Jobs that died or were not delivered: fd4 (three), fd5 (three), dsm2-cic (all jo
 - **3.3 V thick-oxide loop** (`V33_RESULTS.md`): output 85 to 90 dB at ss/-40 C, 2.97 V; works to 2.7 V; half-size OTA and 5 pF vcm capacitor keep it. Single seeds; OTA noise, mismatch and level shifters open.
 - **CIC3** (`CIC3_PRUNED.md`): pruned and time-shared, within 1 LSB, -24 % area, hardened on a 1x1 tile.
 
+
+## 28 December, later
+
+- 3.3 V loop, caps set E: all 9 corners at default tolerances give 84.3 to 89.5 dB at the output (tt/27 86.7 to 87.7, tt/125 84.2 to 86.8 after repeats, `V33_STABILITY.md`). The earlier 7 of 9 wording is out of date. OTA noise in the loop costs 1.7 to 3.3 dB (`dsm2-v33n`).
+- Level naming: 0.25 V per side is 0.83 of Vref (0.3 V); half scale is 0.15 V.
+- Solver stops are deterministic; a 1 fF node capacitance (`cshunt`) removes them in 10 of 11 `dsm2-v33s` jobs. Open: small-capacitor warm corners with mismatch.
+- The paper is split: paper 1 (1.8 V, `paper/paper1_1v8.tex`) and paper 2 (3.3 V, `paper/paper2_3v3.tex`), each at most 4 pages (SMACD).
