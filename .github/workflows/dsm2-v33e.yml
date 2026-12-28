@@ -1,0 +1,80 @@
+name: dsm2-v33e
+# 28 Dec: the three tt jobs that stopped in dsm2-v33d (tt/27 and tt/125 at 0.25 V, tt/125 at 0.15 V; caps set E, vcm 10 pF, OTA_SCALE 0.25). Same retry approach as dsm2-v33b group R, which got tt/27 and ff/-40 through: another noise seed, looser tolerances (reltol 1e-3, vntol 1e-6, abstol 1e-12: less trustworthy numerically, compare with the cold and fast corners), trapezoidal first attempt. A solver stop is not a circuit result.
+# 8 jobs: tt/27 and tt/125 x (seed 2, loose, trap) = 6, plus tt/125 0.15 V seed 2 and trap.   expected: 84 to 89 dB output as at the neighbouring corners (tt/-40 87.0, ss/27 89.5, ff/27 86.9); a loose or trapezoidal result is flagged, not used alone.
+on:
+  workflow_dispatch:
+    inputs:
+      cm_rs: {description: "CMFB sense resistor (ohm)", default: "1e6"}
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - {n: v33e_tt27_seed2, c: tt, t: "27", v: "3.3", a: "0.25", m: "5", sc: "0.25", cv: "10e-12", x: "cs1=8.75e-13 ci1=2.5e-12 cs2=5e-13 ci2=1e-12 seed=2"}
+          - {n: v33e_tt27_loose, c: tt, t: "27", v: "3.3", a: "0.25", m: "5", sc: "0.25", cv: "10e-12", x: "cs1=8.75e-13 ci1=2.5e-12 cs2=5e-13 ci2=1e-12 reltol=1e-3 vntol=1e-6 abstol=1e-12"}
+          - {n: v33e_tt27_trap, c: tt, t: "27", v: "3.3", a: "0.25", m: "5", sc: "0.25", cv: "10e-12", x: "cs1=8.75e-13 ci1=2.5e-12 cs2=5e-13 ci2=1e-12 method=1 reltol=1e-3 dtdiv=100"}
+          - {n: v33e_tt125_seed2, c: tt, t: "125", v: "3.3", a: "0.25", m: "5", sc: "0.25", cv: "10e-12", x: "cs1=8.75e-13 ci1=2.5e-12 cs2=5e-13 ci2=1e-12 seed=2"}
+          - {n: v33e_tt125_loose, c: tt, t: "125", v: "3.3", a: "0.25", m: "5", sc: "0.25", cv: "10e-12", x: "cs1=8.75e-13 ci1=2.5e-12 cs2=5e-13 ci2=1e-12 reltol=1e-3 vntol=1e-6 abstol=1e-12"}
+          - {n: v33e_tt125_trap, c: tt, t: "125", v: "3.3", a: "0.25", m: "5", sc: "0.25", cv: "10e-12", x: "cs1=8.75e-13 ci1=2.5e-12 cs2=5e-13 ci2=1e-12 method=1 reltol=1e-3 dtdiv=100"}
+          - {n: v33e_tt125_a15_seed2, c: tt, t: "125", v: "3.3", a: "0.15", m: "5", sc: "0.25", cv: "10e-12", x: "cs1=8.75e-13 ci1=2.5e-12 cs2=5e-13 ci2=1e-12 seed=2"}
+          - {n: v33e_tt125_a15_trap, c: tt, t: "125", v: "3.3", a: "0.15", m: "5", sc: "0.25", cv: "10e-12", x: "cs1=8.75e-13 ci1=2.5e-12 cs2=5e-13 ci2=1e-12 method=1 reltol=1e-3 dtdiv=100"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          DEVSET: "5v0"
+          OTA_SCALE: ${{ matrix.pt.sc }}
+        run: |
+          mkdir -p out
+          ( while true; do date +%T; free -m | sed -n 2p; sleep 300; done > out/resources.log 2>&1 & )
+          python3 sim/run_dsm2_fd.py ${{ matrix.pt.c }} 8192 ${{ matrix.pt.m }} out/${{ matrix.pt.n }}.json osr=256 temp=${{ matrix.pt.t }} vdd=${{ matrix.pt.v }} cvcm=${{ matrix.pt.cv }} real_latch=1 tg_scale=16 vref=0.3 vin_amp=${{ matrix.pt.a }} nfac=2 sref=100e-6 seed=1 cmfb_w=20 cm_rs=${{ inputs.cm_rs }} ${{ matrix.pt.x }} 2>&1 | tee out/log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "v33e-${{ matrix.pt.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v33e-*
+          merge-multiple: true
+          path: raw
+      - run: |
+          ls raw | wc -l
+          python3 sim/hd2tab.py raw | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: output SNDR after the CIC3
+        run: python3 sim/cic3_eval.py "raw/*_bits.npy" 2>&1 | tee -a summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: power, Schreier, harmonics, swing
+        run: |
+          python3 - <<'P' | tee -a summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os, numpy as np
+          print("\n### Power, Schreier FoM (in-band strict SNDR, 2 kHz band), HD2 / HD3, swing\n\n| run | in-band strict SNDR (dB) | HD2 (dBc) | HD3 (dBc) | Idd (uA) | VDD (V) | P (mW) | Schreier (dB) | out1 min / max (V) | out2 min / max (V) | seed |\n|---|---|---|---|---|---|---|---|---|---|---|")
+          for jf in sorted(glob.glob("raw/*.json")):
+              r = json.load(open(jf)); bf = jf[:-5] + "_bits.npy"; n = os.path.basename(jf)[:-5]
+              if r.get("SIM_ABORTED") or not os.path.exists(bf): print(f"| {n} | aborted | | | | | | | | | |"); continue
+              b = np.load(bf).astype(float); N = len(b); M = int(r["M"]); nb = int(r["band_bins"]); w = np.hanning(N+1)[:-1]
+              P = np.abs(np.fft.rfft((b-(b*w).sum()/w.sum())*w))**2; P[0] = 0
+              sig = P[M-1:M+2].sum(); ks = [k for k in range(1, nb+1) if not (M-1 <= k <= M+1)]
+              s = 10*np.log10(sig/P[ks].sum()); h2 = 10*np.log10(P[2*M-1:2*M+2].sum()/sig); h3 = 10*np.log10(P[3*M-1:3*M+2].sum()/sig)
+              pw = r['Idd_uA_mean']*1e-6*r['vdd']
+              print(f"| {n} | {s:.1f} | {h2:.1f} | {h3:.1f} | {r['Idd_uA_mean']:.0f} | {r['vdd']} | {pw*1e3:.2f} | {s+10*np.log10(2000/pw):.1f} | {r['out1_min']:.2f} / {r['out1_max']:.2f} | {r['out2_min']:.2f} / {r['out2_max']:.2f} | {int(r.get('seed',1))} |")
+          P
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v33e-ALL-RAW
+          path: raw/
+          compression-level: 6
+      - uses: actions/upload-artifact@v4
+        with: {name: v33e-summary, path: summary.md}
