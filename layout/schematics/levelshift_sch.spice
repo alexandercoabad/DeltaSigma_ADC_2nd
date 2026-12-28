@@ -1,0 +1,10 @@
+* 3.3 V -> 1.8 V level shifter (down-shifter), one signal.  Two inverters of 5 V thick-oxide devices (g5v0d10v5) powered from the 1.8 V rail.
+* Input swings 0..vddh (3.3 V domain, e.g. comparator output); the pfet is off for a 3.3 V input because its source is only at vddl (Vgs = +1.5 V),
+* every gate-oxide / junction voltage stays below 3.3 V (device limit 5.5 V).  Output swings 0..vddl and is safe for 1.8 V sky130_fd_sc_hd inputs.
+* The 3.3 V rail itself is not connected to the cell: only the input gate sees 3.3 V.  Non-inverting.
+.subckt lvl_dn in out vddl gnd
+Xn1 m in gnd gnd sky130_fd_pr__nfet_g5v0d10v5 w=1.0 l=0.5 nf=1
+Xp1 m in vddl vddl sky130_fd_pr__pfet_g5v0d10v5 w=2.0 l=0.5 nf=1
+Xn2 out m gnd gnd sky130_fd_pr__nfet_g5v0d10v5 w=2.0 l=0.5 nf=1
+Xp2 out m vddl vddl sky130_fd_pr__pfet_g5v0d10v5 w=4.0 l=0.5 nf=1
+.ends
