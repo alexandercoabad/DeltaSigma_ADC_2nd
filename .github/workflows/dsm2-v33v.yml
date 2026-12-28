@@ -1,14 +1,6 @@
 name: dsm2-v33v
 # 29 Dec: HOW SMALL CAN THE vcm CAPACITOR BE? layout4 floorplan: cap_vcm (10 pF, 2 x 5 units) is 6,342 um2, the largest block, and no legal packing was found with 10 pF. dsm2-v33c only went down to 5 pF (sets B, D) and only with loop caps x1 and x0.5; the 50 pF -> 5 pF step changed the output by 0 to 1 dB. Set E (loop caps x0.25, OTA_SCALE 0.25: Cs1 0.875, Ci1 2.5, Cs2 0.5, Ci2 1 pF) is the planned design, so this sweeps cvcm on set E: none (0), 1, 2, 5 pF, at ss/-40 C 2.97 V and tt/125 C 3.3 V (the corners of v33c). Everything else as dsm2-v33c set E (OTA_SCALE 0.25 as in the 9-corner design runs, not 0.5 as in v33c; the 10 pF reference of v33c set E at OTA_SCALE 0.5 was ss/-40 89.7 / 86.3 dB, tt/125 87.2 / 80.9 dB output / in band; 9-corner runs: 84.3 to 89.5 dB output), default solver tolerances, seed 1.
 # Read: output SNDR against 74 dB and against the 10 pF value of set E; HD2/HD3 (vcm movement shows up as common-mode to differential conversion); out1/out2 swing; and whether the run reaches the end (a startup or solver stop with no cap is a result too).
-on: how small can the capacitors get before the output SNDR falls under 74 dB? One change per row, everything else as dsm2-v33 (DEVSET 5v0, OTA_SCALE 0.5, cmfb_w 20, 1 MOhm, tg_scale 16, Vref 0.3 V, bin 5, 0.25 V per side, kT/C + 100 uV reference noise, seed 1). kT/C noise follows the capacitor (nfac, cs1, cs2).
-# A) cvcm 10 pF            expected: close to the 50 pF result (85 to 90 dB), a common-mode effect only; if CMFB or the HD2 gets worse, the vcm cap is doing real work at 3.3 V too
-# B) cvcm 5 pF             expected: same or a few dB lower; shows where the vcm cap starts to matter
-# C) all four loop caps x0.5 (Cs1 1.75, Ci1 5, Cs2 1, Ci2 2 pF), cvcm 10 pF    expected: about 3 dB lower in-band SNDR (kT/C), HD2/HD3 may change with the OTA loading
-# D) loop caps x0.5, cvcm 5 pF
-# E) loop caps x0.25 (Cs1 0.875, Ci1 2.5, Cs2 0.5, Ci2 1 pF), cvcm 10 pF       expected: about 6 dB lower from kT/C; the first run that may drop below 74 dB
-# each at ss/-40 C 2.97 V and tt/125 C 3.3 V (the two corners that finished in dsm2-v33). tt/27 and ff/-40 are covered by dsm2-v33b, not repeated.
-# Read: OUTPUT SNDR against 74 dB, in-band strict SNDR, HD2/HD3, out1/out2 swing (must not clip), Idd.
 on:
   workflow_dispatch:
     inputs:
