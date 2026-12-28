@@ -1,0 +1,28 @@
+{
+ "case": "psrr",
+ "corner": "tt",
+ "temp": 27.0,
+ "vdd": 3.3,
+ "N": 4096,
+ "amp_V": 0.4,
+ "amp_dBFS": -6.0,
+ "dc_V": 0.0,
+ "density": 0.4983,
+ "out_V": [
+  0.976,
+  2.174
+ ],
+ "signal_dBFS": -6.05,
+ "ripple_tone_dBFS": -64.58,
+ "noise_in_band_dBFS": -68.35,
+ "sndr_dB": 62.3,
+ "largest_other_bin": 14,
+ "largest_other_bin_Hz": 3500.0,
+ "largest_other_dBFS": -67.81,
+ "spur_below_signal_dB": 61.8,
+ "max_bin_0_10kHz_Hz": 8750.0,
+ "max_bin_0_10kHz_dBFS": -53.16,
+ "ripple_V_peak": 0.05,
+ "ripple_input_referred_V": 0.000474,
+ "psrr_dB": 40.5
+}

@@ -1,0 +1,26 @@
+{
+ "seeds": [
+  101,
+  102,
+  103,
+  104,
+  105,
+  106,
+  107,
+  108
+ ],
+ "sndr_dB": [
+  55.91,
+  60.94,
+  56.66,
+  58.97,
+  58.89,
+  56.6,
+  59.02,
+  52.76
+ ],
+ "mean": 57.47,
+ "sd": 2.53,
+ "no_mismatch_run_dB": 59.51,
+ "note": "seed 107 stalled with method=gear and was rerun with method=gear trtol=3"
+}

@@ -1,0 +1,24 @@
+{
+ "case": "lvl_m20",
+ "corner": "tt",
+ "temp": 27.0,
+ "vdd": 3.3,
+ "N": 4096,
+ "amp_V": 0.08000000000000002,
+ "amp_dBFS": -20.0,
+ "dc_V": 0.0,
+ "density": 0.4978,
+ "out_V": [
+  1.082,
+  2.042
+ ],
+ "signal_dBFS": -20.05,
+ "noise_in_band_dBFS": -59.46,
+ "sndr_dB": 39.41,
+ "largest_other_bin": 16,
+ "largest_other_bin_Hz": 4000.0,
+ "largest_other_dBFS": -59.55,
+ "spur_below_signal_dB": 39.5,
+ "max_bin_0_10kHz_Hz": 7500.0,
+ "max_bin_0_10kHz_dBFS": -53.18
+}

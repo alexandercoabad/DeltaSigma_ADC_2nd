@@ -1,0 +1,1 @@
+{"kind": "pexp", "corner": "tt", "temp": 27.0, "vdd": 3.3, "N": 4096, "amp_V": 0.4, "fin_Hz": 1750.0, "band_bins": 16, "drop_p_V": "0.065", "rise_g_V": "0.026", "sndr_dB": 59.37, "mean_density": 0.4976}

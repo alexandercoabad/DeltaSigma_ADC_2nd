@@ -1,0 +1,21 @@
+{
+ "case": "idle_dc",
+ "corner": "tt",
+ "temp": 27.0,
+ "vdd": 3.3,
+ "N": 4096,
+ "amp_V": 0.0,
+ "amp_dBFS": null,
+ "dc_V": 0.0032,
+ "density": 0.5,
+ "out_V": [
+  1.25,
+  1.978
+ ],
+ "noise_in_band_dBFS": -223.15,
+ "largest_other_bin": 16,
+ "largest_other_bin_Hz": 4000.0,
+ "largest_other_dBFS": -226.03,
+ "max_bin_0_10kHz_Hz": 10000.0,
+ "max_bin_0_10kHz_dBFS": -218.07
+}

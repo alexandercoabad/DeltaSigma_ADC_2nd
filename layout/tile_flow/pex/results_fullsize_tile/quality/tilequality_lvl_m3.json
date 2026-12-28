@@ -1,0 +1,24 @@
+{
+ "case": "lvl_m3",
+ "corner": "tt",
+ "temp": 27.0,
+ "vdd": 3.3,
+ "N": 4096,
+ "amp_V": 0.5663566275073103,
+ "amp_dBFS": -3.0,
+ "dc_V": 0.0,
+ "density": 0.4978,
+ "out_V": [
+  0.893,
+  2.244
+ ],
+ "signal_dBFS": -3.07,
+ "noise_in_band_dBFS": -65.62,
+ "sndr_dB": 62.55,
+ "largest_other_bin": 14,
+ "largest_other_bin_Hz": 3500.0,
+ "largest_other_dBFS": -66.91,
+ "spur_below_signal_dB": 63.8,
+ "max_bin_0_10kHz_Hz": 10000.0,
+ "max_bin_0_10kHz_dBFS": -56.53
+}
