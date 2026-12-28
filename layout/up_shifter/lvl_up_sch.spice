@@ -1,0 +1,9 @@
+* 1.8 V -> 3.3 V up level shifter (as simulated in sim_up.py): nfets 4 um, pfet pair 1 um
+.subckt lvl_up in out outb vddl vddh gnd
+XNI inb in gnd gnd sky130_fd_pr__nfet_g5v0d10v5 w=2.0 l=0.5 nf=1
+XPI inb in vddl vddl sky130_fd_pr__pfet_g5v0d10v5 w=4.0 l=0.5 nf=1
+XN1 outb in gnd gnd sky130_fd_pr__nfet_g5v0d10v5 w=4.0 l=0.5 nf=1
+XN2 out inb gnd gnd sky130_fd_pr__nfet_g5v0d10v5 w=4.0 l=0.5 nf=1
+XP1 outb out vddh vddh sky130_fd_pr__pfet_g5v0d10v5 w=1.0 l=0.5 nf=1
+XP2 out outb vddh vddh sky130_fd_pr__pfet_g5v0d10v5 w=1.0 l=0.5 nf=1
+.ends

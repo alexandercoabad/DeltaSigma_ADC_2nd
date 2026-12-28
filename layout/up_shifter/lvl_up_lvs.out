@@ -1,0 +1,29 @@
+Flattening unmatched subcell sky130_fd_pr__pfet_g5v0d10v5_WYMBFW in circuit lvl_up (0)(2 instances)
+Flattening unmatched subcell sky130_fd_pr__nfet_g5v0d10v5_NQQZ82 in circuit lvl_up (0)(2 instances)
+Flattening unmatched subcell sky130_fd_pr__pfet_g5v0d10v5_BRC6X7 in circuit lvl_up (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__nfet_g5v0d10v5_XX2EF7 in circuit lvl_up (0)(1 instance)
+
+Subcircuit summary:
+Circuit 1: lvl_up                          |Circuit 2: lvl_up                          
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__pfet_g5v0d10v5 (3)           |sky130_fd_pr__pfet_g5v0d10v5 (3)           
+sky130_fd_pr__nfet_g5v0d10v5 (3)           |sky130_fd_pr__nfet_g5v0d10v5 (3)           
+Number of devices: 6                       |Number of devices: 6                       
+Number of nets: 7                          |Number of nets: 7                          
+---------------------------------------------------------------------------------------
+Circuits match uniquely.
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: lvl_up                          |Circuit 2: lvl_up                          
+-------------------------------------------|-------------------------------------------
+vddl                                       |vddl                                       
+gnd                                        |gnd                                        
+in                                         |in                                         
+out                                        |out                                        
+outb                                       |outb                                       
+vddh                                       |vddh                                       
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes lvl_up and lvl_up are equivalent.
+Circuits match uniquely.

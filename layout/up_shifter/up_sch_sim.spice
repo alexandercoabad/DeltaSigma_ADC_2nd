@@ -1,0 +1,11 @@
+* 1.8 V -> 3.3 V level shifter (up-shifter), one signal, non-inverting, both outputs.
+* Input inverter on the 1.8 V rail (in -> inb), NMOS pulls on in/inb, cross-coupled PMOS to the 3.3 V rail.
+* Gates of the nfets see only 0..vddl; every other oxide voltage <= vddh.  All devices g5v0d10v5.
+.subckt lvl_up in out outb vddl vddh gnd
+Xni inb in gnd gnd sky130_fd_pr__nfet_g5v0d10v5 w=2.0 l=0.5 nf=1
+Xpi inb in vddl vddl sky130_fd_pr__pfet_g5v0d10v5 w=4.0 l=0.5 nf=1
+Xn1 outb in gnd gnd sky130_fd_pr__nfet_g5v0d10v5 w=WNV l=0.5 nf=1
+Xn2 out inb gnd gnd sky130_fd_pr__nfet_g5v0d10v5 w=WNV l=0.5 nf=1
+Xp1 outb out vddh vddh sky130_fd_pr__pfet_g5v0d10v5 w=WPV l=0.5 nf=1
+Xp2 out outb vddh vddh sky130_fd_pr__pfet_g5v0d10v5 w=WPV l=0.5 nf=1
+.ends

@@ -1,0 +1,8 @@
+ss -40 1.62 2.97 tPLH 1.95 ns tPHL 1.20 ns  out high 2.97 low 0.000 outb high 2.97
+ss 125 1.62 2.97 tPLH 2.18 ns tPHL 1.17 ns  out high 2.97 low 0.000 outb high 2.97
+tt 27 1.8 3.3 tPLH 1.46 ns tPHL 0.84 ns  out high 3.30 low 0.000 outb high 3.30
+ff -40 1.98 3.63 tPLH 1.12 ns tPHL 0.70 ns  out high 3.63 low 0.000 outb high 3.63
+ff 125 1.98 3.63 tPLH 1.29 ns tPHL 0.70 ns  out high 3.63 low 0.000 outb high 3.63
+ss -40 1.62 3.63 tPLH 1.98 ns tPHL 1.40 ns  out high 3.63 low 0.000 outb high 3.63
+ff -40 1.62 3.63 tPLH 1.39 ns tPHL 0.97 ns  out high 3.63 low 0.000 outb high 3.63
+ss -40 1.98 2.97 tPLH 1.39 ns tPHL 0.84 ns  out high 2.97 low 0.000 outb high 2.97
