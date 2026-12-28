@@ -7,7 +7,7 @@ project:
   language:     "Verilog"
   clock_hz:     1024000       # 1.024 MHz: bitstream clock (OSR 256, 2 kHz band, 4 kS/s); 2.048 MHz (4 kHz band) is a later test
 
-  tiles: "1x1"             # 28 Dec: decimator and serializer merged, ripple-carry adders (docs/CIC3_1X1.md); about 8,200 um2 of cells in my synthesis model (default flow about 4 % higher) plus the clock generator 720 um2. NOT yet hardened. If it fails, see the fallback list in docs/CIC3_1X1.md; last resort "1x2" (known to pass)
+  tiles: "1x1"             # 28 Dec: decimator and serializer merged, ripple-carry adders (docs/CIC3_1X1.md); about 8,200 um2 of cells in my synthesis model (default flow about 4 % higher) plus the clock generator 720 um2. HARDENED: GDS run 152 passed (60.9 % utilisation, 168 flip-flops, precheck 19 of 19, gate-level test 5 of 5, SYNTH_ADDER_TYPE RCA, density 70). Fallback "1x2" if a later change breaks it (docs/CIC3_1X1.md)
 
   # Used as a macro inside the analog tile the name does not have to be unique; for a stand-alone shuttle submission make it unique, e.g. tt_um_<user>_cic3_decimator (then update test/tb.v too)
   top_module:  "tt_um_cic3_decimator"

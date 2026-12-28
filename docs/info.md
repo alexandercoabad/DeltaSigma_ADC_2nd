@@ -8,12 +8,12 @@ A 3rd-order cascaded integrator-comb (CIC) decimator for the 1-bit output of a 2
 (the digital half of an open-source Sky130 delta-sigma ADC; the analog modulator is a separate design and is not in this tile).
 
 - Input: one bit per clock on `ui[0]` (1 = high).
-- Three integrators run at the clock rate, three combs at clock/256 (decimation ratio R = 256, 25-bit modular two's-complement words).
-- Output: a 16-bit code (the 25-bit CIC word shifted right by 8, saturated at 65535), updated every 256 clocks and sent serially: on the clock after the update `FS` (`uo[1]`) goes high for one clock while `SDO` (`uo[0]`) carries the MSB, then the next 15 bits follow MSB first, one per clock. `SDO` and `FS` are 0 for the other 240 clocks of the frame.
+- Three integrators run at the clock rate, one shared comb subtractor is used three times per output word in a ring of delay registers (decimation ratio R = 256, 25-bit modular two's-complement arithmetic). The word widths are pruned (Hogenauer): integrator 3 is 24 bits and the combs 21 bits, which saves 24 % of the flip-flops against the full-width filter (`docs/CIC3_PRUNED.md`).
+- Output: a 16-bit code, updated every 256 clocks and sent serially straight from the comb register (`src/cic3q_ser.v`, no separate shift register): at counter values 16 to 31 of each frame `FS` (`uo[1]`) is high for one clock while `SDO` (`uo[0]`) carries the MSB, then the next 15 bits follow MSB first, one per clock. `SDO` and `FS` are 0 for the other clocks of the frame.
 - R is the localparam `LOG2R` of `src/project.v` (8: R = 256, the default; 9: R = 512, 28-bit words, one word per 512 clocks).
 - With the intended 1.024 MHz clock the output rate is 4 kS/s (2 kHz signal band). The design is synchronous, so it also works at any lower clock; at 2.048 MHz the output rate is 8 kS/s for a 4 kHz band.
 
-An all-ones input gives code 65535, all-zeros gives 0, and an alternating 0101... stream gives 32768. The Verilog is bit-exact against the Python model in `test/cic_model.py`.
+An all-ones input gives code 65535, all-zeros gives 0, and an alternating 0101... stream gives 32768. Because of the pruning the Verilog is within 1 LSB of the 16-bit code of the full-width Python model in `test/cic_model.py` (the cocotb test uses `TOL = 1`; on modulator records 344 of 381 words are identical and the rms difference is 0.31 LSB; with `P3 = PC = 0` it is bit-exact). On 12 modulator records the output SNDR differs by at most 0.5 dB from the full-width filter. Tile: 1x1, hardened with SYNTH_ADDER_TYPE RCA and density 70 (GDS run 152: 60.9 % utilisation, 168 flip-flops, precheck 19 of 19, gate-level test 5 of 5; `docs/CIC3_1X1.md`).
 The first three output codes after reset are the filter filling up and should be ignored.
 
 ## How to test
@@ -37,13 +37,21 @@ The generator was characterised for the 1.024 MHz first-order modulator; its tim
 
 ## Analog modulator status (separate design, not in this tile)
 
-The decimator is meant for the 2nd-order switched-capacitor modulator of this repository (`sim/`, `model/`); only transistor-level simulation exists for it, no layout of the analog half yet. State on 27 December 2026:
+The decimator is meant for the 2nd-order switched-capacitor modulator of this repository (`sim/`, `model/`); only transistor-level simulation exists for it, no layout of the analog half yet.
+
+**State on 28 December 2026 (the results are split into two papers):**
+
+- **Paper 1, 1.8 V (`paper/paper1_1v8.tex`):** the 12-bit target (about 74 dB at the decimated output) is met in simulation from 0 C at 1.62 V, at about 1.70 V at -20 C and with VDD of at least 1.74 V at -40 C; below 0 C at 1.62 V it is not met (headroom of the self-biased inverter OTA). Specification: minimum supply 1.74 V at low temperature.
+- **Paper 2, 3.3 V thick-oxide loop (`paper/paper2_3v3.tex`, `docs/V33_RESULTS.md`, `docs/V33_STABILITY.md`):** same topology, devices `g5v0d10v5`, 2.97 to 3.63 V. At 0.25 V per side (0.83 of Vref = 0.3 V; half scale is 0.15 V) the decimated output is 84.3 to 89.5 dB at all nine corners (ss/tt/ff x -40/27/125 C), 0.5 to 5.7 mW, with kT/C, reference noise and an injected OTA-noise model; the loop works down to 2.7 V and fails at 2.5 V. With loop capacitors at a quarter of the 1.8 V values and a 10 pF vcm capacitor, OTA noise and lumped mismatch, ss/-40 gives 84.5 to 88.8 dB. OTA noise costs 1.7 to 3.3 dB in the loop. Not shown: small capacitors with mismatch at the warm corners (solver stops, a 1 fF node capacitance removes them), layout, parasitics, clock-phase timing at 3.3 V, silicon. The claim is the 12-bit level in simulation; 13 bits is marginal at the warm corners and 14 bits is not supported.
+- Both papers are simulation only: one run per case, no silicon.
+
+**Earlier state, 27 December 2026 (1.8 V loop):**
 
 - The single-ended loop (L 1.0 / W 80 um OTA, 16x switches, Vref 0.3 V, 50 pF on vcm, real latch, kT/C and reference noise) gives 77 to 82 dB strict SNDR at half scale (0.15 V) at tt/27, tt/125, tt/-40 and ss/125, and is dead at ss/-40 (1.62 V). Its limit is a second harmonic from the static transfer curve of the OTA (`docs/HD2_FINDING.md`).
 - A pseudo-differential loop of two such loops with a transistor common-mode feedback (`docs/FDOTA_CMFB.md`) removes the second harmonic (HD2 -88 to -101 dBc), runs at ss/-40 and gives 81 to 90 dB strict in-band SNDR at half scale over tt/125, ss/125, tt/-40, ss/-40 and tt/27, at 2.4x the single-ended supply current. One simulation per case; five lumped-mismatch draws at tt/125 give 81.7 to 87.1 dB.
 - **At the decimated 16-bit output** (CIC3, R = 256, 4 kS/s; python model of this decimator, not yet compared with the Verilog) the figure is 81 to 86 dB at four corners, but **76.5 to 77.1 dB at ss/-40 (1.62 V)** and **64.7 dB at ss/-40 with 83 % of full scale**. The cause is the third harmonic of the tone (HD3 -59 dBc at half scale, -44.6 dBc at 0.25 V), which is outside the 2 kHz band and is folded into it by the decimation. HD3 falls as the OTA current rises (11 uA at ss/-40: -59 dBc; 69 uA at 1.8 V: -84 dBc); wider header/footer devices and low-threshold core devices do not fix it. See `docs/CIC3_OUTPUT_FINDING.md` and `docs/DIFF_LOOP_STATUS.md`.
 - So the 12-bit target (about 74 dB) is met in simulation at tt/125, ss/125, ff/125 and tt/-40 (84.8 to 90 dB at 83 to 90 % of full scale) and at ss/-40 only for **VDD of at least 1.74 V** (81.3 dB at 83 % of full scale; the 74 dB line is crossed at about 1.71 V). At 1.62 V it is **not met** (ss/-40 54 to 65 dB, ss/0 66.6 dB, tt/-40 68.8 dB at 83 % of full scale). The specification is a minimum supply of 1.74 V at low temperature.
-- Not modelled: OTA thermal and flicker noise, device-level mismatch, real clocks, layout parasitics. Full-scale input is tested only at 0.25 to 0.27 V (83 to 90 % of full scale) in a few cases.
+- Not modelled in the 1.8 V loop: OTA device noise in the transient (an AC estimate gives 74.7 to 80.8 dB at the output), device-level mismatch, real clocks, layout parasitics. Full-scale input is tested only at 0.25 to 0.27 V (83 to 90 % of full scale) in a few cases.
 
 ## Other OTA topologies and related work (27 Dec)
 - Common-source OTA (PMOS current-source load): decimated output 32 to 75 dB in 28 runs, only ff/-40 passes: negative. Push-pull OTA: 39 to 70 dB, 199 to 353 uA: negative. 5T OTA of tt-vco-adc: static screen only, in-loop run failed for an unfound reason: inconclusive (`docs/OTA5T_SCREEN.md`).
