@@ -1,0 +1,2 @@
+nets routed 48, wire boxes 15562, failed connections 0
+[]
