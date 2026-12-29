@@ -1,0 +1,102 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{graphicx,booktabs,amsmath,cite,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+% Single-blind review: authors are named. Check the target venue template/guidelines before submitting.
+\begin{document}
+\title{A Second-Order Switched-Capacitor Delta-Sigma Loop with Thick-Oxide Devices at 3.3\,V in Sky130: Removing the Cold-Start Headroom Limit in Simulation}
+\author{\IEEEauthorblockN{Alexander Co Abad}
+\IEEEauthorblockA{\textit{Department of Electronics, Computer and Electrical Engineering}\\
+\textit{Gokongwei College of Engineering, De La Salle University}\\
+2401 Taft Ave., Manila, Philippines\\
+alexander.abad@dlsu.edu.ph}}
+\maketitle
+\begin{abstract}
+A second-order, single-bit switched-capacitor delta-sigma loop (OSR 256, 1.024\,MHz clock, 2\,kHz band) on a self-biased inverter OTA reaches 12 bits in simulation at 1.8\,V only from 0\,\textdegree C at 1.62\,V, and at $-40$\,\textdegree C only with a supply of at least 1.74\,V~\cite{p1}. The cause is headroom: the stack of one NMOS and one PMOS gate-source voltage does not fit the slow, cold supply. This paper repeats the loop with the same topology but thick-oxide devices (\texttt{g5v0d10v5}) on a 3.3\,V rail. At 0.25\,V per side (0.83 of $V_\mathrm{ref}=0.3$\,V) the decimated 16-bit output is 84.3 to 89.5\,dB over the nine corners SS/TT/FF $\times$ $-40$/27/125\,\textdegree C (2.97 to 3.63\,V), with kT/C and reference noise injected, at 0.5 to 5.7\,mW. With loop capacitors at a quarter of the 1.8\,V values and a 10\,pF common-mode capacitor, an injected OTA-noise model and random mismatch, SS/$-40$\,\textdegree C gives 84.5 to 88.8\,dB. The loop works down to 2.7\,V and fails at 2.5\,V. The two TT corners give 84.3 to 87.7\,dB over four seeds and a half time step at default solver tolerances, though loose or trapezoidal settings give 72.6 to 80.9\,dB, which I attribute to numerical artefacts; the small-capacitor warm corners did not finish with noise and mismatch on. An area sum puts the loop and a hardened CIC3 macro at 64 to 69\,\% of a 2$\times$2 tile before routing. Everything is simulation; nothing is laid out or measured.
+\end{abstract}
+\begin{IEEEkeywords}
+delta-sigma, switched-capacitor, thick-oxide, Sky130, Tiny Tapeout, open-source design
+\end{IEEEkeywords}
+
+\section{Introduction}
+The 1.8\,V second-order loop of~\cite{p1} gives 12 bits (74\,dB) at its decimated output in simulation, but not at SS/$-40$\,\textdegree C and 1.62\,V: the self-biased inverter OTA draws about 1\,\textmu A there because $V_{GS,n}+V_{SG,p}$ leaves no room, the third harmonic grows and the decimator, which has no guard band, folds it into the band. A common-source stage, a push-pull stage, wider headers and low-threshold devices did not help; a minimum supply of 1.74\,V does~\cite{p1}. The open VCO-based converter~\cite{vco} specifies its 12-bit result down to $-20$\,\textdegree C only. A Tiny Tapeout analog tile can use a 3.3\,V analog rail (\texttt{VAPWR}), as my first-order 3.3\,V tile does~\cite{v33tile}, so the question here is simple: if only the devices and the supply change, does the cold failure go away, and what does it cost in power and area?
+
+\section{Loop and Method}
+\begin{figure}[t]\centering
+\begin{tikzpicture}[>=Stealth,node distance=5mm,blk/.style={draw,minimum height=7mm,minimum width=11mm,font=\scriptsize,inner sep=2pt},sm/.style={circle,draw,inner sep=0.5pt,font=\scriptsize}]
+\node[sm](s){$\Sigma$};
+\node[blk,right=of s](i1){$\int a_1$};
+\node[blk,right=of i1](i2){$\int a_2$};
+\node[blk,right=of i2](q){1 bit};
+\node[blk,right=5mm of q](d){CIC3};
+\node[right=3mm of d,font=\scriptsize,align=left](o){16-bit\\serial};
+\draw[<-](s)--++(-8mm,0)node[left,font=\scriptsize]{$V_\mathrm{in}$};
+\draw[->](s)--(i1);\draw[->](i1)--(i2);\draw[->](i2)--(q);\draw[->](q)--(d);\draw[->](d)--(o);
+\draw[->](q.south)--++(0,-6mm)-|(s.south)node[pos=0.25,below,font=\scriptsize]{DAC $\pm V_\mathrm{ref}$};
+\end{tikzpicture}
+\caption{Second-order loop of~\cite{p1}; in this paper only the devices (thick oxide) and the rail (3.3\,V) differ.}\label{fig:arch}\end{figure}
+The topology, switch sizing (16$\times$ transmission gates), pseudo-differential structure with transistor common-mode feedback (1\,M$\Omega$ sense resistors), $V_\mathrm{ref}=0.3$\,V and the Python CIC3 model are those of~\cite{p1}. Only three things change: devices are \texttt{sky130\_fd\_pr\_\_nfet\_g5v0d10v5} and \texttt{pfet\_g5v0d10v5} with OTA $L=2$\,\textmu m (the minimum is 0.5\,\textmu m); the OTA core is 16/64\,\textmu m at \texttt{OTA\_SCALE} 0.5 (8/32\,\textmu m at 0.25); and the rail is 2.97, 3.3 or 3.63\,V. The input is 0.25\,V per side (0.83 of $V_\mathrm{ref}$) unless called half scale (0.15\,V). Runs are ngspice transients of 8192 clocks, simulated in GitHub Actions. SNDR uses a Hann window, tone on bin 5 (625\,Hz), signal = three tone bins, noise and distortion = the other bins up to 2\,kHz; ``output'' is the same measure after the CIC3 (16-bit word, median over 16 decimation phases), ``strict'' is the in-band value before it. ENOB $=(\mathrm{SNDR}-1.76)/6.02$, so 74\,dB is 12 bits. kT/C ($n_\mathrm{fac}=2$) and 100\,\textmu V reference noise are injected once per clock. Single run per row unless stated.
+
+\emph{OTA noise.} A static \texttt{.noise} run of one stage gives 7.7\,\textmu V rms over 1\,Hz to 2\,kHz at SS/$-40$\,\textdegree C, 2.97\,V (12.4\,\textmu V to 512\,kHz) and 9.1\,\textmu V at TT/125\,\textdegree C, mostly flicker. A wrapper adds a coloured Gaussian voltage, one value per clock, from a five-point PSD table, in series with the gate of each core device; its rms matches the static numbers (7.68 and 12.43\,\textmu V). One value per clock folds the whole spectrum into the sampling band, as a sampled loop does, but the PSD is coarse; a result within 3\,dB of 74\,dB would be marginal.
+
+\emph{Mismatch.} Lumped random errors, drawn with a seeded generator: capacitor ratio $\sigma=1$\,\% at the 1.8\,V capacitor size (scaled by $1/\sqrt{C}$: 1.41\,\% at $\times0.5$, 2.0\,\% at $\times0.25$), OTA gain 2\,\%, reference 0.5\,\%, comparator offset 10\,mV. These are the 1.8\,V values carried over, not extracted at 3.3\,V.
+
+\section{Corners, Supply and Power}
+\begin{table}[t]\caption{3.3\,V loop, loop caps $\times0.25$ (0.875/2.5/0.5/1\,pF), $C_{vcm}=10$\,pF, \texttt{OTA\_SCALE} 0.25, 0.25\,V per side, bin 5, no OTA noise, no mismatch, one seed.}\label{tab:c}
+\centering\small\begin{tabular}{@{}lcccc@{}}\toprule
+Corner & Strict & Output & HD3 & $P$\\
+ & (dB) & (dB) & (dBc) & (mW)\\\midrule
+SS/$-40$, 2.97\,V & 83.1 & 88.8 & $-84.4$ & 1.16\\
+SS/27, 2.97\,V & 84.0 & 89.5 & $-84.8$ & 1.23\\
+SS/125, 2.97\,V & 80.0 & 86.8 & $-80.5$ & 1.33\\
+TT/$-40$, 3.3\,V & 82.9 & 87.0 & $-83.5$ & 2.88\\
+TT/27, 3.3\,V & 81.7 & 87.3$^\ast$ & $-82.4$ & 2.71\\
+TT/125, 3.3\,V & 78.2 & 84.8$^\ast$ & $-79.1$ & 2.60\\
+FF/$-40$, 3.63\,V & 83.5 & 86.5 & $-84.6$ & 5.69\\
+FF/27, 3.63\,V & 81.5 & 86.9 & $-82.8$ & 5.04\\
+FF/125, 3.63\,V & 78.8 & 86.1 & $-79.1$ & 4.50\\\midrule
+SS/$-40$, 2.7\,V & 82.0 & 87.6 & $-83.1$ & 0.53\\
+SS/$-40$, half scale & 84.1 & 84.4 & $-88.0$ & 1.16\\\bottomrule
+\end{tabular}\\[2pt]{\footnotesize $^\ast$Default solver tolerances; confirmed by further seeds and a half time step, see text.}
+\end{table}
+Table~\ref{tab:c} gives the nine corners for the smallest capacitor set. The decimated output is 84.3 to 89.5\,dB at all finished rows, at least 10\,dB above 74\,dB; the lowest strict in-band value is 78.2\,dB at TT/125, where the warm corners as a group are weakest. HD2 is below $-93$\,dBc throughout. With the nominal capacitors (loop caps as 1.8\,V, $C_{vcm}=50$\,pF) the same loop gives 88.4 to 90.1\,dB at SS/$-40$ (three seeds, spread 1.7\,dB) and 87.0 to 88.0\,dB at TT/125 (two seeds). At \texttt{OTA\_SCALE} 0.5 the current is 634\,\textmu A at SS/$-40$ (1.88\,mW); 0.25 halves it and keeps the output above 86\,dB at the corners that finished.
+
+\emph{Supply.} At SS/$-40$\,\textdegree C the output is 87.7\,dB at 2.7\,V (317\,\textmu A at scale 0.5) and 46.5\,dB at 2.5\,V (167\,\textmu A, HD3 $-37$\,dBc), the 1.8\,V cold signature again. The 74\,dB line lies between 2.5 and 2.7\,V, so the rail must stay above about 2.7\,V; the shuttle rail tolerance is not checked here.
+
+\emph{Solver sensitivity.} TT/27 and TT/125 gave trouble: some runs stopped in the solver (``timestep too small'' at random clocks on all four retry settings), and two variant settings disagreed with the default run. Default tolerances gave 87.3 and 84.8\,dB, loose tolerances 78.9 and 80.9\,dB, and a trapezoidal integrator 78.9 and 72.6\,dB. The trapezoidal runs show an integrator-2 swing of 2.2 to 2.5\,$V_\mathrm{ref}$ against 0.9 to 1.0 in the default runs, which is not physical for this loop. To decide between the settings I repeated both corners at default tolerances with new noise seeds and with half the time step. Six of eight jobs finished: at TT/27 the output is 87.4 (half step), 87.7 and 86.7\,dB (seeds 3 and 4), at TT/125 85.9 and 84.3\,dB (half step, seeds 1 and 2) and 85.5\,dB (seed 4); strict in-band values are 81.4 to 82.5 and 78.4 to 80.0\,dB. Seeds and time step move the output by at most 1.6\,dB, in agreement with the first default runs (87.3 and 84.8\,dB) and 10 dB or more above 74\,dB. This supports the default tolerances and leaves the loose and trapezoidal values as numerical artefacts, though I could not show that for the loose runs, which have a normal swing. Two of the eight stopped on all four settings (TT/125 seed 3, TT/27 half step seed 2). A deterministic repeat of TT/125 seed 3 stopped at the same clocks (4423, 954, 8205, 585), so the stops are a property of the netlist and not of the machine. Adding 1 or 10\,fF from every node to ground (the ngspice option \texttt{cshunt}), 5\,fF on the OTA outputs and virtual grounds, or a 10$^{12}\,\Omega$ resistor from every node to ground made both runs finish: TT/125 seed 3 gave 85.7 to 86.8\,dB at the output (strict 79.8 to 80.2\,dB), TT/27 half step seed 2 gave 86.8 to 87.0\,dB (81.0 to 81.5\,dB). The options are neutral to within 0.9\,dB where a reference exists: TT/125 seed 4 with 1\,fF gave 84.6 against 85.5\,dB without, and with OTA noise on, TT/125 gave 84.8 without options and 84.3 and 84.2\,dB with them. Some of these finished only on a later retry setting, but the integrator-2 swing is 0.89 to 0.97\,$V_\mathrm{ref}$ in all of them, not the 2.2 to 2.5 of the trapezoidal artefact.
+
+\section{Capacitors, Noise and Mismatch}
+\begin{table}[t]\caption{Capacitor size, OTA noise (\texttt{ota\_vn}; 2 = four times the noise power) and mismatch at SS/$-40$\,\textdegree C, 2.97\,V, 0.25\,V per side, bin 5, \texttt{OTA\_SCALE} 0.5.}\label{tab:n}
+\centering\small\begin{tabular}{@{}llcc@{}}\toprule
+Caps / $C_{vcm}$ & Case & Strict & Output\\
+ & & (dB) & (dB)\\\midrule
+nominal / 50\,pF & no noise & 85.6 & 90.1\\
+nominal / 50\,pF & \texttt{ota\_vn}=1, seed 1 / 2 & 83.9 / 86.7 & 88.1 / 91.1\\
+nominal / 50\,pF & \texttt{ota\_vn}=2 & 82.9 & 86.8\\
+$\times0.5$ / 10\,pF & noise, no mismatch & 87.0 & 88.8\\
+$\times0.5$ / 10\,pF & noise + mismatch, draw 2 & 84.2 & 88.0\\
+$\times0.25$ / 10\,pF & noise, no mismatch & 85.1 & 87.8\\
+$\times0.25$ / 10\,pF & noise + mismatch, draw 2 / 3 & 83.3 / 83.4 & 86.8 / 84.5\\\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:n} separates the effects. In the loop the injected OTA noise costs 1.7 to 3.3\,dB on the output at up to four times the static noise power, below the 6\,dB drop that I took as the sign of a noise-limited loop; the seed-to-seed spread of the output (88.1 against 91.1\,dB) is as large as the effect, so no finer statement is possible. An earlier hand estimate that referred the OTA noise to the first integrator input suggested a much larger loss; the transient does not show it, and I have not found which assumption made the estimate pessimistic. Shrinking the loop capacitors to a quarter, and the common-mode capacitor from 50 to 10\,pF (5\,pF in a separate run), costs 1 to 3\,dB and leaves the swing unclipped (0.99 to 1.76\,V on the OTA outputs); HD2 stays at $-93$ to $-100$\,dBc, HD3 at $-86$ to $-88$\,dBc. Three mismatch draws per set were run; two of three finished at the smallest set and one of three at the middle set, with 83.3 to 84.2\,dB strict.
+
+The scope of this table is narrow. Only SS/$-40$\,\textdegree C was covered with the full noise and mismatch set: all six TT/125 small-capacitor jobs stopped in the solver (``timestep too small'' at random clock numbers on all four retry settings), although the same capacitors finished at TT/125 with noise and mismatch off. A TT/125 run with the OTA noise alone finished (84.2 to 84.8\,dB at the output, strict 79.2 to 80.3\,dB, with and without the stability options above), so the stops come at least partly from the mismatch parameters, and a rerun of the mismatch draws with the \texttt{cshunt} option has not been done. Three draws with 1.8\,V sigmas are a screen, not a yield.
+
+\emph{Common-mode capacitor.} With the smallest loop capacitors and \texttt{OTA\_SCALE} 0.25 I swept $C_{vcm}$ at SS/$-40$\,\textdegree C and TT/125\,\textdegree C (one seed each, no mismatch). The decimated output is 86.3 and 85.5\,dB with no capacitor, 87.7 and 86.2\,dB at 1\,pF, 87.7 and 86.8\,dB at 2\,pF and 87.8 and 86.4\,dB at 5\,pF; strict in-band 79.2 to 84.0\,dB, swing 0.92 to 0.98\,$V_\mathrm{ref}$. Removing the capacitor costs 1 to 1.5\,dB and up to 3\,dB of HD3 ($-80.1$ against $-83.1$\,dBc at TT/125), so a capacitor of 2\,pF is enough and 10\,pF is not needed. Five of the eight runs stopped in the solver on the first settings and finished on extra retries. The ff corner, mismatch and the replica's own noise on this node are not covered.
+
+\section{Area and Limits}
+An area sum, not a floorplan, for the 2$\times$2 tile with \texttt{VAPWR} (319.24 $\times$ 225.76\,\textmu m, 72,100\,\textmu m$^2$): loop capacitors 7,100\,\textmu m$^2$ at $\times0.25$ (730\,\textmu m$^2$/pF) against 14,200 at $\times0.5$, $C_{vcm}$ of 2\,pF as a thick-oxide MOS capacitor 919 (laid out; 1.95\,pF extracted at 1.65\,V, 2.9\,fF/\textmu m$^2$ of gate area; 7,300 at 10\,pF in a MIM array), four OTAs 4,800 to 8,400 (2,093 each laid out at scale 0.5; the low end is a guess), four CMFB stages 3,290 (laid out, 822 each in the second revision; I had estimated 2,000), comparator 2,700, replica 960, switches 1,800 to 2,000, seven level shifters 1,460, and the hardened decimator macro of 17,955\,\textmu m$^2$ (161 $\times$ 111.5\,\textmu m, which contains the clock generator; it passed GDS, precheck 19 of 19 and gate-level tests). That is 41,000 to 44,800\,\textmu m$^2$ (57 to 62\,\%) at $\times0.25$ and 48,100 to 51,900 (67 to 72\,\%) at $\times0.5$. With a 50\,pF common-mode capacitor the sum would be 75,000 to 86,000\,\textmu m$^2$ and not fit. Routing and keep-outs usually take 25 to 35\,\%, so the smallest set is possible but tight and the middle set unlikely.
+
+What this does not cover: layout and extraction (parasitics of 10 to 50\,fF are 2 to 10\,\% of a 0.5\,pF capacitor, which is also below the 1\,pF MIM unit of 22.2 $\times$ 22.2\,\textmu m, so a common unit of about 0.125\,pF is needed); the six clock phases, which come from a 1.8\,V generator through level shifters whose skew and non-overlap at 3.3\,V were not simulated (the loop runs use ideal phases); the OTA at scale 0.25, which has no layout; the CIC3 Verilog on the loop's bit streams (the Python model was used); the rail tolerance of the shuttle; and the sf and fs corners. The results are single runs with one seed and injected, not device, noise.
+
+\section{Conclusion}
+Changing only the devices and the supply removes the cold headroom failure of the inverter OTA in simulation: at 0.25\,V per side the decimated output is 84.3 to 89.5\,dB over nine corners at 2.97 to 3.63\,V, down to 2.7\,V, at 0.5 to 5.7\,mW. This holds with loop capacitors at a quarter, a common-mode capacitor of 10\,pF (2\,pF in a separate sweep), an OTA-noise model and random mismatch at SS/$-40$\,\textdegree C (84.5 to 88.8\,dB). A claim of ``12 bits'' is supported as: 12-bit level in transistor-level simulation at 0.25\,V per side (0.83 of $V_\mathrm{ref}$), at all nine corners at default solver tolerances (TT/27 and TT/125 with repeated seeds and a half time step), before layout, extraction, clock-phase timing and silicon. Open next: the warm small-capacitor mismatch draws with a node-to-ground capacitance, the CIC3 RTL on the bit streams, and a floorplan of the tile.
+
+\begin{thebibliography}{9}
+\bibitem{p1} A.~C. Abad, ``A second-order switched-capacitor delta-sigma ADC at OSR 256 with CIC3 decimation in Sky130: transistor-level loop results at 1.8\,V and what limited them,'' paper 1, repository \texttt{DeltaSigma\_ADC\_2nd}, 2026.
+\bibitem{v33tile} A.~C. Abad, ``A first-order switched-capacitor delta-sigma ADC at 3.3\,V with CIC2 decimation on a Tiny Tapeout analog tile,'' repository \texttt{DeltaSigma\_ADC}, 2026.
+\bibitem{vco} Z.~Zhang, ``A 1.8-V second-order VCO $\Delta\Sigma$ ADC with linear V-to-I and on-chip Sinc$^3$ CIC in 130-nm CMOS,'' arXiv:2612.18739 (ID from the repository), \texttt{github.com/Arcadia-1/tt-vco-adc}.
+\bibitem{schreier} R.~Schreier and G.~C. Temes, \emph{Understanding Delta-Sigma Data Converters}. Wiley-IEEE Press, 2005.
+\bibitem{hog} E.~B. Hogenauer, ``An economical class of digital filters for decimation and interpolation,'' \emph{IEEE Trans. Acoust., Speech, Signal Process.}, vol.~ASSP-29, no.~2, pp. 155--162, Apr. 1981.
+\end{thebibliography}
+\end{document}

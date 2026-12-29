@@ -1,0 +1,15 @@
+* NGSPICE file created from moscap_2p.ext - technology: sky130A
+
+.subckt sky130_fd_pr__nfet_g5v0d10v5_8Z26GF B D0 G S1 D2 S3 D4 S5 a_2545_n2800#
+X0 D2 G S1 B sky130_fd_pr__nfet_g5v0d10v5 ad=4.06 pd=28.29 as=4.06 ps=28.29 w=28 l=4
+X1 a_2545_n2800# G S5 B sky130_fd_pr__nfet_g5v0d10v5 ad=8.12 pd=56.58 as=4.06 ps=28.29 w=28 l=4
+X2 D4 G S3 B sky130_fd_pr__nfet_g5v0d10v5 ad=4.06 pd=28.29 as=4.06 ps=28.29 w=28 l=4
+X3 S5 G D4 B sky130_fd_pr__nfet_g5v0d10v5 ad=4.06 pd=28.29 as=4.06 ps=28.29 w=28 l=4
+X4 S3 G D2 B sky130_fd_pr__nfet_g5v0d10v5 ad=4.06 pd=28.29 as=4.06 ps=28.29 w=28 l=4
+X5 S1 G D0 B sky130_fd_pr__nfet_g5v0d10v5 ad=4.06 pd=28.29 as=8.12 ps=56.58 w=28 l=4
+.ends
+
+.subckt moscap_2p gnd vcm
+Xm0 gnd gnd vcm gnd gnd gnd gnd gnd gnd sky130_fd_pr__nfet_g5v0d10v5_8Z26GF
+.ends
+

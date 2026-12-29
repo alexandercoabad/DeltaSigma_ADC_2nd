@@ -20,3 +20,13 @@ Variants A to E at ss/-40 C 2.97 V and tt/125 C 3.3 V; expected values are writt
 1. Run dsm2-v33c and dsm2-v33b together (25 jobs, independent).
 2. Pick the capacitor set and OTA scale. Then the corner matrix, mismatch and the CIC3 RTL check (wave 2 of V33_PLAN.md), then the floorplan.
 3. Check the shuttle rail (uses_vapwr) before the power budget.
+
+## Update, 29 December: vcm capacitor and CMFB
+dsm2-v33v/w (`V33_VCM_CAP.md`): at set E loop caps the output is 85.5 to 87.8 dB for cvcm = none, 1, 2 and 5 pF at ss/-40 C and tt/125 C, so the capacitor is taken as 2 pF, drawn as a thick-oxide MOS capacitor (`layout/moscap/`: 30.05 x 30.59 um = 919 um2, DRC, LVS and KLayout clean, extracted 1.95 pF at 1.65 V tt, `V33_LAYOUT_VCMCAP.md`). The CMFB half cell is laid out in a second, tighter revision (`V33_LAYOUT_CMFB.md`): 28.66 x 28.685 um = 822 um2 (first version 1,710, second 1,192), four halves 3,288 um2. The sums in this file change as follows:
+| item | before | now |
+|---|---|---|
+| vcm capacitor | 10 pF, about 7,300 | 2 pF MOS, 919 (laid out) |
+| 4 CMFB stages | about 2,000 (estimate) | 3,288 (laid out, 4 x 822) |
+| set E sum | 46,100 to 49,900 (64 to 69 %) | 41,000 to 44,800 (57 to 62 %) |
+| set C sum | 53,200 to 57,000 (74 to 79 %) | 48,100 to 51,900 (67 to 72 %) |
+Sums of bounding boxes, before routing, as above. The tile still has to be placed: with the drawn block sizes of layout4 (loop capacitor arrays, TG arrays and OTAs as in `layout/floorplan/`) the blocks add up to about 48,000 um2 (66.6 % of the die, 72.5 % of the area left after the power stripes and the pin channel); a legal packing was found by a search only with the earlier CMFB and a 5 pF vcm capacitor, not yet with these cells.
