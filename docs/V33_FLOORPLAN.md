@@ -11,9 +11,9 @@ ESTIMATE from block areas, not a floorplan: no placement, routing, keep-outs or 
 | block | E (x0.25) | C (x0.5) | basis |
 |---|---|---|---|
 | loop capacitors, both sides | 7,118 (9.75 pF) | 14,235 (19.5 pF) | 730 um2/pF (V33_REUSE.md), not laid out |
-| vcm capacitor 10 pF | 7,300 | 7,300 | same |
+| vcm capacitor 10 pF | 7,300 | 7,300 | same (29 Dec: 2 pF as MOS capacitor, laid out, 919 um2, `V33_LAYOUT_VCMCAP.md`) |
 | 4 OTAs | 4,800 to 8,372 | 4,800 to 8,372 | 2,093 each at OTA_SCALE 0.5 (laid out, DRC and LVS clean); low value is my guess for OTA_SCALE 0.25 (about 1,200), not laid out |
-| 4 CMFB stages | 2,000 | 2,000 | about 500 each (V33_REUSE.md estimate) |
+| 4 CMFB stages | 2,000 | 2,000 | about 500 each (V33_REUSE.md estimate; 29 Dec: laid out, 822 each, 3,288 in all) |
 | comparator | 2,701 | 2,701 | `comp_compact.gds` |
 | vcm replica | 957 | 957 | `vcm_replica.gds` (check that it is 1/4 of the OTA) |
 | transmission gates | 1,800 to 2,000 | 1,800 to 2,000 | about 16 x 112 um2, count is a guess |
@@ -37,3 +37,6 @@ ESTIMATE from block areas, not a floorplan: no placement, routing, keep-outs or 
 
 ## Decision
 Take set E for the floorplan, with a fallback to C only if the macro shrinks or the OTA layout is re-done smaller. Before starting layout: (1) settle the unit capacitor and an extracted-parasitic check of set E, (2) the shuttle rail, (3) dsm2-v33e for the tt corners, (4) a tile-level plan: macro in one corner by its pins, analog core beside it.
+
+## Update, 29 December
+The layout4 floorplan (separate document, `layout/floorplan/README_floorplan_v1.md`) replaces the estimates by drawn block sizes. Two items changed since the table above: the CMFB half cell is laid out and was then made more compact (28.66 x 28.685 um = 822 um2, four halves 3,288 um2, `V33_LAYOUT_CMFB_v3.md`; the earlier versions were 1,710 and 1,192 um2), and the vcm capacitor is taken as 2 pF (dsm2-v33v/w: output 85.5 to 87.8 dB for none, 1, 2, 5 pF; `V33_VCM_CAP.md`), drawn as a MOS capacitor of 919 um2 instead of 7,300 (10 pF MIM). With both: set E 41,000 to 44,800 um2 (57 to 62 % of the tile), set C 48,100 to 51,900 um2 (67 to 72 %); with the drawn block sizes of layout4 about 48,000 um2 = 66.6 % of the die (72.5 % of the usable area). Placement with these cells has not been run. Also from the Tiny Tapeout analog spec page: only ua[0] to ua[5] exist (4 are planned: vin+, vin-, rp, rn), metal 5 is not allowed, and `cap_side.gds` and `cap_vcm.gds` of layout1 use met5 pin lanes (8 and 2 shapes) and must be redrawn; the MOS vcm capacitor uses metal 1 and 2 only.
