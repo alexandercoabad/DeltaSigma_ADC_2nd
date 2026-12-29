@@ -13,7 +13,7 @@ Link to 3D viewer: https://gds-viewer.tinytapeout.com/?model=https://alexanderco
 
 **What is simulation only:** the analog modulator (two integrators on a self-biased inverter OTA, transmission-gate switches, replica common mode, one-bit DAC, StrongARM latch), single-ended and pseudo-differential. Single-ended analog cells have been laid out and checked (DRC, LVS) but not assembled or extracted; nothing has been measured on silicon.
 
-# layout2: blocks reused from the first-order 3.3 V tile (28 Dec 2026)
+## layout2: blocks reused from the first-order 3.3 V tile (28 Dec 2026)
 
 Copied unchanged from the first-order repo (DeltaSigma_ADC, `layout/blocks`, `layout/<cell>`, `layout/tile2x2`), except the decimator, which is the new 1x1 macro (GDS run #157, commit in `decimator_commit_id.json`). Sizes from the GDS bounding boxes.
 
@@ -34,16 +34,11 @@ switch 8/24 (layout1), set E capacitor arrays and vcm capacitor (layout1), up le
 - The OTA is the 0.5-scale core (634 uA at ss/-40 2.97 V, 1.88 mW per loop in the simulations); the 0.25 version (389 uA) has no layout.
 - These cells were DRC and LVS clean in the first-order repo; I have not re-run those checks here on the copies.
 
-## Routed 2x2 tile (3.3 V loop), DRC clean and precheck passed (29 December 2026)
+# Routed 2x2 tile (3.3 V loop), DRC clean and precheck passed (29 December 2026)
 
 ![Routed 2x2 3.3 V tile: CIC3 decimator macro top left, OTAs and capacitor arrays below, power stripes at the right](docs/img/deltasigma_adc_2nd_top_layout.png)
 
 Layer view of the final top GDS `tt_um_alexandercoabad_dsm2_adc` (319.24 x 225.76 um): the 1.8 V CIC3 decimator macro with its clock generator at the top left, the thick-oxide OTAs, switches and MIM capacitor arrays below it, and the VGND, VDPWR and VAPWR stripes on met4 at the right.
-
-## Why the tile is small enough (30 December 2026)
-
-The 39 placed blocks add up to 47,764 um2, 66.3 % of the 72,072 um2 tile (bounding boxes); without the decimator macro the rest is 55 % full. The area is set mostly by the capacitors: the loop capacitors are a quarter of the first sizing (4.9 pF per side, 9,650 um2 for both sides) and the vcm capacitor is 2 pF (919 um2), both checked in simulation before they were drawn (84.5 to 88.8 dB at ss/-40 C with small capacitors, 85.5 to 87.8 dB for 0 to 5 pF on vcm; single seeds). The same loop at the original 1.8 V sizing (19.5 pF per side, 50 pF on vcm) would need about 45,800 um2 of blocks against about 51,100 um2 free next to the decimator, which I do not expect to route. This is a statement about the two loops as simulated, not about the two supplies: the 1.8 V loop with small capacitors has not been simulated yet (`dsm2-v18c`, not run). Details: `docs/V33_TILE_FIT.md`.
-
 
 **Result (29 Dec):** 39 blocks placed (47,763 um2, 66.3 % of the die, no overlaps) and routed with 48 nets; KLayout sky130A DRC 0 on the routed top; a metal-only connectivity check shows no open and no short; the Tiny Tapeout precheck passes **19 of 19 checks (Actions run #202)**. The capacitor arrays no longer use metal 5 (Tiny Tapeout forbids it): the lanes were moved to met4 and the changed cell was LVS-checked again before the top was built on it (`docs/V33_CAP_SIDE_MET5.md`).
 
@@ -51,8 +46,9 @@ The 39 placed blocks add up to 47,764 um2, 66.3 % of the 72,072 um2 tile (boundi
 
 **What this is and is not:** a layout with DRC, a metal-only connectivity check and the Tiny Tapeout checks passed. Not done: LVS with devices and parasitic extraction of the tile; the loop has not been re-simulated with the laid-out comparator, switches and routed wires; the power wires are 0.34 um wide with no straps (IR drop and electromigration unchecked); unused outputs are not tied; the CMFB pfet lost one guard-ring bar (not simulated); which CMFB half belongs to which integrator is an assumption; coupling of the 150 to 300 um clock-phase wires into analog nodes is unchecked. Every performance number in this README is from schematic-level ngspice runs; nothing has been measured on silicon.
 
+## Why the tile is small enough (30 December 2026)
 
-
+The 39 placed blocks add up to 47,764 um2, 66.3 % of the 72,072 um2 tile (bounding boxes); without the decimator macro the rest is 55 % full. The area is set mostly by the capacitors: the loop capacitors are a quarter of the first sizing (4.9 pF per side, 9,650 um2 for both sides) and the vcm capacitor is 2 pF (919 um2), both checked in simulation before they were drawn (84.5 to 88.8 dB at ss/-40 C with small capacitors, 85.5 to 87.8 dB for 0 to 5 pF on vcm; single seeds). The same loop at the original 1.8 V sizing (19.5 pF per side, 50 pF on vcm) would need about 45,800 um2 of blocks against about 51,100 um2 free next to the decimator, which I do not expect to route. This is a statement about the two loops as simulated, not about the two supplies: the 1.8 V loop with small capacitors has not been simulated yet (`dsm2-v18c`, not run). Details: `docs/V33_TILE_FIT.md`.
 
 ## Papers (28 December 2026)
 The results are split into two papers for SMACD 2027 (4 pages each):
