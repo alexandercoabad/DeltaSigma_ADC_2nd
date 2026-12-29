@@ -1,26 +1,24 @@
 # Tiny Tapeout project information
 project:
-  title:        "CIC3 decimator (R=256) for a 2nd-order delta-sigma ADC"
-  author:       "Alexander Co Abad"      # TODO: replace
+  title:        "SD ADC 2nd order: 3.3 V switched-capacitor modulator + CIC3 decimator"
+  author:       "Alexander Co Abad"
   discord:      "alexandercoabad_25756"
-  description:  "3rd-order CIC decimator (R=256, 25-bit word): 1-bit delta-sigma bitstream to a 16-bit code sent serially (SDO, FS) at fclk/256, plus the standard-cell two-phase clock generator of the modulator"
-  language:     "Verilog"
-  clock_hz:     1024000       # 1.024 MHz: bitstream clock (OSR 256, 2 kHz band, 4 kS/s); 2.048 MHz (4 kHz band) is a later test
+  description:  "Fully differential second-order switched-capacitor delta-sigma modulator on 3.3 V thick-oxide devices (OSR 256, 1.024 MHz clock, 2 kHz band) with an on-chip 3rd-order CIC decimator (R=256) sending a 16-bit code serially (SDO, FS). Hand-made layout."
+  language:     "Analog"
+  clock_hz:     1024000
 
-  tiles: "1x1"             # 28 Dec: decimator and serializer merged, ripple-carry adders (docs/CIC3_1X1.md); about 8,200 um2 of cells in my synthesis model (default flow about 4 % higher) plus the clock generator 720 um2. HARDENED: GDS run 152 passed (60.9 % utilisation, 168 flip-flops, precheck 19 of 19, gate-level test 5 of 5, SYNTH_ADDER_TYPE RCA, density 70). Fallback "1x2" if a later change breaks it (docs/CIC3_1X1.md)
+  tiles: "2x2"
+  analog_pins: 4
+  uses_vapwr: true
 
-  # Used as a macro inside the analog tile the name does not have to be unique; for a stand-alone shuttle submission make it unique, e.g. tt_um_<user>_cic3_decimator (then update test/tb.v too)
-  top_module:  "tt_um_cic3_decimator"
+  top_module:  "tt_um_alexandercoabad_dsm2_adc"
 
   source_files:
     - "project.v"
-    - "cic3q_ser.v"
-    - "clkgen_sc.v"
 
 pinout:
-  # Inputs
-  ui[0]: "DIN: 1-bit delta-sigma bitstream"
-  ui[1]: "CLKGEN_IN: clock of the clock generator (same clock as clk)"
+  ui[0]: ""
+  ui[1]: "CLKGEN_IN: clock of the on-chip two-phase clock generator (same 1.024 MHz clock as clk)"
   ui[2]: ""
   ui[3]: ""
   ui[4]: ""
@@ -28,25 +26,30 @@ pinout:
   ui[6]: ""
   ui[7]: ""
 
-  # Outputs
   uo[0]: "SDO: 16-bit code, MSB first, one bit per clock (idle 0)"
   uo[1]: "FS: frame sync, high during the MSB"
-  uo[2]: "0 (unused)"
-  uo[3]: "0 (unused)"
-  uo[4]: "0 (unused)"
-  uo[5]: "0 (unused)"
-  uo[6]: "0 (unused)"
-  uo[7]: "0 (unused)"
+  uo[2]: ""
+  uo[3]: ""
+  uo[4]: ""
+  uo[5]: ""
+  uo[6]: ""
+  uo[7]: ""
 
-  # Bidirectional pins
-  uio[0]: "unused (input)"
-  uio[1]: "unused (input)"
-  uio[2]: "p1a: early sampling phase"
-  uio[3]: "p1ab: complement of p1a"
-  uio[4]: "p1: late sampling phase"
-  uio[5]: "p1b: complement of p1"
-  uio[6]: "p2: transfer phase"
-  uio[7]: "p2b: complement of p2 (cc, the comparator clock, leaves on the uio_oe[7] pin)"
+  uio[0]: ""
+  uio[1]: ""
+  uio[2]: ""
+  uio[3]: ""
+  uio[4]: ""
+  uio[5]: ""
+  uio[6]: ""
+  uio[7]: ""
+
+  ua[0]: "vinp: positive analog input, centred on the on-chip common mode (about 1.65 V)"
+  ua[1]: "vinn: negative analog input"
+  ua[2]: "vrp: positive reference"
+  ua[3]: "vrn: negative reference"
+  ua[4]: ""
+  ua[5]: ""
 
 # Do not change!
 yaml_version: 6
