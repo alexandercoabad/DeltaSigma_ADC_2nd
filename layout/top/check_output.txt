@@ -1,0 +1,1 @@
+blocks 39, sum 47763 um2 = 66.3 % of die, min gap 2.01 um
