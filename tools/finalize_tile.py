@@ -16,4 +16,9 @@ for m in re.finditer(r'PIN (\S+)(.*?)END \1',txt,re.S):
     x1,y1,x2,y2=[round(float(v)*1000) for v in re.findall(r'RECT ([-\d. ]+);',m.group(2))[0].split()]
     b=db.Box(x1,y1,x2,y2); t.shapes(d).insert(b); t.shapes(pin).insert(b)
     t.shapes(lab).insert(db.Text(m.group(1),db.Trans((x1+x2)//2,(y1+y2)//2))); n+=1
+# precheck 'nwell space to urpm' (>= 0.7 um): the right nwell edge of the CMFB pfet (sky130_fd_pr__pfet_g5v0d10v5_TRN9GB, 4 instances) is 0.1 um from the sense resistor's urpm.
+# Trim that nwell edge by 0.6 um (nwell stays 0.4 um beyond the p+ diffusion on that side).
+pc=l.cell('sky130_fd_pr__pfet_g5v0d10v5_TRN9GB')
+if pc is not None:
+    nl=l.layer(64,20); r=db.Region(pc.shapes(nl)); pc.shapes(nl).clear(); pc.shapes(nl).insert(r-db.Region(db.Box(5125,-10000,10000,10000))); print('nwell trimmed in',pc.name)
 l.write(out); print('pins',n,'top',OLD,'->',NEW)
