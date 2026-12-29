@@ -14,7 +14,7 @@ project:
   top_module:  "tt_um_alexandercoabad_dsm2_adc"
 
   source_files:
-    - "project.v"
+    - "tile_stub.v"
 
 pinout:
   ui[0]: ""
