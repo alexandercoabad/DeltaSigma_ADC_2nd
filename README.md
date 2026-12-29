@@ -7,7 +7,7 @@ An open-source study and Tiny Tapeout tile for a **second-order, single-bit, swi
 ## Layout
 Link to 3D viewer: https://gds-viewer.tinytapeout.com/?model=https://alexandercoabad.github.io/DeltaSigma_ADC_2nd/tinytapeout.oas&pdk=sky130A
 
-![Tile layout in the Tiny Tapeout 3D viewer](paper/deltasigma_adc_2nd_top_layout.png)
+The routed tile is shown in the section "Routed 2x2 tile" below.
 
 **What is in the tile (1.8 V digital half; the 3.3 V analog loop was added on 29 Dec, see "Routed 2x2 tile" below):** `src/project.v`: CIC3 decimator (25-bit word, 16-bit code sent serially on `uo[0]` SDO and `uo[1]` FS, input bit on `ui[0]`), plus the standard-cell clock generator. It passes the Tiny Tapeout GDS flow. See `docs/info.md`.
 
