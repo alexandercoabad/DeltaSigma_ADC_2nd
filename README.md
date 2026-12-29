@@ -34,6 +34,19 @@ switch 8/24 (layout1), set E capacitor arrays and vcm capacitor (layout1), up le
 - The OTA is the 0.5-scale core (634 uA at ss/-40 2.97 V, 1.88 mW per loop in the simulations); the 0.25 version (389 uA) has no layout.
 - These cells were DRC and LVS clean in the first-order repo; I have not re-run those checks here on the copies.
 
+## Routed 2x2 tile (3.3 V loop)
+
+![Routed 2x2 3.3 V tile: CIC3 decimator macro top left, OTAs and capacitor arrays below, power stripes at the right](docs/img/deltasigma_adc_2nd_top_layout.png)
+
+Layer view of the final top GDS `tt_um_alexandercoabad_dsm2_adc` (319.24 x 225.76 um): the 1.8 V CIC3 decimator macro with its clock generator at the top left, the thick-oxide OTAs, switches and MIM capacitor arrays below it, and the VGND, VDPWR and VAPWR stripes on met4 at the right. The Tiny Tapeout precheck passes 19 of 19 checks (Actions run #202).
+
+What this picture is and is not: a layout with DRC and the Tiny Tapeout checks passed. It has not been through LVS with devices or parasitic extraction, and the loop has not been re-simulated with the laid-out comparator, switches and wires. Every performance number in this README is from schematic-level ngspice runs; nothing has been measured on silicon.
+
+## Why the tile is small enough (30 December 2026)
+
+The 39 placed blocks add up to 47,764 um2, 66.3 % of the 72,072 um2 tile (bounding boxes); without the decimator macro the rest is 55 % full. The area is set mostly by the capacitors: the loop capacitors are a quarter of the first sizing (4.9 pF per side, 9,650 um2 for both sides) and the vcm capacitor is 2 pF (919 um2), both checked in simulation before they were drawn (84.5 to 88.8 dB at ss/-40 C with small capacitors, 85.5 to 87.8 dB for 0 to 5 pF on vcm; single seeds). The same loop at the original 1.8 V sizing (19.5 pF per side, 50 pF on vcm) would need about 45,800 um2 of blocks against about 51,100 um2 free next to the decimator, which I do not expect to route. This is a statement about the two loops as simulated, not about the two supplies: the 1.8 V loop with small capacitors has not been simulated yet (`dsm2-v18c`, not run). Details: `docs/V33_TILE_FIT.md`.
+
+
 ## Papers (28 December 2026)
 The results are split into two papers for SMACD 2027 (4 pages each):
 - **Paper 1, 1.8 V** (`paper/paper1_1v8.tex`, `.pdf`): the second-order loop on the inverter OTA, the second harmonic and its removal by a differential loop with transistor CMFB, the decimated output, and the minimum supply of 1.74 V at low temperature.
