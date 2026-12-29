@@ -1,0 +1,27 @@
+# 3.3 V second-order tile: status on 29 Dec 2026
+
+## Where it stands
+| item | state |
+|---|---|
+| tile | 2x2 analog 3.3 V, 319.24 x 225.76 um, top module `tt_um_alexandercoabad_dsm2_adc`, 4 analog pins (ua[0] vinp, ua[1] vinn, ua[2] vrp, ua[3] vrn), SDO and FS on uo_out[0..1] |
+| contents | 4 OTAs, 20 sampling switches (8/24), 2 cap_side arrays, 4 CMFB halves (1 Mohm sense resistor inside), 2 pF MOS vcm capacitor, vcm replica, comparator, level shifters, 4 up shifters, CIC3 macro `tt_um_cic3_decimator` (161.0 x 111.52 um, 1.8 V) |
+| placement and routing | 39 blocks placed; 48 nets routed, KLayout DRC 0, metal-only connectivity check: no open, no short |
+| Tiny Tapeout precheck | passed, run #202 (commit 0b3b684), 19 of 19 |
+| decimator 1x1 | passed, runs #150, #152, #157 (168 flip-flops, 11,981 um2, 72.6 % of the core, worst hold slack +0.116 ns, precheck 19/19, gl_test 5/5) |
+| vcm capacitor | 2 pF; 0 to 5 pF give 85.5 to 87.8 dB output SNDR in simulation (V33_VCM_RESULTS.md) |
+
+## Precheck history
+- Run 7: only `nwell_urpm` failed. The nwell of the CMFB pfet `sky130_fd_pr__pfet_g5v0d10v5_TRN9GB` was 0.1 um from the urpm of the sense resistor (0.7 um needed), in all four CMFB halves.
+- Run 8: my first fix trimmed the nwell only. That cut the n-tap guard ring out of the well and Magic DRC failed (nwell.1, diff/tap.17, diff/tap.19). I had run the KLayout FEOL deck and my own spacing check, not the whole-tile Magic DRC the precheck uses.
+- Run #202: the right guard-ring bar of that pfet was removed and the well trimmed to 0.345 um beyond the new tap edge. All 19 checks pass. (`tools/finalize_tile.py` makes these changes, plus the cell rename, a 10 nm met4 clip and the pin-purpose shapes and labels.)
+- Also: replacing `src/project.v` with the tile stub broke the RTL test job; the stub is now `src/tile_stub.v` and the custom_gds workflow points to it.
+
+## What the pass does not show
+- No LVS with devices, no parasitic extraction, no simulation of the laid-out tile. The loop has not been run with the laid-out comparator (a different design from the simulated latch), the 8/24 switch as drawn, or the routed wires.
+- Power wires are 0.34 um with no straps: IR drop and electromigration unchecked. Unused outputs are not tied.
+- The CMFB pfet lost one guard-ring bar; not simulated.
+- CMFB half to integrator assignment is an assumption (A in netlist_top.py). Coupling of the 150 to 300 um clock-phase wires into analog nodes is unchecked.
+- The 12-bit statement stays: "at the 12-bit level in transistor-level simulation at 0.25 V per side, before mismatch, layout and silicon".
+
+## Next
+Extracted simulation of the tile (LVS with devices first), then re-simulate the loop with the laid-out comparator and the 8/24 switch; check the power wiring.
