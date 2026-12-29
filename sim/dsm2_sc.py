@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'com
 import amp_core
 
 def phases(T, vdd, a_end=0.44, b_end=0.47, p2_start=0.52, gb=0.0):
-    tr = T/400
+    tr = T/float(os.environ.get('PHASE_TR_DIV', '400'))
     def pul(name, a, b, hi=vdd, lo=0.0):
         td, pw = a*T, (b-a)*T - tr
         return f"V{name} {name} 0 PULSE({lo} {hi} {td:.6g} {tr:.3g} {tr:.3g} {pw:.6g} {T:.6g})\n"

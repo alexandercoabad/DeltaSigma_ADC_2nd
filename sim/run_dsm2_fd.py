@@ -20,6 +20,10 @@ LADDER = [dict(method=method, reltol=reltol, itl4=itl4, gmin=gmin, dtdiv=dtdiv),
           dict(method=0, reltol=reltol, itl4=100, gmin=1e-11, dtdiv=dtdiv),
           dict(method=1, reltol=reltol, itl4=0, gmin=0.0, dtdiv=dtdiv),
           dict(method=0, reltol=2e-4, itl4=100, gmin=1e-11, dtdiv=400.0)]
+# 29 Dec (dsm2-v33w): the stops are deterministic for a given netlist and setting but look random across settings (about 10 % per attempt in dsm2-v33v), so 8 more attempts with other
+# max-step values (gear, default tolerances) are appended. Complete runs still use attempt 1 (or the first attempt that completes), so finished rows are unchanged.
+for _d in (150.0, 250.0, 300.0, 350.0, 500.0, 600.0, 800.0, 1000.0):
+    LADDER.append(dict(method=0, reltol=reltol, itl4=0, gmin=0.0, dtdiv=_d))
 if os.environ.get('NO_RETRY'): LADDER = LADDER[:1]
 t0 = time.time(); attempts = []; complete = False
 for att, L in enumerate(LADDER, start=1):
