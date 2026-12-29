@@ -1,0 +1,84 @@
+Flattening unmatched subcell sky130_fd_pr__cap_mim_m3_1_7N9KGX in circuit cap_side (0)(39 instances)
+Class cap_side:  Merged 34 devices.
+Class cap_side:  Merged 35 devices.
+
+Subcircuit summary:
+Circuit 1: cap_side                        |Circuit 2: cap_side                        
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__cap_mim_m3_1 (5)             |sky130_fd_pr__cap_mim_m3_1 (4) **Mismatch* 
+Number of devices: 5 **Mismatch**          |Number of devices: 4 **Mismatch**          
+Number of nets: 9 **Mismatch**             |Number of nets: 8 **Mismatch**             
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: cap_side                        |Circuit 2: cap_side                        
+
+---------------------------------------------------------------------------------------
+Net: cs1_b                                 |(no matching net)                          
+  sky130_fd_pr__cap_mim_m3_1/2 = 2         |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: cs2_b                                 |Net: ci2_o                                 
+  sky130_fd_pr__cap_mim_m3_1/2 = 1         |  sky130_fd_pr__cap_mim_m3_1/2 = 1         
+                                           |                                           
+Net: ci2_o                                 |Net: cs2_b                                 
+  sky130_fd_pr__cap_mim_m3_1/2 = 1         |  sky130_fd_pr__cap_mim_m3_1/2 = 1         
+                                           |                                           
+Net: ci1_o                                 |Net: ci1_o                                 
+  sky130_fd_pr__cap_mim_m3_1/2 = 1         |  sky130_fd_pr__cap_mim_m3_1/2 = 1         
+                                           |                                           
+Net: cs2_t                                 |Net: cs1_b                                 
+  sky130_fd_pr__cap_mim_m3_1/1 = 1         |  sky130_fd_pr__cap_mim_m3_1/2 = 1         
+                                           |                                           
+Net: ci2_g                                 |Net: ci2_g                                 
+  sky130_fd_pr__cap_mim_m3_1/1 = 1         |  sky130_fd_pr__cap_mim_m3_1/1 = 1         
+                                           |                                           
+Net: ci1_g                                 |Net: cs2_t                                 
+  sky130_fd_pr__cap_mim_m3_1/1 = 1         |  sky130_fd_pr__cap_mim_m3_1/1 = 1         
+                                           |                                           
+(no matching net)                          |Net: ci1_g                                 
+                                           |  sky130_fd_pr__cap_mim_m3_1/1 = 1         
+                                           |                                           
+(no matching net)                          |Net: cs1_t                                 
+                                           |  sky130_fd_pr__cap_mim_m3_1/1 = 1         
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: u_cs1_1_2/C1                          |(no matching net)                          
+  sky130_fd_pr__cap_mim_m3_1/1 = 1         |                                           
+                                           |                                           
+Net: cs1_t                                 |(no matching net)                          
+  sky130_fd_pr__cap_mim_m3_1/1 = 1         |                                           
+---------------------------------------------------------------------------------------
+DEVICE mismatches: Class fragments follow (with node fanout counts):
+Circuit 1: cap_side                        |Circuit 2: cap_side                        
+
+---------------------------------------------------------------------------------------
+Instance: sky130_fd_pr__cap_mim_m3_1_7N9KG |Instance: sky130_fd_pr__cap_mim_m3_1Ccs1_0 
+  1 = 1                                    |  1 = 1                                    
+  2 = 1                                    |  2 = 1                                    
+                                           |                                           
+Instance: sky130_fd_pr__cap_mim_m3_1_7N9KG |Instance: sky130_fd_pr__cap_mim_m3_1Cci1_0 
+  1 = 1                                    |  1 = 1                                    
+  2 = 1                                    |  2 = 1                                    
+                                           |                                           
+Instance: sky130_fd_pr__cap_mim_m3_1_7N9KG |Instance: sky130_fd_pr__cap_mim_m3_1Ccs2_0 
+  1 = 1                                    |  1 = 1                                    
+  2 = 1                                    |  2 = 1                                    
+                                           |                                           
+(no matching instance)                     |Instance: sky130_fd_pr__cap_mim_m3_1Cci2_0 
+                                           |  1 = 1                                    
+                                           |  2 = 1                                    
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: sky130_fd_pr__cap_mim_m3_1_7N9KG |(no matching instance)                     
+  1 = 1                                    |                                           
+  2 = 2                                    |                                           
+                                           |                                           
+Instance: sky130_fd_pr__cap_mim_m3_1_7N9KG |(no matching instance)                     
+  1 = 1                                    |                                           
+  2 = 2                                    |                                           
+---------------------------------------------------------------------------------------
+Netlists do not match.
+Netlists do not match.

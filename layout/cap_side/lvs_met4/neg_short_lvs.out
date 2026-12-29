@@ -1,0 +1,29 @@
+Flattening unmatched subcell sky130_fd_pr__cap_mim_m3_1_7N9KGX in circuit cap_side (0)(39 instances)
+Class cap_side:  Merged 35 devices.
+Class cap_side:  Merged 35 devices.
+
+Subcircuit summary:
+Circuit 1: cap_side                        |Circuit 2: cap_side                        
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__cap_mim_m3_1 (4)             |sky130_fd_pr__cap_mim_m3_1 (4)             
+Number of devices: 4                       |Number of devices: 4                       
+Number of nets: 7 **Mismatch**             |Number of nets: 8 **Mismatch**             
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: cap_side                        |Circuit 2: cap_side                        
+
+---------------------------------------------------------------------------------------
+Net: cs1_t                                 |Net: cs1_t                                 
+  sky130_fd_pr__cap_mim_m3_1/1 = 2         |  sky130_fd_pr__cap_mim_m3_1/1 = 1         
+                                           |                                           
+Net: ci2_g                                 |Net: ci1_g                                 
+  sky130_fd_pr__cap_mim_m3_1/1 = 1         |  sky130_fd_pr__cap_mim_m3_1/1 = 1         
+                                           |                                           
+Net: cs2_t                                 |Net: cs2_t                                 
+  sky130_fd_pr__cap_mim_m3_1/1 = 1         |  sky130_fd_pr__cap_mim_m3_1/1 = 1         
+                                           |                                           
+(no matching net)                          |Net: ci2_g                                 
+                                           |  sky130_fd_pr__cap_mim_m3_1/1 = 1         
+---------------------------------------------------------------------------------------
+Netlists do not match.
+Netlists do not match.

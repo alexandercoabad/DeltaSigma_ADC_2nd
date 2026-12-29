@@ -1,0 +1,48 @@
+* NGSPICE file created from cap_side.ext - technology: sky130A
+
+.subckt sky130_fd_pr__cap_mim_m3_1_7N9KGX C1 C2
+X0 C1 C2 sky130_fd_pr__cap_mim_m3_1 l=7.7 w=7.7
+.ends
+
+.subckt cap_side cs1_t cs1_b ci1_g ci1_o cs2_t cs2_b ci2_g ci2_o
+Xu_ci1_5_0 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci1_5_1 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci1_5_2 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci2_8_0 ci2_g ci2_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci1_5_3 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci2_8_1 ci2_g ci2_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci1_3_0 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_cs1_1_0 cs1_t cs1_b sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci2_8_2 ci2_g ci2_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci1_3_1 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_cs1_1_1 cs1_t cs1_b sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci2_8_3 ci2_g ci2_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci1_3_3 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci1_3_2 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_cs1_1_2 cs1_t cs1_b sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci1_6_0 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci1_6_1 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci1_6_2 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci2_9_0 ci2_g ci2_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci1_6_3 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci2_9_1 ci2_g ci2_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_cs2_7_0 cs2_t cs2_b sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_cs2_7_1 cs2_t cs2_b sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci1_4_0 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci2_9_2 ci2_g ci2_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_cs2_7_2 cs2_t cs2_b sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci1_4_1 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci2_9_3 ci2_g ci2_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_cs2_7_3 cs2_t cs2_b sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci1_4_2 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci1_4_3 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci1_2_0 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_cs1_0_0 cs1_t cs1_b sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci1_2_1 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_cs1_0_1 cs1_t cs1_b sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci1_2_2 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_cs1_0_2 cs1_t cs1_b sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_ci1_2_3 ci1_g ci1_o sky130_fd_pr__cap_mim_m3_1_7N9KGX
+Xu_cs1_0_3 cs1_t cs1_b sky130_fd_pr__cap_mim_m3_1_7N9KGX
+.ends
+

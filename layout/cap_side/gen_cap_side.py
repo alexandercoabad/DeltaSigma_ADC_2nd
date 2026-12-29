@@ -1,7 +1,7 @@
 """Capacitor array of one side of the 2nd-order loop, caps set E, built from identical unit MIM capacitors (cap_mim_m3_1 w = l = UW um, 4 columns x ... see COLS).
 Units: 1 = 5 nm (magscale 1 2).  Unit cell facts (read from the PDK pcell, w = l = 7.85 as an example): metal3 plate (bottom) x -1001..1001, y -825..825; capm x -961..609; top plate = metal4 over the capm contact, x -922..570, y -746..745;
 bottom plate = via3 column at x 917..981 with a metal4 strip x 901..997, y -813..813.
-Each column = one capacitor (or part of one), ROWS units stacked: the top plates of a column merge into one vertical metal4 bar, the bottom-plate strips into another; the columns of one capacitor are joined by a metal5 lane above (top plates) and below (bottom plates).
+Each column = one capacitor (or part of one), ROWS units stacked: the top plates of a column merge into one vertical metal4 bar, the bottom-plate strips into another; the columns of one capacitor are joined by a metal4 lane (no metal5, no via4: not allowed in Tiny Tapeout) above (top plates) and below (bottom plates).
 Capacitor -> columns: cs1 7 units (2 columns, 8 slots, one left empty), ci1 20 units (5 columns), cs2 4 units (1 column), ci2 8 units (2 columns).  NOT common centroid; the empty slot is not filled with a dummy (both are listed as open items)."""
 import os, sys, re, glob
 UW = float(os.environ.get('UW', '7.7')); ROWS = int(os.environ.get('ROWS', '4')); OUT = os.environ.get('OUT', 'cap_side')
@@ -41,8 +41,8 @@ for name, n, nc in GROUPS:
         cnt = min(ROWS, left); left -= cnt
         cols[name].append((col, cnt)); col += 1
 NC = col
-W4 = 120; V4 = 118; W5 = 160
-yt = (ROWS-1)*PY + topr[3] + 700           # top lane centre (metal5, 1.6 um wide)
+W4 = 120; W5 = 160   # no via4 and no metal5: Tiny Tapeout does not allow metal 5 (29 Dec), the lanes are metal4
+yt = (ROWS-1)*PY + topr[3] + 700           # top lane centre (metal4, 1.6 um wide; was metal5)
 yb = botr[1] - 700                          # bottom lane centre
 for name, n, nc in GROUPS:
     for (c, cnt) in cols[name]:
@@ -59,19 +59,19 @@ for name, n, nc in GROUPS:
         # via to the lanes: tops go to the top lane at yt, bottoms to the bottom lane at yb; the bars of columns with fewer than ROWS units are extended up to the lane
         ytop_bar = (cnt-1)*PY + topr[3]
         # top lane via pad
-        rect('metal4', xtc-W4, yt-W4, xtc+W4, yt+W4); rect('via4', xtc-V4, yt-V4, xtc+V4, yt+V4)
+        rect('metal4', xtc-W4, yt-W4, xtc+W4, yt+W4)
         rect('metal4', x0+topr[0], ytop_bar-1, x0+topr[2], yt+W4) if False else rect('metal4', xtc-60, ytop_bar-2, xtc+60, yt+W4)
         # bottom lane via pad: the bar is 0.48 um wide; widen it near the lane
-        rect('metal4', xbc-W4, yb-W4, xbc+W4, yb+W4); rect('via4', xbc-V4, yb-V4, xbc+V4, yb+V4)
+        rect('metal4', xbc-W4, yb-W4, xbc+W4, yb+W4)
         rect('metal4', xbc-48, yb-W4, xbc+48, botr[1]+2)
-    # lanes: one metal5 stripe per capacitor on top and bottom
+    # lanes: one metal4 stripe per capacitor on top and bottom
     c0, c1 = cols[name][0][0], cols[name][-1][0]
     xa = c0*PX + (topr[0]+topr[2])//2; xz = c1*PX + (topr[0]+topr[2])//2
     xz = max(xz, xa+260)
-    rect('metal5', xa-W5, yt-W5, xz+W5, yt+W5); LAB.append(('metal5', xa, yt, NAMES[name][0]))
+    rect('metal4', xa-W5, yt-W5, xz+W5, yt+W5); LAB.append(('metal4', xa, yt, NAMES[name][0]))
     xa = c0*PX + (botr[0]+botr[2])//2; xz = c1*PX + (botr[0]+botr[2])//2
     xz = max(xz, xa+260)
-    rect('metal5', xa-W5, yb-W5, xz+W5, yb+W5); LAB.append(('metal5', xa, yb, NAMES[name][1]))
+    rect('metal4', xa-W5, yb-W5, xz+W5, yb+W5); LAB.append(('metal4', xa, yb, NAMES[name][1]))
 out = ['magic', 'tech sky130A', 'magscale 1 2', 'timestamp 0']
 by = {}
 for l, a, b, c, d in R: by.setdefault(l, []).append((a, b, c, d))
