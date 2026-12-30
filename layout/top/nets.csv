@@ -1,6 +1,6 @@
 net,pins,span_x_um,span_y_um,hpwl_um,pin_layers
 vdda,40,281.9,186.6,468.5,li1/met1/met2/met3/met4
-gnd,43,294.5,186.7,481.2,li1/met1/met2/met3/met4
+gnd,65,294.5,211.3,505.8,li1/met1/met2/met3/met4
 vddl,7,281.9,88.5,370.4,met2/met3/met4
 vcm,6,147.0,152.3,299.3,met1/met2
 g1p,3,102.8,70.9,173.7,met1/met2/met4

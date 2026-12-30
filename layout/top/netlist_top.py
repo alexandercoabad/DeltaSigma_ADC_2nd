@@ -71,6 +71,8 @@ add('cc', ('xcmp', 'clk'))
 add('vinp', ('TOP', 'ua[0]')); add('vinn', ('TOP', 'ua[1]')); add('vrp', ('TOP', 'ua[2]')); add('vrn', ('TOP', 'ua[3]'))
 add('clk', ('xdec', 'clk'), ('TOP', 'clk')); add('clkg', ('xdec', 'ui_in[1]'), ('TOP', 'ui_in[1]')); add('ena', ('xdec', 'ena'), ('TOP', 'ena')); add('rst_n', ('xdec', 'rst_n'), ('TOP', 'rst_n'))
 add('sdo', ('xdec', 'uo_out[0]'), ('TOP', 'uo_out[0]')); add('fs', ('xdec', 'uo_out[1]'), ('TOP', 'uo_out[1]'))
+# tie unused tile outputs to GND (Tiny Tapeout analog spec): uo_out[2..7], uio_out[0..7], uio_oe[0..7]
+for _p in [f'uo_out[{i}]' for i in range(2, 8)] + [f'uio_out[{i}]' for i in range(8)] + [f'uio_oe[{i}]' for i in range(8)]: add('gnd', ('TOP', _p))
 # vin / vinn net names: the TG side nets are 'vinp' and 'vinn'
 for k in ('vinp', 'vinn'): pass
 N['vinp'] += []; 
