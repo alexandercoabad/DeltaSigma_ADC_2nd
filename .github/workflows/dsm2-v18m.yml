@@ -1,0 +1,129 @@
+name: dsm2-v18m
+# 30 Dec: the 1.8 V differential loop with SMALL CAPACITORS (dsm2-v18c: all 14 jobs finished, output 81.4 to 84.5 dB at 6 corners, one seed, kT/C and reference noise only) now with OTA NOISE, RANDOM MISMATCH and several seeds, to decide whether set Q (x0.25: 0.875 / 2.5 / 0.5 / 1 pF per side) or set H (x0.5) is drawn in the 2x2 tile. Weak spot of dsm2-v18c: Q at ss/-40 C and 1.62 V (79.0 dB strict in band, integrator 2 swing 1.41 Vref).
+# Rows (20): noise only (no mismatch) for Q and H at ss/-40 1.62 V as controls; then three draws (mc 1, 2, 3) for Q at ss/-40 (1.62 and 1.74 V), ss/125 (1.62 V), tt/125 (1.8 V) and for H at ss/-40 (1.62 and 1.74 V). Each draw changes the mismatch, the kT/C + reference noise seed (seed = mc) and the OTA noise seed.
+# OTA noise: ota_vn=1 uses a NEW table for the 1.8 V stage (sim/ota_noise_psd.py, static .noise of one self-biased stage, 01v8, L 1.0, W 80/80, header 60, footer 20; computed 30 Dec with sim/v33_noise.py and DEVSET=1v8: 4.2 to 4.9 uV rms 1 Hz to 2 kHz, 4.6 uV at ss/-40 1.62 V). Tables exist for ss and tt only. It is a transient stand-in, not a noise model of the circuit (see the header of sim/ota_noise_psd.py).
+# Mismatch as in dsm2-fd6 and dsm2-v33m: mm_cs sigma 1 % at the full capacitor size, scaled by sqrt(C_ref/C) (H: 1.414 %, Q: 2.0 %), mm_ota sigma 2 %, mm_vref sigma 0.5 %, lat_vos sigma 10 mV; numpy default_rng(mc). Three draws per row is a screen, not a yield.
+# Needs these two files in sim/ (changed 30 Dec): sim/ota_noise_psd.py (1.8 V table) and sim/run_dsm2_fd_vn.py (ota_vn allowed with DEVSET 1v8). Everything else as dsm2-v18c (L 1.0 / W 80 OTA, header 60, footer 20, 16x switches, vref 0.3 V, 0.15 V per side, tone bin 7, N = 8192, 1 MOhm sense resistor, 20 um CMFB inverters).
+# Read: OUTPUT SNDR (after the CIC3) against 74 dB, the spread over the draws, and against the noise-only control. If a job aborts in the solver, the rerun step tries 10 further solver settings and logs which one worked (a different solver setting of the same netlist can move a corner by several dB).
+# Not covered: layout parasitics, CMFB device noise (cm_vn), noise of the second integrator beyond the same stand-in, ff corners (no noise table), yield.
+on:
+  workflow_dispatch:
+    inputs:
+      cmfb_w: {description: "CMFB inverter width (um)", default: "20"}
+      cm_rs: {description: "CMFB sense resistor (ohm)", default: "1e6"}
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - {n: "v18m_Q_ssm40_ctl", c: "ss", t: "-40", v: "1.62", x: "cs1=0.875e-12 ci1=2.5e-12 cs2=0.5e-12 ci2=1e-12", mc: "", sg: "0.02000"}
+          - {n: "v18m_H_ssm40_ctl", c: "ss", t: "-40", v: "1.62", x: "cs1=1.75e-12 ci1=5e-12 cs2=1e-12 ci2=2e-12", mc: "", sg: "0.01414"}
+          - {n: "v18m_Q_ssm40_mc1", c: "ss", t: "-40", v: "1.62", x: "cs1=0.875e-12 ci1=2.5e-12 cs2=0.5e-12 ci2=1e-12", mc: "1", sg: "0.02000"}
+          - {n: "v18m_Q_ssm40_mc2", c: "ss", t: "-40", v: "1.62", x: "cs1=0.875e-12 ci1=2.5e-12 cs2=0.5e-12 ci2=1e-12", mc: "2", sg: "0.02000"}
+          - {n: "v18m_Q_ssm40_mc3", c: "ss", t: "-40", v: "1.62", x: "cs1=0.875e-12 ci1=2.5e-12 cs2=0.5e-12 ci2=1e-12", mc: "3", sg: "0.02000"}
+          - {n: "v18m_Q_ssm40b_mc1", c: "ss", t: "-40", v: "1.74", x: "cs1=0.875e-12 ci1=2.5e-12 cs2=0.5e-12 ci2=1e-12", mc: "1", sg: "0.02000"}
+          - {n: "v18m_Q_ssm40b_mc2", c: "ss", t: "-40", v: "1.74", x: "cs1=0.875e-12 ci1=2.5e-12 cs2=0.5e-12 ci2=1e-12", mc: "2", sg: "0.02000"}
+          - {n: "v18m_Q_ssm40b_mc3", c: "ss", t: "-40", v: "1.74", x: "cs1=0.875e-12 ci1=2.5e-12 cs2=0.5e-12 ci2=1e-12", mc: "3", sg: "0.02000"}
+          - {n: "v18m_Q_ss125_mc1", c: "ss", t: "125", v: "1.62", x: "cs1=0.875e-12 ci1=2.5e-12 cs2=0.5e-12 ci2=1e-12", mc: "1", sg: "0.02000"}
+          - {n: "v18m_Q_ss125_mc2", c: "ss", t: "125", v: "1.62", x: "cs1=0.875e-12 ci1=2.5e-12 cs2=0.5e-12 ci2=1e-12", mc: "2", sg: "0.02000"}
+          - {n: "v18m_Q_ss125_mc3", c: "ss", t: "125", v: "1.62", x: "cs1=0.875e-12 ci1=2.5e-12 cs2=0.5e-12 ci2=1e-12", mc: "3", sg: "0.02000"}
+          - {n: "v18m_Q_tt125_mc1", c: "tt", t: "125", v: "1.8", x: "cs1=0.875e-12 ci1=2.5e-12 cs2=0.5e-12 ci2=1e-12", mc: "1", sg: "0.02000"}
+          - {n: "v18m_Q_tt125_mc2", c: "tt", t: "125", v: "1.8", x: "cs1=0.875e-12 ci1=2.5e-12 cs2=0.5e-12 ci2=1e-12", mc: "2", sg: "0.02000"}
+          - {n: "v18m_Q_tt125_mc3", c: "tt", t: "125", v: "1.8", x: "cs1=0.875e-12 ci1=2.5e-12 cs2=0.5e-12 ci2=1e-12", mc: "3", sg: "0.02000"}
+          - {n: "v18m_H_ssm40_mc1", c: "ss", t: "-40", v: "1.62", x: "cs1=1.75e-12 ci1=5e-12 cs2=1e-12 ci2=2e-12", mc: "1", sg: "0.01414"}
+          - {n: "v18m_H_ssm40_mc2", c: "ss", t: "-40", v: "1.62", x: "cs1=1.75e-12 ci1=5e-12 cs2=1e-12 ci2=2e-12", mc: "2", sg: "0.01414"}
+          - {n: "v18m_H_ssm40_mc3", c: "ss", t: "-40", v: "1.62", x: "cs1=1.75e-12 ci1=5e-12 cs2=1e-12 ci2=2e-12", mc: "3", sg: "0.01414"}
+          - {n: "v18m_H_ssm40b_mc1", c: "ss", t: "-40", v: "1.74", x: "cs1=1.75e-12 ci1=5e-12 cs2=1e-12 ci2=2e-12", mc: "1", sg: "0.01414"}
+          - {n: "v18m_H_ssm40b_mc2", c: "ss", t: "-40", v: "1.74", x: "cs1=1.75e-12 ci1=5e-12 cs2=1e-12 ci2=2e-12", mc: "2", sg: "0.01414"}
+          - {n: "v18m_H_ssm40b_mc3", c: "ss", t: "-40", v: "1.74", x: "cs1=1.75e-12 ci1=5e-12 cs2=1e-12 ci2=2e-12", mc: "3", sg: "0.01414"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: "build the extra arguments (OTA noise, mismatch draw)"
+        run: |
+          X="${{ matrix.pt.x }} ota_vn=1"
+          if [ -n "${{ matrix.pt.mc }}" ]; then
+            X="$X seed=${{ matrix.pt.mc }} ota_vn_seed=${{ matrix.pt.mc }} $(python3 -c "import numpy as np; r=np.random.default_rng(${{ matrix.pt.mc }}); print('mm_cs=%.5f mm_ota=%.5f mm_vref=%.5f lat_vos=%.5f' % (r.normal(0,${{ matrix.pt.sg }}), r.normal(0,0.02), r.normal(0,0.005), r.normal(0,0.01)))")"
+          else
+            X="$X seed=1 ota_vn_seed=1"
+          fi
+          echo "extra arguments: $X"
+          echo "XARGS=$X" >> "$GITHUB_ENV"
+      - name: "run, first pass (the script's own solver ladder)"
+        timeout-minutes: 190
+        continue-on-error: true
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: "80"
+          OTA_WN: "80"
+          OTA_L: "1.0"
+          OTA_HDR: "60"
+          OTA_FTR: "20"
+        run: |
+          mkdir -p out
+          python3 sim/run_dsm2_fd_vn.py ${{ matrix.pt.c }} 8192 7 out/${{ matrix.pt.n }}.json osr=256 temp=${{ matrix.pt.t }} vdd=${{ matrix.pt.v }} cvcm=10e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.15 nfac=2 sref=100e-6 cmfb_w=${{ inputs.cmfb_w }} cm_rs=${{ inputs.cm_rs }} $XARGS 2>&1 | tee out/log.txt
+      - name: "rerun with further solver settings if the first pass aborted (same netlist and seeds)"
+        timeout-minutes: 140
+        continue-on-error: true
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "2400"
+          NO_RETRY: "1"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: "80"
+          OTA_WN: "80"
+          OTA_L: "1.0"
+          OTA_HDR: "60"
+          OTA_FTR: "20"
+        run: |
+          J=out/${{ matrix.pt.n }}.json
+          done_ok() { python3 - "$J" <<'P'
+          import json, sys
+          try: r = json.load(open(sys.argv[1]))
+          except Exception: sys.exit(1)
+          sys.exit(1 if r.get("SIM_ABORTED") else 0)
+          P
+          }
+          if done_ok; then echo "first pass complete, no rerun needed"; exit 0; fi
+          echo "first pass aborted or missing; trying extra solver settings (one attempt each, NO_RETRY=1)"
+          mkdir -p out
+          for S in "dtdiv=120" "dtdiv=175" "dtdiv=225" "dtdiv=275" "dtdiv=450" "dtdiv=700" "dtdiv=1200" "method=1 dtdiv=300" "method=1 reltol=2e-4 dtdiv=400" "reltol=5e-4 itl4=100 gmin=1e-11 dtdiv=250"; do
+            echo "== attempt: $S"
+            python3 sim/run_dsm2_fd_vn.py ${{ matrix.pt.c }} 8192 7 $J osr=256 temp=${{ matrix.pt.t }} vdd=${{ matrix.pt.v }} cvcm=10e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.15 nfac=2 sref=100e-6 cmfb_w=${{ inputs.cmfb_w }} cm_rs=${{ inputs.cm_rs }} $XARGS $S || true
+            if done_ok; then echo "${{ matrix.pt.n }}: completed with extra setting: $S" | tee -a out/retry_${{ matrix.pt.n }}.txt; exit 0; fi
+          done
+          echo "${{ matrix.pt.n }}: ABORTED after all extra settings" | tee -a out/retry_${{ matrix.pt.n }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "v18m-${{ matrix.pt.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v18m-*
+          merge-multiple: true
+          path: raw
+      - run: |
+          ls raw | wc -l
+          echo '### Rerun log (solver settings used after an aborted first pass)' | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+          if ls raw/retry_*.txt >/dev/null 2>&1; then cat raw/retry_*.txt | tee -a summary.md >> "$GITHUB_STEP_SUMMARY"; else echo 'no workflow-level reruns needed (the solver ladder inside the script may still have retried; see sim_attempts in each json)' | tee -a summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+          python3 sim/hd2tab.py raw | tee -a summary.md >> "$GITHUB_STEP_SUMMARY"
+          python3 sim/cic3_eval.py "raw/*_bits.npy" | tee -a summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v18m-ALL-RAW
+          path: raw/
+          compression-level: 6
+      - uses: actions/upload-artifact@v4
+        with: {name: v18m-summary, path: summary.md}

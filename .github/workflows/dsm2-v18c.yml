@@ -1,0 +1,115 @@
+name: dsm2-v18c
+# 30 Dec: SMALL CAPACITORS in the 1.8 V differential loop, to decide whether the 1.8 V loop can be drawn in the 2x2 Tiny Tapeout tile.
+# Why: area budget with real cell sizes (docs/V18_AREA.md). The loop as simulated so far (Cs1 3.5, Ci1 10, Cs2 2, Ci2 4 pF per side, 50 pF on vcm) needs about 46,000 um2 of the 51,000 um2 left next to the decimator macro: it does not fit.
+# Sets (per side): H = loop capacitors x0.5 (Cs1 1.75, Ci1 5, Cs2 1, Ci2 2 pF), vcm 10 pF;  Q = x0.25 (0.875 / 2.5 / 0.5 / 1 pF), vcm 10 pF;  H20 = set H with vcm 20 pF (two jobs).
+# Everything else as dsm2-fd6 (L 1.0 / W 80 OTA, 16x switches, vref 0.3 V, 0.15 V per side = half scale, tone bin 7, N = 8192, kT/C nfac 2 + 100 uV reference noise, transistor CMFB 20 um inverters), sense resistor 1 MOhm (the size that fits the tile; 1 MOhm was as good as 5 MOhm in dsm2-fd5).
+# Reference to compare with (set 3.5 / 10 / 2 / 4 pF, 50 pF, 5 MOhm; docs/FD4_FINDING.md and dsm2-fd6): decimated output 82.4 to 84.9 dB at the warm corners, 76.9 dB at ss/-40 (1.62 V). 74 dB is the target.
+# 30 Dec: if the first pass of a job aborts (solver stop), a second step reruns the same point with up to 10 further solver settings (one attempt each) and logs the one that worked in out/retry_${{ matrix.pt.n }}.txt; a result obtained that way is a different solver setting of the same netlist and can differ by a few dB (v33: up to 7 dB at ff/-40), so read the log.
+# 14 jobs, each about 0.5 to 1 h. Not covered: device mismatch, OTA noise inside the loop, layout parasitics; single seed.
+on:
+  workflow_dispatch:
+    inputs:
+      cmfb_w: {description: "CMFB inverter width (um)", default: "20"}
+      cm_rs: {description: "CMFB sense resistor (ohm)", default: "1e6"}
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - {n: v18c_H_tt27, c: tt, t: "27", v: "1.8", x: "cs1=1.75e-12 ci1=5e-12 cs2=1e-12 ci2=2e-12 cvcm=10e-12"}
+          - {n: v18c_H_tt125, c: tt, t: "125", v: "1.8", x: "cs1=1.75e-12 ci1=5e-12 cs2=1e-12 ci2=2e-12 cvcm=10e-12"}
+          - {n: v18c_H_ss125, c: ss, t: "125", v: "1.62", x: "cs1=1.75e-12 ci1=5e-12 cs2=1e-12 ci2=2e-12 cvcm=10e-12"}
+          - {n: v18c_H_ttm40, c: tt, t: "-40", v: "1.8", x: "cs1=1.75e-12 ci1=5e-12 cs2=1e-12 ci2=2e-12 cvcm=10e-12"}
+          - {n: v18c_H_ssm40, c: ss, t: "-40", v: "1.62", x: "cs1=1.75e-12 ci1=5e-12 cs2=1e-12 ci2=2e-12 cvcm=10e-12"}
+          - {n: v18c_H_ssm40b, c: ss, t: "-40", v: "1.74", x: "cs1=1.75e-12 ci1=5e-12 cs2=1e-12 ci2=2e-12 cvcm=10e-12"}
+          - {n: v18c_Q_tt27, c: tt, t: "27", v: "1.8", x: "cs1=0.875e-12 ci1=2.5e-12 cs2=0.5e-12 ci2=1e-12 cvcm=10e-12"}
+          - {n: v18c_Q_tt125, c: tt, t: "125", v: "1.8", x: "cs1=0.875e-12 ci1=2.5e-12 cs2=0.5e-12 ci2=1e-12 cvcm=10e-12"}
+          - {n: v18c_Q_ss125, c: ss, t: "125", v: "1.62", x: "cs1=0.875e-12 ci1=2.5e-12 cs2=0.5e-12 ci2=1e-12 cvcm=10e-12"}
+          - {n: v18c_Q_ttm40, c: tt, t: "-40", v: "1.8", x: "cs1=0.875e-12 ci1=2.5e-12 cs2=0.5e-12 ci2=1e-12 cvcm=10e-12"}
+          - {n: v18c_Q_ssm40, c: ss, t: "-40", v: "1.62", x: "cs1=0.875e-12 ci1=2.5e-12 cs2=0.5e-12 ci2=1e-12 cvcm=10e-12"}
+          - {n: v18c_Q_ssm40b, c: ss, t: "-40", v: "1.74", x: "cs1=0.875e-12 ci1=2.5e-12 cs2=0.5e-12 ci2=1e-12 cvcm=10e-12"}
+          - {n: v18c_H20_tt125, c: tt, t: "125", v: "1.8", x: "cs1=1.75e-12 ci1=5e-12 cs2=1e-12 ci2=2e-12 cvcm=20e-12"}
+          - {n: v18c_H20_ssm40b, c: ss, t: "-40", v: "1.74", x: "cs1=1.75e-12 ci1=5e-12 cs2=1e-12 ci2=2e-12 cvcm=20e-12"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: "run, first pass (the script's own solver ladder)"
+        id: first
+        timeout-minutes: 190
+        continue-on-error: true
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: "80"
+          OTA_WN: "80"
+          OTA_L: "1.0"
+          OTA_HDR: "60"
+          OTA_FTR: "20"
+        run: |
+          mkdir -p out
+          python3 sim/run_dsm2_fd.py ${{ matrix.pt.c }} 8192 7 out/${{ matrix.pt.n }}.json osr=256 temp=${{ matrix.pt.t }} vdd=${{ matrix.pt.v }} real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.15 nfac=2 sref=100e-6 seed=1 cmfb_w=${{ inputs.cmfb_w }} cm_rs=${{ inputs.cm_rs }} ${{ matrix.pt.x }}
+      - name: "rerun with further solver settings if the first pass aborted (same netlist and seed)"
+        timeout-minutes: 140
+        continue-on-error: true
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "2400"
+          NO_RETRY: "1"
+          OMP_NUM_THREADS: "1"
+          OTA_WP: "80"
+          OTA_WN: "80"
+          OTA_L: "1.0"
+          OTA_HDR: "60"
+          OTA_FTR: "20"
+        run: |
+          J=out/${{ matrix.pt.n }}.json
+          done_ok() { python3 - "$J" <<'P'
+          import json, os, sys
+          f = sys.argv[1]
+          try: r = json.load(open(f))
+          except Exception: sys.exit(1)
+          sys.exit(1 if r.get("SIM_ABORTED") else 0)
+          P
+          }
+          if done_ok; then echo "first pass complete, no rerun needed"; exit 0; fi
+          echo "first pass aborted or missing; trying extra solver settings (one attempt each, NO_RETRY=1)"
+          mkdir -p out
+          for S in "dtdiv=120" "dtdiv=175" "dtdiv=225" "dtdiv=275" "dtdiv=450" "dtdiv=700" "dtdiv=1200" "method=1 dtdiv=300" "method=1 reltol=2e-4 dtdiv=400" "reltol=5e-4 itl4=100 gmin=1e-11 dtdiv=250"; do
+            echo "== attempt: $S"
+            python3 sim/run_dsm2_fd.py ${{ matrix.pt.c }} 8192 7 $J osr=256 temp=${{ matrix.pt.t }} vdd=${{ matrix.pt.v }} real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.15 nfac=2 sref=100e-6 seed=1 cmfb_w=${{ inputs.cmfb_w }} cm_rs=${{ inputs.cm_rs }} ${{ matrix.pt.x }} $S || true
+            if done_ok; then echo "${{ matrix.pt.n }}: completed with extra setting: $S" | tee -a out/retry_${{ matrix.pt.n }}.txt; exit 0; fi
+          done
+          echo "${{ matrix.pt.n }}: ABORTED after all extra settings" | tee -a out/retry_${{ matrix.pt.n }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "v18c-${{ matrix.pt.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v18c-*
+          merge-multiple: true
+          path: raw
+      - run: |
+          ls raw | wc -l
+          echo '### Rerun log (solver settings used after an aborted first pass)' | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+          if ls raw/retry_*.txt >/dev/null 2>&1; then cat raw/retry_*.txt | tee -a summary.md >> "$GITHUB_STEP_SUMMARY"; else echo 'no workflow-level reruns needed (the solver ladder inside the script may still have retried; see sim_attempts in each json)' | tee -a summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+          python3 sim/hd2tab.py raw | tee -a summary.md >> "$GITHUB_STEP_SUMMARY"
+          python3 sim/cic3_eval.py "raw/*_bits.npy" | tee -a summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v18c-ALL-RAW
+          path: raw/
+          compression-level: 6
+      - uses: actions/upload-artifact@v4
+        with: {name: v18c-summary, path: summary.md}
