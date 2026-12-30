@@ -1,0 +1,29 @@
+Flattening unmatched subcell sky130_fd_pr__nfet_g5v0d10v5_SLRVFT in circuit cmfb (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__pfet_g5v0d10v5_TRN9GB in circuit cmfb (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__res_xhigh_po_0p35_AFN8ZB in circuit cmfb (0)(10 instances)
+Flattening unmatched subcell sky130_fd_pr__nfet_g5v0d10v5_6QPM8U in circuit cmfb (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__pfet_g5v0d10v5_CTXX2M in circuit cmfb (0)(1 instance)
+Class cmfb:  Merged 9 devices.
+
+Subcircuit summary:
+Circuit 1: cmfb                            |Circuit 2: cmfb_half                       
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_g5v0d10v5 (2)           |sky130_fd_pr__nfet_g5v0d10v5 (2)           
+sky130_fd_pr__pfet_g5v0d10v5 (2)           |sky130_fd_pr__pfet_g5v0d10v5 (2)           
+sky130_fd_pr__res_xhigh_po_0p35 (1)        |sky130_fd_pr__res_xhigh_po_0p35 (1)        
+Number of devices: 5                       |Number of devices: 5                       
+Number of nets: 7 **Mismatch**             |Number of nets: 6 **Mismatch**             
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: cmfb                            |Circuit 2: cmfb_half                       
+
+---------------------------------------------------------------------------------------
+Net: mp/D2                                 |Net: rcp                                   
+  sky130_fd_pr__pfet_g5v0d10v5/(1|3) = 2   |  sky130_fd_pr__pfet_g5v0d10v5/(1|3) = 2   
+                                           |  sky130_fd_pr__pfet_g5v0d10v5/4 = 1       
+                                           |                                           
+Net: sky130_fd_pr__pfet_g5v0d10v5_TRN9GBmp |(no matching net)                          
+  sky130_fd_pr__pfet_g5v0d10v5/4 = 1       |                                           
+---------------------------------------------------------------------------------------
+Netlists do not match.
+Netlists do not match.

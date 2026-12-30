@@ -1,0 +1,17 @@
+* CMFB half cell, 3.3 V (sim/dsm2_fd.py, cmfb_w = 20 um): inverter (gate cm, output out) with header (gate gnd) and footer (gate vdda), core pfet body = own source (rcp), and the 1 MOhm sense resistor out -> cm (10 x xhigh_po 0.35 x 17.43 um in series)
+.subckt cmfb_half vdda gnd out cm
+XMhp rcp gnd vdda vdda sky130_fd_pr__pfet_g5v0d10v5 w=46.875 l=0.5
+XMp  out cm  rcp  rcp  sky130_fd_pr__pfet_g5v0d10v5 w=20 l=2
+XMn  out cm  rcn  gnd  sky130_fd_pr__nfet_g5v0d10v5 w=5 l=2
+XMhn rcn vdda gnd gnd  sky130_fd_pr__nfet_g5v0d10v5 w=15.625 l=0.5
+XR0 out n1 gnd sky130_fd_pr__res_xhigh_po_0p35 l=17.43
+XR1 n1 n2 gnd sky130_fd_pr__res_xhigh_po_0p35 l=17.43
+XR2 n2 n3 gnd sky130_fd_pr__res_xhigh_po_0p35 l=17.43
+XR3 n3 n4 gnd sky130_fd_pr__res_xhigh_po_0p35 l=17.43
+XR4 n4 n5 gnd sky130_fd_pr__res_xhigh_po_0p35 l=17.43
+XR5 n5 n6 gnd sky130_fd_pr__res_xhigh_po_0p35 l=17.43
+XR6 n6 n7 gnd sky130_fd_pr__res_xhigh_po_0p35 l=17.43
+XR7 n7 n8 gnd sky130_fd_pr__res_xhigh_po_0p35 l=17.43
+XR8 n8 n9 gnd sky130_fd_pr__res_xhigh_po_0p35 l=17.43
+XR9 n9 cm gnd sky130_fd_pr__res_xhigh_po_0p35 l=17.43
+.ends
