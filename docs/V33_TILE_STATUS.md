@@ -19,9 +19,9 @@
 
 ## What the pass does not show
 - LVS covers the wiring and the CMFB cell only (decimator black-boxed, `layout/top/lvs/`); no parasitic extraction, no simulation of the laid-out tile. The loop has not been run with the laid-out comparator (a different design from the simulated latch), the 8/24 switch as drawn, or the routed wires.
-- Power wires are 0.34 um with no straps: IR drop and electromigration unchecked.
+- Power wires are 0.34 um with no straps: IR drop is small (about 100 mV worst case, 32 mV at ss/-40); the trunk current density is 3.8 to 4.6 mA/um at the worst-case DC current and must be compared with the SkyWater EM limit (`V33_POWER_CHECK.md`).
 - The CMFB pfet lost one n-tap guard-ring bar (body tie restored by a strap); the effect is not simulated.
-- CMFB half to integrator assignment is an assumption (A in netlist_top.py). Coupling of the 150 to 300 um clock-phase wires into analog nodes is unchecked.
+- CMFB half to integrator assignment (A in netlist_top.py) is electrically irrelevant: the four cells are identical (`V33_LVS_GAPS.md`). Coupling of the 150 to 300 um clock-phase wires into analog nodes is unchecked.
 - The 12-bit statement stays: "at the 12-bit level in transistor-level simulation at 0.25 V per side, before mismatch, layout and silicon".
 
 ## Next

@@ -1,0 +1,60 @@
+== vdda: 202710 nodes, 202710 in the stripe component, 1 components
+  not attached within 1.5 um (current ignored): [('xsin1p', 'tg', 1), ('xst11p', 'tg', 1), ('xst21p', 'tg', 1), ('xst12p', 'tg', 1), ('xst22p', 'tg', 1), ('xdpp', 'tg', 1), ('xdnp', 'tg', 1), ('xsin1n', 'tg', 1), ('xst12n', 'tg', 1), ('xst22n', 'tg', 1), ('xdpn', 'tg', 1), ('xdnn', 'tg', 1)]
+  total 1.950 mA; feed both; stripe pixels fixed 1770
+   xo1p     ota    0.400 mA  drop  63.93 mV
+   xo2p     ota    0.400 mA  drop  59.97 mV
+   xo1n     ota    0.400 mA  drop  46.11 mV
+   xcf1     cmfb   0.050 mA  drop  40.60 mV
+   xcf3     cmfb   0.050 mA  drop  40.58 mV
+   xcf2     cmfb   0.050 mA  drop  40.13 mV
+   xvrep    vrep   0.100 mA  drop  39.70 mV
+   xcmp     cmp    0.050 mA  drop  38.63 mV
+   xo2n     ota    0.400 mA  drop  33.57 mV
+   xcf4     cmfb   0.050 mA  drop  28.20 mV
+   met1: J max 3.29 mA/um, p99.9 2.09, p99 1.29
+      met1: 0 stretches >= 5 um with J > 3.0 mA/um (len, x1,y1,x2,y2, mean J): []
+   met2: J max 2.37 mA/um, p99.9 1.14, p99 0.88
+      met2: 0 stretches >= 5 um with J > 3.0 mA/um (len, x1,y1,x2,y2, mean J): []
+   met3: J max 10.43 mA/um, p99.9 5.12, p99 4.59
+      met3: 1 stretches >= 5 um with J > 3.0 mA/um (len, x1,y1,x2,y2, mean J): [(36.9, 276.3, 3.9, 278.8, 40.8, 4.61)]
+   met4: J max 6.00 mA/um, p99.9 4.59, p99 4.59
+      met4: 2 stretches >= 5 um with J > 3.0 mA/um (len, x1,y1,x2,y2, mean J): [(43.4, 233.2, 37.0, 276.6, 37.4, 3.93), (29.4, 278.6, 3.7, 308.0, 4.1, 4.59)]
+== vddl: 195931 nodes, 195931 in the stripe component, 1 components
+  total 0.350 mA; feed both; stripe pixels fixed 1680
+   xdec     dec    0.300 mA  drop  10.45 mV
+   xup_p1a  up     0.010 mA  drop   5.69 mV
+   xup_cc   up     0.010 mA  drop   5.58 mV
+   xup_p2   up     0.010 mA  drop   5.56 mV
+   xup_p1   up     0.010 mA  drop   5.53 mV
+   xlsd     lvd    0.010 mA  drop   3.93 mV
+   met1: J max 0.00 mA/um, p99.9 0.00, p99 0.00
+      met1: 0 stretches >= 5 um with J > 3.0 mA/um (len, x1,y1,x2,y2, mean J): []
+   met2: J max 0.05 mA/um, p99.9 0.05, p99 0.01
+      met2: 0 stretches >= 5 um with J > 3.0 mA/um (len, x1,y1,x2,y2, mean J): []
+   met3: J max 1.87 mA/um, p99.9 1.07, p99 0.84
+      met3: 0 stretches >= 5 um with J > 3.0 mA/um (len, x1,y1,x2,y2, mean J): []
+   met4: J max 1.87 mA/um, p99.9 0.83, p99 0.80
+      met4: 0 stretches >= 5 um with J > 3.0 mA/um (len, x1,y1,x2,y2, mean J): []
+== gnd: 356299 nodes, 356299 in the stripe component, 1 components
+  not attached within 1.5 um (current ignored): [('xsin1p', 'tg', 1), ('xst11p', 'tg', 1), ('xsb21p', 'tg', 1), ('xst21p', 'tg', 1), ('xsin2p', 'tg', 1), ('xst12p', 'tg', 1), ('xsb22p', 'tg', 1), ('xst22p', 'tg', 1), ('xdpp', 'tg', 1), ('xdnp', 'tg', 1), ('xst11n', 'tg', 1), ('xst21n', 'tg', 1), ('xsin2n', 'tg', 1), ('xst12n', 'tg', 1), ('xst22n', 'tg', 1), ('xdpn', 'tg', 1), ('xdnn', 'tg', 1)]
+  total 2.300 mA; feed both; stripe pixels fixed 1610
+   xo1p     ota    0.400 mA  drop  37.02 mV
+   xo2p     ota    0.400 mA  drop  34.11 mV
+   xo1n     ota    0.400 mA  drop  24.55 mV
+   xo2n     ota    0.400 mA  drop  20.18 mV
+   xdec     dec    0.300 mA  drop  15.41 mV
+   xcmp     cmp    0.050 mA  drop  14.00 mV
+   xvrep    vrep   0.100 mA  drop  13.42 mV
+   xup_cc   up     0.010 mA  drop  12.89 mV
+   xup_p2   up     0.010 mA  drop  12.88 mV
+   xup_p1   up     0.010 mA  drop  12.69 mV
+   xup_p1a  up     0.010 mA  drop  12.29 mV
+   xcf1     cmfb   0.050 mA  drop  10.24 mV
+   met1: J max 4.72 mA/um, p99.9 1.07, p99 0.26
+      met1: 0 stretches >= 5 um with J > 3.0 mA/um (len, x1,y1,x2,y2, mean J): []
+   met2: J max 2.22 mA/um, p99.9 0.49, p99 0.29
+      met2: 0 stretches >= 5 um with J > 3.0 mA/um (len, x1,y1,x2,y2, mean J): []
+   met3: J max 4.96 mA/um, p99.9 3.77, p99 3.76
+      met3: 1 stretches >= 5 um with J > 3.0 mA/um (len, x1,y1,x2,y2, mean J): [(10.8, 228.7, 40.7, 229.2, 51.5, 3.77)]
+   met4: J max 6.10 mA/um, p99.9 3.77, p99 3.76
+      met4: 1 stretches >= 5 um with J > 3.0 mA/um (len, x1,y1,x2,y2, mean J): [(67.1, 229.1, 40.3, 296.1, 40.8, 3.77)]

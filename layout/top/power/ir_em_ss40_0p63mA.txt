@@ -1,0 +1,60 @@
+== vdda: 202710 nodes, 202710 in the stripe component, 1 components
+  not attached within 1.5 um (current ignored): [('xsin1p', 'tg', 1), ('xst11p', 'tg', 1), ('xst21p', 'tg', 1), ('xst12p', 'tg', 1), ('xst22p', 'tg', 1), ('xdpp', 'tg', 1), ('xdnp', 'tg', 1), ('xsin1n', 'tg', 1), ('xst12n', 'tg', 1), ('xst22n', 'tg', 1), ('xdpn', 'tg', 1), ('xdnn', 'tg', 1)]
+  total 0.624 mA; feed both; stripe pixels fixed 1770
+   xo1p     ota    0.128 mA  drop  20.46 mV
+   xo2p     ota    0.128 mA  drop  19.19 mV
+   xo1n     ota    0.128 mA  drop  14.75 mV
+   xcf1     cmfb   0.016 mA  drop  12.99 mV
+   xcf3     cmfb   0.016 mA  drop  12.98 mV
+   xcf2     cmfb   0.016 mA  drop  12.84 mV
+   xvrep    vrep   0.032 mA  drop  12.70 mV
+   xcmp     cmp    0.016 mA  drop  12.36 mV
+   xo2n     ota    0.128 mA  drop  10.74 mV
+   xcf4     cmfb   0.016 mA  drop   9.02 mV
+   met1: J max 1.05 mA/um, p99.9 0.67, p99 0.41
+      met1: 0 stretches >= 5 um with J > 1.5 mA/um (len, x1,y1,x2,y2, mean J): []
+   met2: J max 0.76 mA/um, p99.9 0.37, p99 0.28
+      met2: 0 stretches >= 5 um with J > 1.5 mA/um (len, x1,y1,x2,y2, mean J): []
+   met3: J max 3.34 mA/um, p99.9 1.64, p99 1.47
+      met3: 0 stretches >= 5 um with J > 1.5 mA/um (len, x1,y1,x2,y2, mean J): []
+   met4: J max 1.92 mA/um, p99.9 1.47, p99 1.47
+      met4: 0 stretches >= 5 um with J > 1.5 mA/um (len, x1,y1,x2,y2, mean J): []
+== vddl: 195931 nodes, 195931 in the stripe component, 1 components
+  total 0.112 mA; feed both; stripe pixels fixed 1680
+   xdec     dec    0.096 mA  drop   3.34 mV
+   xup_p1a  up     0.003 mA  drop   1.82 mV
+   xup_cc   up     0.003 mA  drop   1.79 mV
+   xup_p2   up     0.003 mA  drop   1.78 mV
+   xup_p1   up     0.003 mA  drop   1.77 mV
+   xlsd     lvd    0.003 mA  drop   1.26 mV
+   met1: J max 0.00 mA/um, p99.9 0.00, p99 0.00
+      met1: 0 stretches >= 5 um with J > 1.5 mA/um (len, x1,y1,x2,y2, mean J): []
+   met2: J max 0.02 mA/um, p99.9 0.02, p99 0.00
+      met2: 0 stretches >= 5 um with J > 1.5 mA/um (len, x1,y1,x2,y2, mean J): []
+   met3: J max 0.60 mA/um, p99.9 0.34, p99 0.27
+      met3: 0 stretches >= 5 um with J > 1.5 mA/um (len, x1,y1,x2,y2, mean J): []
+   met4: J max 0.60 mA/um, p99.9 0.26, p99 0.26
+      met4: 0 stretches >= 5 um with J > 1.5 mA/um (len, x1,y1,x2,y2, mean J): []
+== gnd: 356299 nodes, 356299 in the stripe component, 1 components
+  not attached within 1.5 um (current ignored): [('xsin1p', 'tg', 1), ('xst11p', 'tg', 1), ('xsb21p', 'tg', 1), ('xst21p', 'tg', 1), ('xsin2p', 'tg', 1), ('xst12p', 'tg', 1), ('xsb22p', 'tg', 1), ('xst22p', 'tg', 1), ('xdpp', 'tg', 1), ('xdnp', 'tg', 1), ('xst11n', 'tg', 1), ('xst21n', 'tg', 1), ('xsin2n', 'tg', 1), ('xst12n', 'tg', 1), ('xst22n', 'tg', 1), ('xdpn', 'tg', 1), ('xdnn', 'tg', 1)]
+  total 0.736 mA; feed both; stripe pixels fixed 1610
+   xo1p     ota    0.128 mA  drop  11.85 mV
+   xo2p     ota    0.128 mA  drop  10.92 mV
+   xo1n     ota    0.128 mA  drop   7.85 mV
+   xo2n     ota    0.128 mA  drop   6.46 mV
+   xdec     dec    0.096 mA  drop   4.93 mV
+   xcmp     cmp    0.016 mA  drop   4.48 mV
+   xvrep    vrep   0.032 mA  drop   4.29 mV
+   xup_cc   up     0.003 mA  drop   4.13 mV
+   xup_p2   up     0.003 mA  drop   4.12 mV
+   xup_p1   up     0.003 mA  drop   4.06 mV
+   xup_p1a  up     0.003 mA  drop   3.93 mV
+   xcf1     cmfb   0.016 mA  drop   3.28 mV
+   met1: J max 1.51 mA/um, p99.9 0.34, p99 0.08
+      met1: 0 stretches >= 5 um with J > 1.5 mA/um (len, x1,y1,x2,y2, mean J): []
+   met2: J max 0.71 mA/um, p99.9 0.16, p99 0.09
+      met2: 0 stretches >= 5 um with J > 1.5 mA/um (len, x1,y1,x2,y2, mean J): []
+   met3: J max 1.59 mA/um, p99.9 1.21, p99 1.20
+      met3: 0 stretches >= 5 um with J > 1.5 mA/um (len, x1,y1,x2,y2, mean J): []
+   met4: J max 1.95 mA/um, p99.9 1.21, p99 1.20
+      met4: 0 stretches >= 5 um with J > 1.5 mA/um (len, x1,y1,x2,y2, mean J): []

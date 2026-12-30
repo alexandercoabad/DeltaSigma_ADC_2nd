@@ -1,0 +1,30 @@
+Flattening unmatched subcell sky130_fd_pr__nfet_g5v0d10v5_SLRVFT in circuit cmfb (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__pfet_g5v0d10v5_TRN9GB in circuit cmfb (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__res_xhigh_po_0p35_AFN8ZB in circuit cmfb (0)(10 instances)
+Flattening unmatched subcell sky130_fd_pr__nfet_g5v0d10v5_6QPM8U in circuit cmfb (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__pfet_g5v0d10v5_CTXX2M in circuit cmfb (0)(1 instance)
+Class cmfb:  Merged 9 devices.
+
+Subcircuit summary:
+Circuit 1: cmfb                            |Circuit 2: cmfb_half                       
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_g5v0d10v5 (2)           |sky130_fd_pr__nfet_g5v0d10v5 (2)           
+sky130_fd_pr__pfet_g5v0d10v5 (2)           |sky130_fd_pr__pfet_g5v0d10v5 (2)           
+sky130_fd_pr__res_xhigh_po_0p35 (1)        |sky130_fd_pr__res_xhigh_po_0p35 (1)        
+Number of devices: 5                       |Number of devices: 5                       
+Number of nets: 6                          |Number of nets: 6                          
+---------------------------------------------------------------------------------------
+Circuits match uniquely.
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: cmfb                            |Circuit 2: cmfb_half                       
+-------------------------------------------|-------------------------------------------
+gnd                                        |gnd                                        
+vdda                                       |vdda                                       
+out                                        |out                                        
+cm                                         |cm                                         
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes cmfb and cmfb_half are equivalent.
+Circuits match uniquely.

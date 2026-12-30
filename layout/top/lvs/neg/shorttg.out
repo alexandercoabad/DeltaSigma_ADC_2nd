@@ -1,0 +1,2025 @@
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_SL |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_SL 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_g5v0d10v5 (1)           |sky130_fd_pr__nfet_g5v0d10v5 (1)           
+Number of devices: 1                       |Number of devices: 1                       
+Number of nets: 4                          |Number of nets: 4                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_SL |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_SL 
+-------------------------------------------|-------------------------------------------
+G                                          |G                                          
+D                                          |D                                          
+S                                          |S                                          
+B                                          |B                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__nfet_g5v0d10v5_SLRVFT and sky130_fd_pr__nfet_g5v0d10v5_SLRVFT are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__res_xhigh_po_0p35 |Circuit 2: sky130_fd_pr__res_xhigh_po_0p35 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__res_xhigh_po_0p35 (1)        |sky130_fd_pr__res_xhigh_po_0p35 (1)        
+Number of devices: 1                       |Number of devices: 1                       
+Number of nets: 3                          |Number of nets: 3                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__res_xhigh_po_0p35 |Circuit 2: sky130_fd_pr__res_xhigh_po_0p35 
+-------------------------------------------|-------------------------------------------
+R2                                         |R2                                         
+R1                                         |R1                                         
+w_n35_n2159#                               |w_n35_n2159#                               
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__res_xhigh_po_0p35_AFN8ZB and sky130_fd_pr__res_xhigh_po_0p35_AFN8ZB are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_6Q |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_6Q 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_g5v0d10v5 (2)           |sky130_fd_pr__nfet_g5v0d10v5 (2)           
+Number of devices: 2                       |Number of devices: 2                       
+Number of nets: 5                          |Number of nets: 5                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_6Q |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_6Q 
+-------------------------------------------|-------------------------------------------
+a_129_n781#                                |a_129_n781#                                
+D0                                         |D0                                         
+S1                                         |S1                                         
+G                                          |G                                          
+B                                          |B                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__nfet_g5v0d10v5_6QPM8U and sky130_fd_pr__nfet_g5v0d10v5_6QPM8U are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_CT |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_CT 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__pfet_g5v0d10v5 (6)           |sky130_fd_pr__pfet_g5v0d10v5 (6)           
+Number of devices: 6                       |Number of devices: 6                       
+Number of nets: 9                          |Number of nets: 9                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_CT |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_CT 
+-------------------------------------------|-------------------------------------------
+D0                                         |D0                                         
+a_445_n781#                                |a_445_n781#                                
+G                                          |G                                          
+B                                          |B                                          
+S1                                         |S1                                         
+S5                                         |S5                                         
+D2                                         |D2                                         
+D4                                         |D4                                         
+S3                                         |S3                                         
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__pfet_g5v0d10v5_CTXX2M and sky130_fd_pr__pfet_g5v0d10v5_CTXX2M are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__cap_mim_m3_1_7N9K |Circuit 2: sky130_fd_pr__cap_mim_m3_1_7N9K 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__cap_mim_m3_1 (1)             |sky130_fd_pr__cap_mim_m3_1 (1)             
+Number of devices: 1                       |Number of devices: 1                       
+Number of nets: 2                          |Number of nets: 2                          
+---------------------------------------------------------------------------------------
+Circuits match uniquely.
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__cap_mim_m3_1_7N9K |Circuit 2: sky130_fd_pr__cap_mim_m3_1_7N9K 
+-------------------------------------------|-------------------------------------------
+C1                                         |C1                                         
+C2                                         |C2                                         
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__cap_mim_m3_1_7N9KGX and sky130_fd_pr__cap_mim_m3_1_7N9KGX are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_PX |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_PX 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_g5v0d10v5 (1)           |sky130_fd_pr__nfet_g5v0d10v5 (1)           
+Number of devices: 1                       |Number of devices: 1                       
+Number of nets: 4                          |Number of nets: 4                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_PX |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_PX 
+-------------------------------------------|-------------------------------------------
+G                                          |G                                          
+D                                          |D                                          
+S                                          |S                                          
+B                                          |B                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__nfet_g5v0d10v5_PXM88V and sky130_fd_pr__nfet_g5v0d10v5_PXM88V are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_3R |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_3R 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__pfet_g5v0d10v5 (3)           |sky130_fd_pr__pfet_g5v0d10v5 (3)           
+Number of devices: 3                       |Number of devices: 3                       
+Number of nets: 6                          |Number of nets: 6                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_3R |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_3R 
+-------------------------------------------|-------------------------------------------
+S2                                         |S2                                         
+D0                                         |D0                                         
+G                                          |G                                          
+B                                          |B                                          
+S1                                         |S1                                         
+D2                                         |D2                                         
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__pfet_g5v0d10v5_3RXMRX and sky130_fd_pr__pfet_g5v0d10v5_3RXMRX are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_5X |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_5X 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__pfet_g5v0d10v5 (1)           |sky130_fd_pr__pfet_g5v0d10v5 (1)           
+Number of devices: 1                       |Number of devices: 1                       
+Number of nets: 4                          |Number of nets: 4                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_5X |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_5X 
+-------------------------------------------|-------------------------------------------
+G                                          |G                                          
+D                                          |D                                          
+S                                          |S                                          
+B                                          |B                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__pfet_g5v0d10v5_5XJSMP and sky130_fd_pr__pfet_g5v0d10v5_5XJSMP are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_BT |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_BT 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__pfet_g5v0d10v5 (1)           |sky130_fd_pr__pfet_g5v0d10v5 (1)           
+Number of devices: 1                       |Number of devices: 1                       
+Number of nets: 4                          |Number of nets: 4                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_BT |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_BT 
+-------------------------------------------|-------------------------------------------
+G                                          |G                                          
+D                                          |D                                          
+S                                          |S                                          
+B                                          |B                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__pfet_g5v0d10v5_BTZ5PE and sky130_fd_pr__pfet_g5v0d10v5_BTZ5PE are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_RJ |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_RJ 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_g5v0d10v5 (1)           |sky130_fd_pr__nfet_g5v0d10v5 (1)           
+Number of devices: 1                       |Number of devices: 1                       
+Number of nets: 4                          |Number of nets: 4                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_RJ |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_RJ 
+-------------------------------------------|-------------------------------------------
+G                                          |G                                          
+D                                          |D                                          
+S                                          |S                                          
+B                                          |B                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__nfet_g5v0d10v5_RJ9VG4 and sky130_fd_pr__nfet_g5v0d10v5_RJ9VG4 are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_9B |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_9B 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_g5v0d10v5 (1)           |sky130_fd_pr__nfet_g5v0d10v5 (1)           
+Number of devices: 1                       |Number of devices: 1                       
+Number of nets: 4                          |Number of nets: 4                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_9B |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_9B 
+-------------------------------------------|-------------------------------------------
+G                                          |G                                          
+D                                          |D                                          
+S                                          |S                                          
+B                                          |B                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__nfet_g5v0d10v5_9BDQA4$1 and sky130_fd_pr__nfet_g5v0d10v5_9BDQA4$1 are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_8C |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_8C 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_g5v0d10v5 (4)           |sky130_fd_pr__nfet_g5v0d10v5 (4)           
+Number of devices: 4                       |Number of devices: 4                       
+Number of nets: 7                          |Number of nets: 7                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_8C |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_8C 
+-------------------------------------------|-------------------------------------------
+a_887_n400#                                |a_887_n400#                                
+D0                                         |D0                                         
+G                                          |G                                          
+B                                          |B                                          
+D2                                         |D2                                         
+S3                                         |S3                                         
+S1                                         |S1                                         
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__nfet_g5v0d10v5_8CRSLR and sky130_fd_pr__nfet_g5v0d10v5_8CRSLR are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_AA |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_AA 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__pfet_g5v0d10v5 (16)          |sky130_fd_pr__pfet_g5v0d10v5 (16)          
+Number of devices: 16                      |Number of devices: 16                      
+Number of nets: 19                         |Number of nets: 19                         
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_AA |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_AA 
+-------------------------------------------|-------------------------------------------
+a_3635_n400#                               |a_3635_n400#                               
+D0                                         |D0                                         
+G                                          |G                                          
+B                                          |B                                          
+S15                                        |S15                                        
+S1                                         |S1                                         
+D2                                         |D2                                         
+D14                                        |D14                                        
+S3                                         |S3                                         
+S13                                        |S13                                        
+D12                                        |D12                                        
+D4                                         |D4                                         
+S11                                        |S11                                        
+S5                                         |S5                                         
+D10                                        |D10                                        
+D6                                         |D6                                         
+D8                                         |D8                                         
+S9                                         |S9                                         
+S7                                         |S7                                         
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__pfet_g5v0d10v5_AAULBH and sky130_fd_pr__pfet_g5v0d10v5_AAULBH are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_WR |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_WR 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_g5v0d10v5 (10)          |sky130_fd_pr__nfet_g5v0d10v5 (10)          
+Number of devices: 10                      |Number of devices: 10                      
+Number of nets: 13                         |Number of nets: 13                         
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_WR |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_WR 
+-------------------------------------------|-------------------------------------------
+D0                                         |D0                                         
+a_761_n500#                                |a_761_n500#                                
+G                                          |G                                          
+B                                          |B                                          
+S1                                         |S1                                         
+S9                                         |S9                                         
+D2                                         |D2                                         
+D8                                         |D8                                         
+S3                                         |S3                                         
+S7                                         |S7                                         
+S5                                         |S5                                         
+D4                                         |D4                                         
+D6                                         |D6                                         
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__nfet_g5v0d10v5_WRQT2B and sky130_fd_pr__nfet_g5v0d10v5_WRQT2B are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_D5 |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_D5 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__pfet_g5v0d10v5 (30)          |sky130_fd_pr__pfet_g5v0d10v5 (30)          
+Number of devices: 30                      |Number of devices: 30                      
+Number of nets: 33                         |Number of nets: 33                         
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_D5 |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_D5 
+-------------------------------------------|-------------------------------------------
+D0                                         |D0                                         
+a_2341_n500#                               |a_2341_n500#                               
+G                                          |G                                          
+B                                          |B                                          
+S1                                         |S1                                         
+S29                                        |S29                                        
+D2                                         |D2                                         
+D28                                        |D28                                        
+S3                                         |S3                                         
+S27                                        |S27                                        
+S5                                         |S5                                         
+S25                                        |S25                                        
+D6                                         |D6                                         
+D24                                        |D24                                        
+S7                                         |S7                                         
+S23                                        |S23                                        
+D8                                         |D8                                         
+D22                                        |D22                                        
+S9                                         |S9                                         
+S21                                        |S21                                        
+S11                                        |S11                                        
+S19                                        |S19                                        
+D12                                        |D12                                        
+D18                                        |D18                                        
+S13                                        |S13                                        
+S17                                        |S17                                        
+S15                                        |S15                                        
+D14                                        |D14                                        
+D16                                        |D16                                        
+D10                                        |D10                                        
+D20                                        |D20                                        
+D4                                         |D4                                         
+D26                                        |D26                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__pfet_g5v0d10v5_D5AD5V and sky130_fd_pr__pfet_g5v0d10v5_D5AD5V are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_FK |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_FK 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__pfet_g5v0d10v5 (2)           |sky130_fd_pr__pfet_g5v0d10v5 (2)           
+Number of devices: 2                       |Number of devices: 2                       
+Number of nets: 6                          |Number of nets: 6                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_FK |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_FK 
+-------------------------------------------|-------------------------------------------
+a_129_n1200#                               |a_129_n1200#                               
+D0                                         |D0                                         
+G1                                         |G1                                         
+G0                                         |G0                                         
+S1                                         |S1                                         
+B                                          |B                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__pfet_g5v0d10v5_FKTA3B and sky130_fd_pr__pfet_g5v0d10v5_FKTA3B are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_C8 |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_C8 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__pfet_g5v0d10v5 (2)           |sky130_fd_pr__pfet_g5v0d10v5 (2)           
+Number of devices: 2                       |Number of devices: 2                       
+Number of nets: 6                          |Number of nets: 6                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_C8 |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_C8 
+-------------------------------------------|-------------------------------------------
+S1                                         |S1                                         
+B                                          |B                                          
+G0                                         |G0                                         
+G1                                         |G1                                         
+D0                                         |D0                                         
+a_129_n200#                                |a_129_n200#                                
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__pfet_g5v0d10v5_C8JDP9 and sky130_fd_pr__pfet_g5v0d10v5_C8JDP9 are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_9H |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_9H 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__pfet_g5v0d10v5 (2)           |sky130_fd_pr__pfet_g5v0d10v5 (2)           
+Number of devices: 2                       |Number of devices: 2                       
+Number of nets: 6                          |Number of nets: 6                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_9H |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_9H 
+-------------------------------------------|-------------------------------------------
+a_129_n400#                                |a_129_n400#                                
+D0                                         |D0                                         
+G1                                         |G1                                         
+G0                                         |G0                                         
+B                                          |B                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__pfet_g5v0d10v5_9HGTJJ and sky130_fd_pr__pfet_g5v0d10v5_9HGTJJ are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_RQ |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_RQ 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_g5v0d10v5 (2)           |sky130_fd_pr__nfet_g5v0d10v5 (2)           
+Number of devices: 2                       |Number of devices: 2                       
+Number of nets: 6                          |Number of nets: 6                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_RQ |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_RQ 
+-------------------------------------------|-------------------------------------------
+S1                                         |S1                                         
+B                                          |B                                          
+G0                                         |G0                                         
+G1                                         |G1                                         
+D0                                         |D0                                         
+a_129_n100#                                |a_129_n100#                                
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__nfet_g5v0d10v5_RQVLVT and sky130_fd_pr__nfet_g5v0d10v5_RQVLVT are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_Z7 |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_Z7 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_g5v0d10v5 (2)           |sky130_fd_pr__nfet_g5v0d10v5 (2)           
+Number of devices: 2                       |Number of devices: 2                       
+Number of nets: 6                          |Number of nets: 6                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_Z7 |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_Z7 
+-------------------------------------------|-------------------------------------------
+S1                                         |S1                                         
+B                                          |B                                          
+G0                                         |G0                                         
+G1                                         |G1                                         
+D0                                         |D0                                         
+a_129_n800#                                |a_129_n800#                                
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__nfet_g5v0d10v5_Z77CMW and sky130_fd_pr__nfet_g5v0d10v5_Z77CMW are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_YJ |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_YJ 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_g5v0d10v5 (1)           |sky130_fd_pr__nfet_g5v0d10v5 (1)           
+Number of devices: 1                       |Number of devices: 1                       
+Number of nets: 4                          |Number of nets: 4                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_YJ |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_YJ 
+-------------------------------------------|-------------------------------------------
+G                                          |G                                          
+D                                          |D                                          
+S                                          |S                                          
+B                                          |B                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__nfet_g5v0d10v5_YJRXUS and sky130_fd_pr__nfet_g5v0d10v5_YJRXUS are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_4L |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_4L 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__pfet_g5v0d10v5 (2)           |sky130_fd_pr__pfet_g5v0d10v5 (2)           
+Number of devices: 2                       |Number of devices: 2                       
+Number of nets: 6                          |Number of nets: 6                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_4L |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_4L 
+-------------------------------------------|-------------------------------------------
+S1                                         |S1                                         
+B                                          |B                                          
+G0                                         |G0                                         
+G1                                         |G1                                         
+D0                                         |D0                                         
+a_129_n800#                                |a_129_n800#                                
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__pfet_g5v0d10v5_4L8FHD and sky130_fd_pr__pfet_g5v0d10v5_4L8FHD are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_2P |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_2P 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_g5v0d10v5 (1)           |sky130_fd_pr__nfet_g5v0d10v5 (1)           
+Number of devices: 1                       |Number of devices: 1                       
+Number of nets: 4                          |Number of nets: 4                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_2P |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_2P 
+-------------------------------------------|-------------------------------------------
+G                                          |G                                          
+D                                          |D                                          
+S                                          |S                                          
+B                                          |B                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__nfet_g5v0d10v5_2PPV84 and sky130_fd_pr__nfet_g5v0d10v5_2PPV84 are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_WY |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_WY 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__pfet_g5v0d10v5 (1)           |sky130_fd_pr__pfet_g5v0d10v5 (1)           
+Number of devices: 1                       |Number of devices: 1                       
+Number of nets: 4                          |Number of nets: 4                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_WY |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_WY 
+-------------------------------------------|-------------------------------------------
+G                                          |G                                          
+D                                          |D                                          
+S                                          |S                                          
+B                                          |B                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__pfet_g5v0d10v5_WYMBFW and sky130_fd_pr__pfet_g5v0d10v5_WYMBFW are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_NQ |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_NQ 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_g5v0d10v5 (1)           |sky130_fd_pr__nfet_g5v0d10v5 (1)           
+Number of devices: 1                       |Number of devices: 1                       
+Number of nets: 4                          |Number of nets: 4                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_NQ |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_NQ 
+-------------------------------------------|-------------------------------------------
+G                                          |G                                          
+D                                          |D                                          
+S                                          |S                                          
+B                                          |B                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__nfet_g5v0d10v5_NQQZ82 and sky130_fd_pr__nfet_g5v0d10v5_NQQZ82 are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_BR |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_BR 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__pfet_g5v0d10v5 (1)           |sky130_fd_pr__pfet_g5v0d10v5 (1)           
+Number of devices: 1                       |Number of devices: 1                       
+Number of nets: 4                          |Number of nets: 4                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_BR |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_BR 
+-------------------------------------------|-------------------------------------------
+G                                          |G                                          
+D                                          |D                                          
+S                                          |S                                          
+B                                          |B                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__pfet_g5v0d10v5_BRC6X7 and sky130_fd_pr__pfet_g5v0d10v5_BRC6X7 are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_XX |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_XX 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_g5v0d10v5 (1)           |sky130_fd_pr__nfet_g5v0d10v5 (1)           
+Number of devices: 1                       |Number of devices: 1                       
+Number of nets: 4                          |Number of nets: 4                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_XX |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_XX 
+-------------------------------------------|-------------------------------------------
+G                                          |G                                          
+D                                          |D                                          
+S                                          |S                                          
+B                                          |B                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__nfet_g5v0d10v5_XX2EF7 and sky130_fd_pr__nfet_g5v0d10v5_XX2EF7 are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_ET |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_ET 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_g5v0d10v5 (1)           |sky130_fd_pr__nfet_g5v0d10v5 (1)           
+Number of devices: 1                       |Number of devices: 1                       
+Number of nets: 4                          |Number of nets: 4                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_ET |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_ET 
+-------------------------------------------|-------------------------------------------
+G                                          |G                                          
+D                                          |D                                          
+S                                          |S                                          
+B                                          |B                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__nfet_g5v0d10v5_ET2AWD and sky130_fd_pr__nfet_g5v0d10v5_ET2AWD are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_JZ |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_JZ 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__pfet_g5v0d10v5 (5)           |sky130_fd_pr__pfet_g5v0d10v5 (5)           
+Number of devices: 5                       |Number of devices: 5                       
+Number of nets: 8                          |Number of nets: 8                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_JZ |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_JZ 
+-------------------------------------------|-------------------------------------------
+D0                                         |D0                                         
+S4                                         |S4                                         
+G                                          |G                                          
+B                                          |B                                          
+S3                                         |S3                                         
+D2                                         |D2                                         
+S1                                         |S1                                         
+D4                                         |D4                                         
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__pfet_g5v0d10v5_JZRWPF and sky130_fd_pr__pfet_g5v0d10v5_JZRWPF are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_7L |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_7L 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_g5v0d10v5 (4)           |sky130_fd_pr__nfet_g5v0d10v5 (4)           
+Number of devices: 4                       |Number of devices: 4                       
+Number of nets: 7                          |Number of nets: 7                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_7L |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_7L 
+-------------------------------------------|-------------------------------------------
+a_287_n313#                                |a_287_n313#                                
+D0                                         |D0                                         
+G                                          |G                                          
+B                                          |B                                          
+D2                                         |D2                                         
+S3                                         |S3                                         
+S1                                         |S1                                         
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__nfet_g5v0d10v5_7LT2GF and sky130_fd_pr__nfet_g5v0d10v5_7LT2GF are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_MX |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_MX 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__pfet_g5v0d10v5 (10)          |sky130_fd_pr__pfet_g5v0d10v5 (10)          
+Number of devices: 10                      |Number of devices: 10                      
+Number of nets: 13                         |Number of nets: 13                         
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__pfet_g5v0d10v5_MX |Circuit 2: sky130_fd_pr__pfet_g5v0d10v5_MX 
+-------------------------------------------|-------------------------------------------
+D0                                         |D0                                         
+a_761_n375#                                |a_761_n375#                                
+G                                          |G                                          
+B                                          |B                                          
+S9                                         |S9                                         
+S1                                         |S1                                         
+D8                                         |D8                                         
+D2                                         |D2                                         
+S3                                         |S3                                         
+S7                                         |S7                                         
+D4                                         |D4                                         
+D6                                         |D6                                         
+S5                                         |S5                                         
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__pfet_g5v0d10v5_MXRB4E and sky130_fd_pr__pfet_g5v0d10v5_MXRB4E are equivalent.
+
+Subcircuit summary:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_8Z |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_8Z 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_g5v0d10v5 (6)           |sky130_fd_pr__nfet_g5v0d10v5 (6)           
+Number of devices: 6                       |Number of devices: 6                       
+Number of nets: 9                          |Number of nets: 9                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__nfet_g5v0d10v5_8Z |Circuit 2: sky130_fd_pr__nfet_g5v0d10v5_8Z 
+-------------------------------------------|-------------------------------------------
+a_2545_n2800#                              |a_2545_n2800#                              
+D0                                         |D0                                         
+G                                          |G                                          
+B                                          |B                                          
+S1                                         |S1                                         
+S5                                         |S5                                         
+S3                                         |S3                                         
+D2                                         |D2                                         
+D4                                         |D4                                         
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__nfet_g5v0d10v5_8Z26GF and sky130_fd_pr__nfet_g5v0d10v5_8Z26GF are equivalent.
+Class cmfb:  Merged 3 devices.
+Class cmfb:  Merged 3 devices.
+
+Subcircuit summary:
+Circuit 1: cmfb                            |Circuit 2: cmfb                            
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_g5v0d10v5_SLRVFT (1)    |sky130_fd_pr__nfet_g5v0d10v5_SLRVFT (1)    
+sky130_fd_pr__pfet_g5v0d10v5 (1)           |sky130_fd_pr__pfet_g5v0d10v5 (1)           
+sky130_fd_pr__res_xhigh_po_0p35_AFN8ZB (10 |sky130_fd_pr__res_xhigh_po_0p35_AFN8ZB (10 
+sky130_fd_pr__nfet_g5v0d10v5_6QPM8U (1)    |sky130_fd_pr__nfet_g5v0d10v5_6QPM8U (1)    
+sky130_fd_pr__pfet_g5v0d10v5_CTXX2M (1)    |sky130_fd_pr__pfet_g5v0d10v5_CTXX2M (1)    
+Number of devices: 14                      |Number of devices: 14                      
+Number of nets: 15                         |Number of nets: 15                         
+---------------------------------------------------------------------------------------
+Circuits match uniquely.
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: cmfb                            |Circuit 2: cmfb                            
+-------------------------------------------|-------------------------------------------
+vdda                                       |vdda                                       
+gnd                                        |gnd                                        
+cm                                         |cm                                         
+out                                        |out                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes cmfb and cmfb are equivalent.
+
+Subcircuit summary:
+Circuit 1: capside                         |Circuit 2: capside                         
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__cap_mim_m3_1_7N9KGX (39)     |sky130_fd_pr__cap_mim_m3_1_7N9KGX (39)     
+Number of devices: 39                      |Number of devices: 39                      
+Number of nets: 8                          |Number of nets: 8                          
+---------------------------------------------------------------------------------------
+Netlists match with 4 symmetries.
+Circuits match correctly.
+
+Subcircuit pins:
+Circuit 1: capside                         |Circuit 2: capside                         
+-------------------------------------------|-------------------------------------------
+cs2_t                                      |cs2_t                                      
+cs2_b                                      |cs2_b                                      
+cs1_t                                      |cs1_t                                      
+cs1_b                                      |cs1_b                                      
+ci2_g                                      |ci2_g                                      
+ci2_o                                      |ci2_o                                      
+ci1_g                                      |ci1_g                                      
+ci1_o                                      |ci1_o                                      
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes capside and capside are equivalent.
+
+Subcircuit summary:
+Circuit 1: tg                              |Circuit 2: tg                              
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_g5v0d10v5_PXM88V (1)    |sky130_fd_pr__nfet_g5v0d10v5_PXM88V (1)    
+sky130_fd_pr__pfet_g5v0d10v5_3RXMRX (1)    |sky130_fd_pr__pfet_g5v0d10v5_3RXMRX (1)    
+Number of devices: 2                       |Number of devices: 2                       
+Number of nets: 6                          |Number of nets: 6                          
+---------------------------------------------------------------------------------------
+Circuits match uniquely.
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: tg                              |Circuit 2: tg                              
+-------------------------------------------|-------------------------------------------
+a                                          |a                                          
+b                                          |b                                          
+en                                         |en                                         
+vss                                        |vss                                        
+enb                                        |enb                                        
+vdd                                        |vdd                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes tg and tg are equivalent.
+
+Subcircuit summary:
+Circuit 1: lvd                             |Circuit 2: lvd                             
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__pfet_g5v0d10v5_5XJSMP (1)    |sky130_fd_pr__pfet_g5v0d10v5_5XJSMP (1)    
+sky130_fd_pr__pfet_g5v0d10v5_BTZ5PE (1)    |sky130_fd_pr__pfet_g5v0d10v5_BTZ5PE (1)    
+sky130_fd_pr__nfet_g5v0d10v5_RJ9VG4 (1)    |sky130_fd_pr__nfet_g5v0d10v5_RJ9VG4 (1)    
+sky130_fd_pr__nfet_g5v0d10v5_9BDQA4$1 (1)  |sky130_fd_pr__nfet_g5v0d10v5_9BDQA4$1 (1)  
+Number of devices: 4                       |Number of devices: 4                       
+Number of nets: 5                          |Number of nets: 5                          
+---------------------------------------------------------------------------------------
+Circuits match uniquely.
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: lvd                             |Circuit 2: lvd                             
+-------------------------------------------|-------------------------------------------
+vddl                                       |vddl                                       
+gnd                                        |gnd                                        
+in                                         |in                                         
+out                                        |out                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes lvd and lvd are equivalent.
+
+Subcircuit summary:
+Circuit 1: ota                             |Circuit 2: ota                             
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_g5v0d10v5_8CRSLR (1)    |sky130_fd_pr__nfet_g5v0d10v5_8CRSLR (1)    
+sky130_fd_pr__pfet_g5v0d10v5_AAULBH (1)    |sky130_fd_pr__pfet_g5v0d10v5_AAULBH (1)    
+sky130_fd_pr__nfet_g5v0d10v5_WRQT2B (1)    |sky130_fd_pr__nfet_g5v0d10v5_WRQT2B (1)    
+sky130_fd_pr__pfet_g5v0d10v5_D5AD5V (1)    |sky130_fd_pr__pfet_g5v0d10v5_D5AD5V (1)    
+Number of devices: 4                       |Number of devices: 4                       
+Number of nets: 8                          |Number of nets: 8                          
+---------------------------------------------------------------------------------------
+Circuits match uniquely.
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: ota                             |Circuit 2: ota                             
+-------------------------------------------|-------------------------------------------
+vdda                                       |vdda                                       
+en                                         |en                                         
+enb                                        |enb                                        
+gnd                                        |gnd                                        
+out                                        |out                                        
+g                                          |g                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes ota and ota are equivalent.
+
+Subcircuit summary:
+Circuit 1: cmp                             |Circuit 2: cmp                             
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__pfet_g5v0d10v5_FKTA3B (2)    |sky130_fd_pr__pfet_g5v0d10v5_FKTA3B (2)    
+sky130_fd_pr__pfet_g5v0d10v5_C8JDP9 (3)    |sky130_fd_pr__pfet_g5v0d10v5_C8JDP9 (3)    
+sky130_fd_pr__pfet_g5v0d10v5_9HGTJJ (2)    |sky130_fd_pr__pfet_g5v0d10v5_9HGTJJ (2)    
+sky130_fd_pr__nfet_g5v0d10v5_RQVLVT (3)    |sky130_fd_pr__nfet_g5v0d10v5_RQVLVT (3)    
+sky130_fd_pr__nfet_g5v0d10v5_Z77CMW (2)    |sky130_fd_pr__nfet_g5v0d10v5_Z77CMW (2)    
+sky130_fd_pr__nfet_g5v0d10v5_YJRXUS (1)    |sky130_fd_pr__nfet_g5v0d10v5_YJRXUS (1)    
+sky130_fd_pr__pfet_g5v0d10v5_4L8FHD (1)    |sky130_fd_pr__pfet_g5v0d10v5_4L8FHD (1)    
+sky130_fd_pr__nfet_g5v0d10v5_2PPV84 (2)    |sky130_fd_pr__nfet_g5v0d10v5_2PPV84 (2)    
+Number of devices: 16                      |Number of devices: 16                      
+Number of nets: 16                         |Number of nets: 16                         
+---------------------------------------------------------------------------------------
+Circuits match uniquely.
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: cmp                             |Circuit 2: cmp                             
+-------------------------------------------|-------------------------------------------
+inn                                        |inn                                        
+inp                                        |inp                                        
+gnd                                        |gnd                                        
+clk                                        |clk                                        
+vdda                                       |vdda                                       
+q                                          |q                                          
+qb                                         |qb                                         
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes cmp and cmp are equivalent.
+
+Subcircuit summary:
+Circuit 1: up                              |Circuit 2: up                              
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__pfet_g5v0d10v5_WYMBFW (2)    |sky130_fd_pr__pfet_g5v0d10v5_WYMBFW (2)    
+sky130_fd_pr__nfet_g5v0d10v5_NQQZ82 (2)    |sky130_fd_pr__nfet_g5v0d10v5_NQQZ82 (2)    
+sky130_fd_pr__pfet_g5v0d10v5_BRC6X7 (1)    |sky130_fd_pr__pfet_g5v0d10v5_BRC6X7 (1)    
+sky130_fd_pr__nfet_g5v0d10v5_XX2EF7 (1)    |sky130_fd_pr__nfet_g5v0d10v5_XX2EF7 (1)    
+Number of devices: 6                       |Number of devices: 6                       
+Number of nets: 7                          |Number of nets: 7                          
+---------------------------------------------------------------------------------------
+Circuits match uniquely.
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: up                              |Circuit 2: up                              
+-------------------------------------------|-------------------------------------------
+vddl                                       |vddl                                       
+gnd                                        |gnd                                        
+vddh                                       |vddh                                       
+outb                                       |outb                                       
+out                                        |out                                        
+in                                         |in                                         
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes up and up are equivalent.
+
+Subcircuit summary:
+Circuit 1: vrep                            |Circuit 2: vrep                            
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_g5v0d10v5_ET2AWD (1)    |sky130_fd_pr__nfet_g5v0d10v5_ET2AWD (1)    
+sky130_fd_pr__pfet_g5v0d10v5_JZRWPF (1)    |sky130_fd_pr__pfet_g5v0d10v5_JZRWPF (1)    
+sky130_fd_pr__nfet_g5v0d10v5_7LT2GF (1)    |sky130_fd_pr__nfet_g5v0d10v5_7LT2GF (1)    
+sky130_fd_pr__pfet_g5v0d10v5_MXRB4E (1)    |sky130_fd_pr__pfet_g5v0d10v5_MXRB4E (1)    
+Number of devices: 4                       |Number of devices: 4                       
+Number of nets: 7                          |Number of nets: 7                          
+---------------------------------------------------------------------------------------
+Circuits match uniquely.
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: vrep                            |Circuit 2: vrep                            
+-------------------------------------------|-------------------------------------------
+en                                         |en                                         
+enb                                        |enb                                        
+gnd                                        |gnd                                        
+vcm                                        |vcm                                        
+vdda                                       |vdda                                       
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes vrep and vrep are equivalent.
+
+Subcircuit summary:
+Circuit 1: mc                              |Circuit 2: mc                              
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_g5v0d10v5_8Z26GF (1)    |sky130_fd_pr__nfet_g5v0d10v5_8Z26GF (1)    
+Number of devices: 1                       |Number of devices: 1                       
+Number of nets: 2                          |Number of nets: 2                          
+---------------------------------------------------------------------------------------
+Circuits match uniquely.
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: mc                              |Circuit 2: mc                              
+-------------------------------------------|-------------------------------------------
+gnd                                        |gnd                                        
+vcm                                        |vcm                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes mc and mc are equivalent.
+
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: clk
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: ena
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: rst_n
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: ua[4]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: ua[5]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: ua[6]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: ua[7]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: ui_in[0]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: ui_in[1]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: ui_in[2]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: ui_in[3]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: ui_in[4]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: ui_in[5]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: ui_in[6]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: ui_in[7]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: uio_in[0]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: uio_in[1]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: uio_in[2]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: uo_out[0]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: uo_out[1]
+
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: clk
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: ena
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: rst_n
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: ua[4]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: ua[5]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: ua[6]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: ua[7]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: ui_in[0]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: ui_in[1]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: ui_in[2]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: ui_in[3]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: ui_in[4]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: ui_in[5]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: ui_in[6]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: ui_in[7]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: uio_in[0]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: uio_in[1]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: uio_in[2]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: uo_out[0]
+Cell tt_um_alexandercoabad_dsm2_adc disconnected node: uo_out[1]
+
+Subcircuit summary:
+Circuit 1: tt_um_alexandercoabad_dsm2_adc  |Circuit 2: tt_um_alexandercoabad_dsm2_adc  
+-------------------------------------------|-------------------------------------------
+cmfb (4)                                   |cmfb (4)                                   
+capside (2)                                |capside (2)                                
+tg (20)                                    |tg (20)                                    
+lvd (1)                                    |lvd (1)                                    
+ota (4)                                    |ota (4)                                    
+cmp (1)                                    |cmp (1)                                    
+up (4)                                     |up (4)                                     
+vrep (1)                                   |vrep (1)                                   
+mc (1)                                     |mc (1)                                     
+Number of devices: 38                      |Number of devices: 38                      
+Number of nets: 43                         |Number of nets: 43                         
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: tt_um_alexandercoabad_dsm2_adc  |Circuit 2: tt_um_alexandercoabad_dsm2_adc  
+
+---------------------------------------------------------------------------------------
+Net: VAPWR                                 |(no matching net)                          
+  cmfb/vdda = 4                            |                                           
+  tg/vdd = 20                              |                                           
+  ota/vdda = 4                             |                                           
+  ota/en = 4                               |                                           
+  cmp/vdda = 1                             |                                           
+  up/vddh = 4                              |                                           
+  vrep/vdda = 1                            |                                           
+  vrep/en = 1                              |                                           
+                                           |                                           
+Net: VGND                                  |(no matching net)                          
+  cmfb/gnd = 4                             |                                           
+  tg/vss = 20                              |                                           
+  lvd/gnd = 1                              |                                           
+  ota/gnd = 4                              |                                           
+  ota/enb = 4                              |                                           
+  cmp/gnd = 1                              |                                           
+  up/gnd = 4                               |                                           
+  vrep/gnd = 1                             |                                           
+  vrep/enb = 1                             |                                           
+  mc/gnd = 1                               |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching net)                          |Net: VAPWR                                 
+                                           |  ota/vdda = 4                             
+                                           |  ota/en = 4                               
+                                           |  tg/vdd = 20                              
+                                           |  tg/vss = 1                               
+                                           |  cmfb/vdda = 4                            
+                                           |  vrep/vdda = 1                            
+                                           |  vrep/en = 1                              
+                                           |  cmp/vdda = 1                             
+                                           |  up/vddh = 4                              
+                                           |                                           
+(no matching net)                          |Net: VGND                                  
+                                           |  ota/gnd = 4                              
+                                           |  ota/enb = 4                              
+                                           |  tg/vss = 19                              
+                                           |  cmfb/gnd = 4                             
+                                           |  mc/gnd = 1                               
+                                           |  vrep/gnd = 1                             
+                                           |  vrep/enb = 1                             
+                                           |  cmp/gnd = 1                              
+                                           |  lvd/gnd = 1                              
+                                           |  up/gnd = 4                               
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: up_1/in                               |Net: cc_l                                  
+  up/in = 1                                |  up/in = 1                                
+                                           |                                           
+Net: up_0/in                               |Net: nc_xup_cc_outb                        
+  up/in = 1                                |  up/outb = 1                              
+                                           |                                           
+Net: up_0/outb                             |Net: p2_l                                  
+  up/outb = 1                              |  up/in = 1                                
+                                           |                                           
+Net: lvd_0/out                             |Net: qd                                    
+  lvd/out = 1                              |  lvd/out = 1                              
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: up_2/in                               |(no matching net)                          
+  up/in = 1                                |                                           
+                                           |                                           
+Net: up_3/in                               |(no matching net)                          
+  up/in = 1                                |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: ua[1]                                 |(no matching net)                          
+  tg/a = 1                                 |                                           
+                                           |                                           
+Net: ua[0]                                 |(no matching net)                          
+  tg/a = 1                                 |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching net)                          |Net: ua[0]                                 
+                                           |  tg/a = 1                                 
+                                           |                                           
+(no matching net)                          |Net: ua[1]                                 
+                                           |  tg/a = 1                                 
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching net)                          |Net: p1a_l                                 
+                                           |  up/in = 1                                
+                                           |                                           
+(no matching net)                          |Net: p1_l                                  
+                                           |  up/in = 1                                
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: tg_7/en                               |Net: p2                                    
+  tg/en = 8                                |  tg/en = 8                                
+  up/out = 1                               |  up/out = 1                               
+                                           |                                           
+Net: tg_7/enb                              |Net: p2b                                   
+  tg/enb = 8                               |  tg/enb = 8                               
+  up/outb = 1                              |  up/outb = 1                              
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: tg_8/a                                |Net: q                                     
+  tg/a = 4                                 |  tg/en = 2                                
+  vrep/vcm = 1                             |  tg/enb = 2                               
+  mc/vcm = 1                               |  cmp/q = 1                                
+                                           |  lvd/in = 1                               
+                                           |                                           
+Net: tg_0/en                               |Net: vcm                                   
+  tg/en = 2                                |  tg/a = 4                                 
+  tg/enb = 2                               |  mc/vcm = 1                               
+  lvd/in = 1                               |  vrep/vcm = 1                             
+  cmp/q = 1                                |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: VDPWR                                 |Net: VDPWR                                 
+  lvd/vddl = 1                             |  lvd/vddl = 1                             
+  up/vddl = 4                              |  up/vddl = 4                              
+                                           |                                           
+Net: tg_9/en                               |Net: qb                                    
+  tg/en = 4                                |  tg/enb = 2                               
+  up/out = 1                               |  tg/en = 2                                
+                                           |  cmp/qb = 1                               
+                                           |                                           
+Net: tg_9/enb                              |Net: p1a                                   
+  tg/enb = 4                               |  tg/en = 4                                
+  up/outb = 1                              |  up/out = 1                               
+                                           |                                           
+Net: tg_8/en                               |Net: p1ab                                  
+  tg/en = 4                                |  tg/enb = 4                               
+  up/out = 1                               |  up/outb = 1                              
+                                           |                                           
+Net: tg_8/enb                              |Net: p1                                    
+  tg/enb = 4                               |  tg/en = 4                                
+  up/outb = 1                              |  up/out = 1                               
+                                           |                                           
+Net: tg_1/en                               |Net: p1b                                   
+  tg/enb = 2                               |  tg/enb = 4                               
+  tg/en = 2                                |  up/outb = 1                              
+  cmp/qb = 1                               |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: tg_14/b                               |(no matching net)                          
+  capside/cs2_t = 1                        |                                           
+  tg/a = 1                                 |                                           
+  tg/b = 1                                 |                                           
+                                           |                                           
+Net: tg_4/b                                |(no matching net)                          
+  tg/a = 1                                 |                                           
+  tg/b = 1                                 |                                           
+  capside/cs2_t = 1                        |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: tg_12/b                               |(no matching net)                          
+  capside/ci2_g = 1                        |                                           
+  ota/g = 1                                |                                           
+  tg/b = 1                                 |                                           
+                                           |                                           
+Net: tg_2/b                                |(no matching net)                          
+  tg/b = 1                                 |                                           
+  ota/g = 1                                |                                           
+  capside/ci2_g = 1                        |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: tg_15/b                               |(no matching net)                          
+  capside/cs2_b = 1                        |                                           
+  tg/b = 2                                 |                                           
+                                           |                                           
+Net: tg_5/b                                |(no matching net)                          
+  tg/b = 2                                 |                                           
+  capside/cs2_b = 1                        |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: tg_18/b                               |(no matching net)                          
+  capside/cs1_t = 1                        |                                           
+  tg/a = 1                                 |                                           
+  tg/b = 1                                 |                                           
+                                           |                                           
+Net: tg_8/b                                |(no matching net)                          
+  tg/a = 1                                 |                                           
+  tg/b = 1                                 |                                           
+  capside/cs1_t = 1                        |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: tg_16/b                               |(no matching net)                          
+  capside/ci1_g = 1                        |                                           
+  ota/g = 1                                |                                           
+  tg/b = 1                                 |                                           
+                                           |                                           
+Net: tg_6/b                                |(no matching net)                          
+  tg/b = 1                                 |                                           
+  ota/g = 1                                |                                           
+  capside/ci1_g = 1                        |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: tg_19/b                               |(no matching net)                          
+  capside/cs1_b = 1                        |                                           
+  tg/b = 2                                 |                                           
+                                           |                                           
+Net: tg_9/b                                |(no matching net)                          
+  tg/b = 2                                 |                                           
+  capside/cs1_b = 1                        |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching net)                          |Net: g1p                                   
+                                           |  ota/g = 1                                
+                                           |  capside/ci1_g = 1                        
+                                           |  tg/b = 1                                 
+                                           |                                           
+(no matching net)                          |Net: g1n                                   
+                                           |  ota/g = 1                                
+                                           |  capside/ci1_g = 1                        
+                                           |  tg/b = 1                                 
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching net)                          |Net: g2p                                   
+                                           |  ota/g = 1                                
+                                           |  capside/ci2_g = 1                        
+                                           |  tg/b = 1                                 
+                                           |                                           
+(no matching net)                          |Net: g2n                                   
+                                           |  ota/g = 1                                
+                                           |  capside/ci2_g = 1                        
+                                           |  tg/b = 1                                 
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching net)                          |Net: t2p                                   
+                                           |  capside/cs2_t = 1                        
+                                           |  tg/b = 1                                 
+                                           |  tg/a = 1                                 
+                                           |                                           
+(no matching net)                          |Net: t2n                                   
+                                           |  capside/cs2_t = 1                        
+                                           |  tg/b = 1                                 
+                                           |  tg/a = 1                                 
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching net)                          |Net: t1p                                   
+                                           |  capside/cs1_t = 1                        
+                                           |  tg/b = 1                                 
+                                           |  tg/a = 1                                 
+                                           |                                           
+(no matching net)                          |Net: t1n                                   
+                                           |  capside/cs1_t = 1                        
+                                           |  tg/b = 1                                 
+                                           |  tg/a = 1                                 
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching net)                          |Net: b2p                                   
+                                           |  capside/cs2_b = 1                        
+                                           |  tg/b = 2                                 
+                                           |                                           
+(no matching net)                          |Net: b2n                                   
+                                           |  capside/cs2_b = 1                        
+                                           |  tg/b = 2                                 
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching net)                          |Net: b1p                                   
+                                           |  capside/cs1_b = 1                        
+                                           |  tg/b = 2                                 
+                                           |                                           
+(no matching net)                          |Net: b1n                                   
+                                           |  capside/cs1_b = 1                        
+                                           |  tg/b = 2                                 
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: up_0/out                              |Net: cc                                    
+  cmp/clk = 1                              |  cmp/clk = 1                              
+  up/out = 1                               |  up/out = 1                               
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: ua[3]                                 |(no matching net)                          
+  tg/a = 2                                 |                                           
+                                           |                                           
+Net: ua[2]                                 |(no matching net)                          
+  tg/a = 2                                 |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: cmfb_1/cm                             |(no matching net)                          
+  cmfb/cm = 2                              |                                           
+                                           |                                           
+Net: cmfb_3/cm                             |(no matching net)                          
+  cmfb/cm = 2                              |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching net)                          |Net: ua[2]                                 
+                                           |  tg/a = 2                                 
+                                           |                                           
+(no matching net)                          |Net: ua[3]                                 
+                                           |  tg/a = 2                                 
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching net)                          |Net: cm1                                   
+                                           |  cmfb/cm = 2                              
+                                           |                                           
+(no matching net)                          |Net: cm2                                   
+                                           |  cmfb/cm = 2                              
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: ota_2/out                             |Net: out2n                                 
+  capside/ci2_o = 1                        |  ota/out = 1                              
+  cmfb/out = 1                             |  capside/ci2_o = 1                        
+  ota/out = 1                              |  cmfb/out = 1                             
+  cmp/inp = 1                              |  cmp/inn = 1                              
+                                           |                                           
+Net: ota_0/out                             |Net: out2p                                 
+  cmfb/out = 1                             |  ota/out = 1                              
+  ota/out = 1                              |  capside/ci2_o = 1                        
+  cmp/inn = 1                              |  cmfb/out = 1                             
+  capside/ci2_o = 1                        |  cmp/inp = 1                              
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: tg_15/a                               |(no matching net)                          
+  capside/ci1_o = 1                        |                                           
+  cmfb/out = 1                             |                                           
+  ota/out = 1                              |                                           
+  tg/a = 1                                 |                                           
+                                           |                                           
+Net: tg_5/a                                |(no matching net)                          
+  cmfb/out = 1                             |                                           
+  tg/a = 1                                 |                                           
+  ota/out = 1                              |                                           
+  capside/ci1_o = 1                        |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: tg_7/a                                |(no matching net)                          
+  tg/b = 2                                 |                                           
+  tg/a = 2                                 |                                           
+                                           |                                           
+Net: tg_17/a                               |(no matching net)                          
+  tg/b = 2                                 |                                           
+  tg/a = 2                                 |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching net)                          |Net: out1p                                 
+                                           |  ota/out = 1                              
+                                           |  capside/ci1_o = 1                        
+                                           |  tg/a = 1                                 
+                                           |  cmfb/out = 1                             
+                                           |                                           
+(no matching net)                          |Net: out1n                                 
+                                           |  ota/out = 1                              
+                                           |  capside/ci1_o = 1                        
+                                           |  tg/a = 1                                 
+                                           |  cmfb/out = 1                             
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching net)                          |Net: dacp                                  
+                                           |  tg/a = 2                                 
+                                           |  tg/b = 2                                 
+                                           |                                           
+(no matching net)                          |Net: dacn                                  
+                                           |  tg/a = 2                                 
+                                           |  tg/b = 2                                 
+---------------------------------------------------------------------------------------
+DEVICE mismatches: Class fragments follow (with node fanout counts):
+Circuit 1: tt_um_alexandercoabad_dsm2_adc  |Circuit 2: tt_um_alexandercoabad_dsm2_adc  
+
+---------------------------------------------------------------------------------------
+Instance: up_1                             |Instance: upxup_cc                         
+  vddl = 5                                 |  vddl = 5                                 
+  outb = 9                                 |  outb = 1                                 
+  vddh = 39                                |  vddh = 40                                
+  gnd = 41                                 |  gnd = 40                                 
+  in = 1                                   |  in = 1                                   
+  out = 9                                  |  out = 2                                  
+                                           |                                           
+Instance: up_0                             |Instance: upxup_p2                         
+  vddl = 5                                 |  vddl = 5                                 
+  outb = 1                                 |  outb = 9                                 
+  vddh = 39                                |  vddh = 40                                
+  gnd = 41                                 |  gnd = 40                                 
+  in = 1                                   |  in = 1                                   
+  out = 2                                  |  out = 9                                  
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: up_2                             |(no matching instance)                     
+  vddl = 5                                 |                                           
+  outb = 5                                 |                                           
+  vddh = 39                                |                                           
+  gnd = 41                                 |                                           
+  in = 1                                   |                                           
+  out = 5                                  |                                           
+                                           |                                           
+Instance: up_3                             |(no matching instance)                     
+  vddl = 5                                 |                                           
+  outb = 5                                 |                                           
+  vddh = 39                                |                                           
+  gnd = 41                                 |                                           
+  in = 1                                   |                                           
+  out = 5                                  |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching instance)                     |Instance: upxup_p1a                        
+                                           |  vddl = 5                                 
+                                           |  outb = 5                                 
+                                           |  vddh = 40                                
+                                           |  gnd = 40                                 
+                                           |  in = 1                                   
+                                           |  out = 5                                  
+                                           |                                           
+(no matching instance)                     |Instance: upxup_p1                         
+                                           |  vddl = 5                                 
+                                           |  outb = 5                                 
+                                           |  vddh = 40                                
+                                           |  gnd = 40                                 
+                                           |  in = 1                                   
+                                           |  out = 5                                  
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: ota_0                            |(no matching instance)                     
+  g = 3                                    |                                           
+  gnd = 41                                 |                                           
+  out = 4                                  |                                           
+  vdda = 39                                |                                           
+  en = 39                                  |                                           
+  enb = 41                                 |                                           
+                                           |                                           
+Instance: ota_2                            |(no matching instance)                     
+  g = 3                                    |                                           
+  gnd = 41                                 |                                           
+  out = 4                                  |                                           
+  vdda = 39                                |                                           
+  en = 39                                  |                                           
+  enb = 41                                 |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: ota_1                            |(no matching instance)                     
+  g = 3                                    |                                           
+  gnd = 41                                 |                                           
+  out = 4                                  |                                           
+  vdda = 39                                |                                           
+  en = 39                                  |                                           
+  enb = 41                                 |                                           
+                                           |                                           
+Instance: ota_3                            |(no matching instance)                     
+  g = 3                                    |                                           
+  gnd = 41                                 |                                           
+  out = 4                                  |                                           
+  vdda = 39                                |                                           
+  en = 39                                  |                                           
+  enb = 41                                 |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching instance)                     |Instance: otaxo1p                          
+                                           |  g = 3                                    
+                                           |  gnd = 40                                 
+                                           |  out = 4                                  
+                                           |  vdda = 40                                
+                                           |  en = 40                                  
+                                           |  enb = 40                                 
+                                           |                                           
+(no matching instance)                     |Instance: otaxo1n                          
+                                           |  g = 3                                    
+                                           |  gnd = 40                                 
+                                           |  out = 4                                  
+                                           |  vdda = 40                                
+                                           |  en = 40                                  
+                                           |  enb = 40                                 
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching instance)                     |Instance: otaxo2p                          
+                                           |  g = 3                                    
+                                           |  gnd = 40                                 
+                                           |  out = 4                                  
+                                           |  vdda = 40                                
+                                           |  en = 40                                  
+                                           |  enb = 40                                 
+                                           |                                           
+(no matching instance)                     |Instance: otaxo2n                          
+                                           |  g = 3                                    
+                                           |  gnd = 40                                 
+                                           |  out = 4                                  
+                                           |  vdda = 40                                
+                                           |  en = 40                                  
+                                           |  enb = 40                                 
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: tg_2                             |(no matching instance)                     
+  enb = 9                                  |                                           
+  vss = 41                                 |                                           
+  vdd = 39                                 |                                           
+  a = 3                                    |                                           
+  en = 9                                   |                                           
+  b = 3                                    |                                           
+                                           |                                           
+Instance: tg_12                            |(no matching instance)                     
+  enb = 9                                  |                                           
+  vss = 41                                 |                                           
+  vdd = 39                                 |                                           
+  a = 3                                    |                                           
+  en = 9                                   |                                           
+  b = 3                                    |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: tg_6                             |(no matching instance)                     
+  enb = 9                                  |                                           
+  vss = 41                                 |                                           
+  vdd = 39                                 |                                           
+  a = 3                                    |                                           
+  en = 9                                   |                                           
+  b = 3                                    |                                           
+                                           |                                           
+Instance: tg_16                            |(no matching instance)                     
+  enb = 9                                  |                                           
+  vss = 41                                 |                                           
+  vdd = 39                                 |                                           
+  a = 3                                    |                                           
+  en = 9                                   |                                           
+  b = 3                                    |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: tg_3                             |(no matching instance)                     
+  enb = 9                                  |                                           
+  vss = 41                                 |                                           
+  vdd = 39                                 |                                           
+  a = 4                                    |                                           
+  en = 9                                   |                                           
+  b = 3                                    |                                           
+                                           |                                           
+Instance: tg_13                            |(no matching instance)                     
+  enb = 9                                  |                                           
+  vss = 41                                 |                                           
+  vdd = 39                                 |                                           
+  a = 4                                    |                                           
+  en = 9                                   |                                           
+  b = 3                                    |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: tg_7                             |(no matching instance)                     
+  enb = 9                                  |                                           
+  vss = 41                                 |                                           
+  vdd = 39                                 |                                           
+  a = 4                                    |                                           
+  en = 9                                   |                                           
+  b = 3                                    |                                           
+                                           |                                           
+Instance: tg_17                            |(no matching instance)                     
+  enb = 9                                  |                                           
+  vss = 41                                 |                                           
+  vdd = 39                                 |                                           
+  a = 4                                    |                                           
+  en = 9                                   |                                           
+  b = 3                                    |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: tg_4                             |(no matching instance)                     
+  enb = 5                                  |                                           
+  vss = 41                                 |                                           
+  vdd = 39                                 |                                           
+  a = 6                                    |                                           
+  en = 5                                   |                                           
+  b = 3                                    |                                           
+                                           |                                           
+Instance: tg_14                            |(no matching instance)                     
+  enb = 5                                  |                                           
+  vss = 41                                 |                                           
+  vdd = 39                                 |                                           
+  a = 6                                    |                                           
+  en = 5                                   |                                           
+  b = 3                                    |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: tg_8                             |(no matching instance)                     
+  enb = 5                                  |                                           
+  vss = 41                                 |                                           
+  vdd = 39                                 |                                           
+  a = 6                                    |                                           
+  en = 5                                   |                                           
+  b = 3                                    |                                           
+                                           |                                           
+Instance: tg_18                            |(no matching instance)                     
+  enb = 5                                  |                                           
+  vss = 41                                 |                                           
+  vdd = 39                                 |                                           
+  a = 6                                    |                                           
+  en = 5                                   |                                           
+  b = 3                                    |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching instance)                     |Instance: tgxst11p                         
+                                           |  enb = 5                                  
+                                           |  vss = 40                                 
+                                           |  vdd = 40                                 
+                                           |  a = 6                                    
+                                           |  en = 5                                   
+                                           |  b = 3                                    
+                                           |                                           
+(no matching instance)                     |Instance: tgxst11n                         
+                                           |  enb = 5                                  
+                                           |  vss = 40                                 
+                                           |  vdd = 40                                 
+                                           |  a = 6                                    
+                                           |  en = 5                                   
+                                           |  b = 3                                    
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching instance)                     |Instance: tgxst12p                         
+                                           |  enb = 5                                  
+                                           |  vss = 40                                 
+                                           |  vdd = 40                                 
+                                           |  a = 6                                    
+                                           |  en = 5                                   
+                                           |  b = 3                                    
+                                           |                                           
+(no matching instance)                     |Instance: tgxst12n                         
+                                           |  enb = 5                                  
+                                           |  vss = 40                                 
+                                           |  vdd = 40                                 
+                                           |  a = 6                                    
+                                           |  en = 5                                   
+                                           |  b = 3                                    
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching instance)                     |Instance: tgxsb21p                         
+                                           |  enb = 9                                  
+                                           |  vss = 40                                 
+                                           |  vdd = 40                                 
+                                           |  a = 4                                    
+                                           |  en = 9                                   
+                                           |  b = 3                                    
+                                           |                                           
+(no matching instance)                     |Instance: tgxsb21n                         
+                                           |  enb = 9                                  
+                                           |  vss = 40                                 
+                                           |  vdd = 40                                 
+                                           |  a = 4                                    
+                                           |  en = 9                                   
+                                           |  b = 3                                    
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching instance)                     |Instance: tgxsb22p                         
+                                           |  enb = 9                                  
+                                           |  vss = 40                                 
+                                           |  vdd = 40                                 
+                                           |  a = 4                                    
+                                           |  en = 9                                   
+                                           |  b = 3                                    
+                                           |                                           
+(no matching instance)                     |Instance: tgxsb22n                         
+                                           |  enb = 9                                  
+                                           |  vss = 40                                 
+                                           |  vdd = 40                                 
+                                           |  a = 4                                    
+                                           |  en = 9                                   
+                                           |  b = 3                                    
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching instance)                     |Instance: tgxst21p                         
+                                           |  enb = 9                                  
+                                           |  vss = 40                                 
+                                           |  vdd = 40                                 
+                                           |  a = 3                                    
+                                           |  en = 9                                   
+                                           |  b = 3                                    
+                                           |                                           
+(no matching instance)                     |Instance: tgxst21n                         
+                                           |  enb = 9                                  
+                                           |  vss = 40                                 
+                                           |  vdd = 40                                 
+                                           |  a = 3                                    
+                                           |  en = 9                                   
+                                           |  b = 3                                    
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching instance)                     |Instance: tgxst22p                         
+                                           |  enb = 9                                  
+                                           |  vss = 40                                 
+                                           |  vdd = 40                                 
+                                           |  a = 3                                    
+                                           |  en = 9                                   
+                                           |  b = 3                                    
+                                           |                                           
+(no matching instance)                     |Instance: tgxst22n                         
+                                           |  enb = 9                                  
+                                           |  vss = 40                                 
+                                           |  vdd = 40                                 
+                                           |  a = 3                                    
+                                           |  en = 9                                   
+                                           |  b = 3                                    
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: tg_1                             |(no matching instance)                     
+  enb = 6                                  |                                           
+  vss = 41                                 |                                           
+  vdd = 39                                 |                                           
+  a = 2                                    |                                           
+  en = 5                                   |                                           
+  b = 4                                    |                                           
+                                           |                                           
+Instance: tg_10                            |(no matching instance)                     
+  enb = 6                                  |                                           
+  vss = 41                                 |                                           
+  vdd = 39                                 |                                           
+  a = 2                                    |                                           
+  en = 5                                   |                                           
+  b = 4                                    |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: tg_0                             |(no matching instance)                     
+  enb = 5                                  |                                           
+  vss = 41                                 |                                           
+  vdd = 39                                 |                                           
+  a = 2                                    |                                           
+  en = 6                                   |                                           
+  b = 4                                    |                                           
+                                           |                                           
+Instance: tg_11                            |(no matching instance)                     
+  enb = 5                                  |                                           
+  vss = 41                                 |                                           
+  vdd = 39                                 |                                           
+  a = 2                                    |                                           
+  en = 6                                   |                                           
+  b = 4                                    |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: tg_5                             |(no matching instance)                     
+  enb = 5                                  |                                           
+  vss = 41                                 |                                           
+  vdd = 39                                 |                                           
+  a = 4                                    |                                           
+  en = 5                                   |                                           
+  b = 3                                    |                                           
+                                           |                                           
+Instance: tg_15                            |(no matching instance)                     
+  enb = 5                                  |                                           
+  vss = 41                                 |                                           
+  vdd = 39                                 |                                           
+  a = 4                                    |                                           
+  en = 5                                   |                                           
+  b = 3                                    |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: tg_9                             |(no matching instance)                     
+  enb = 5                                  |                                           
+  vss = 41                                 |                                           
+  vdd = 39                                 |                                           
+  a = 1                                    |                                           
+  en = 5                                   |                                           
+  b = 3                                    |                                           
+                                           |                                           
+Instance: tg_19                            |(no matching instance)                     
+  enb = 5                                  |                                           
+  vss = 41                                 |                                           
+  vdd = 39                                 |                                           
+  a = 1                                    |                                           
+  en = 5                                   |                                           
+  b = 3                                    |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching instance)                     |Instance: tgxsin1p                         
+                                           |  enb = 5                                  
+                                           |  vss = 40                                 
+                                           |  vdd = 40                                 
+                                           |  a = 1                                    
+                                           |  en = 5                                   
+                                           |  b = 3                                    
+                                           |                                           
+(no matching instance)                     |Instance: tgxsin1n                         
+                                           |  enb = 5                                  
+                                           |  vss = 40                                 
+                                           |  vdd = 40                                 
+                                           |  a = 1                                    
+                                           |  en = 5                                   
+                                           |  b = 3                                    
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching instance)                     |Instance: tgxsin2p                         
+                                           |  enb = 5                                  
+                                           |  vss = 40                                 
+                                           |  vdd = 40                                 
+                                           |  a = 4                                    
+                                           |  en = 5                                   
+                                           |  b = 3                                    
+                                           |                                           
+(no matching instance)                     |Instance: tgxsin2n                         
+                                           |  enb = 5                                  
+                                           |  vss = 40                                 
+                                           |  vdd = 40                                 
+                                           |  a = 4                                    
+                                           |  en = 5                                   
+                                           |  b = 3                                    
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching instance)                     |Instance: tgxdnp                           
+                                           |  enb = 6                                  
+                                           |  vss = 40                                 
+                                           |  vdd = 40                                 
+                                           |  a = 2                                    
+                                           |  en = 5                                   
+                                           |  b = 4                                    
+                                           |                                           
+(no matching instance)                     |Instance: tgxdpn                           
+                                           |  enb = 6                                  
+                                           |  vss = 40                                 
+                                           |  vdd = 40                                 
+                                           |  a = 2                                    
+                                           |  en = 5                                   
+                                           |  b = 4                                    
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching instance)                     |Instance: tgxdpp                           
+                                           |  enb = 5                                  
+                                           |  vss = 40                                 
+                                           |  vdd = 40                                 
+                                           |  a = 2                                    
+                                           |  en = 6                                   
+                                           |  b = 4                                    
+                                           |                                           
+(no matching instance)                     |Instance: tgxdnn                           
+                                           |  enb = 5                                  
+                                           |  vss = 40                                 
+                                           |  vdd = 40                                 
+                                           |  a = 2                                    
+                                           |  en = 6                                   
+                                           |  b = 4                                    
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching instance)                     |Instance: capsidexcapn                     
+                                           |  cs2_t = 3                                
+                                           |  ci1_g = 3                                
+                                           |  cs1_t = 3                                
+                                           |  cs2_b = 3                                
+                                           |  ci2_o = 4                                
+                                           |  ci2_g = 3                                
+                                           |  cs1_b = 3                                
+                                           |  ci1_o = 4                                
+                                           |                                           
+(no matching instance)                     |Instance: capsidexcapp                     
+                                           |  cs2_t = 3                                
+                                           |  ci1_g = 3                                
+                                           |  cs1_t = 3                                
+                                           |  cs2_b = 3                                
+                                           |  ci2_o = 4                                
+                                           |  ci2_g = 3                                
+                                           |  cs1_b = 3                                
+                                           |  ci1_o = 4                                
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: capside_0                        |(no matching instance)                     
+  cs2_t = 3                                |                                           
+  ci1_g = 3                                |                                           
+  cs1_t = 3                                |                                           
+  cs2_b = 3                                |                                           
+  ci2_o = 4                                |                                           
+  ci2_g = 3                                |                                           
+  cs1_b = 3                                |                                           
+  ci1_o = 4                                |                                           
+                                           |                                           
+Instance: capside_1                        |(no matching instance)                     
+  cs2_t = 3                                |                                           
+  ci1_g = 3                                |                                           
+  cs1_t = 3                                |                                           
+  cs2_b = 3                                |                                           
+  ci2_o = 4                                |                                           
+  ci2_g = 3                                |                                           
+  cs1_b = 3                                |                                           
+  ci1_o = 4                                |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: cmfb_0                           |(no matching instance)                     
+  out = 4                                  |                                           
+  vdda = 39                                |                                           
+  cm = 2                                   |                                           
+  gnd = 41                                 |                                           
+                                           |                                           
+Instance: cmfb_1                           |(no matching instance)                     
+  out = 4                                  |                                           
+  vdda = 39                                |                                           
+  cm = 2                                   |                                           
+  gnd = 41                                 |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: cmfb_3                           |(no matching instance)                     
+  out = 4                                  |                                           
+  vdda = 39                                |                                           
+  cm = 2                                   |                                           
+  gnd = 41                                 |                                           
+                                           |                                           
+Instance: cmfb_2                           |(no matching instance)                     
+  out = 4                                  |                                           
+  vdda = 39                                |                                           
+  cm = 2                                   |                                           
+  gnd = 41                                 |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching instance)                     |Instance: cmfbxcf1                         
+                                           |  out = 4                                  
+                                           |  vdda = 40                                
+                                           |  cm = 2                                   
+                                           |  gnd = 40                                 
+                                           |                                           
+(no matching instance)                     |Instance: cmfbxcf2                         
+                                           |  out = 4                                  
+                                           |  vdda = 40                                
+                                           |  cm = 2                                   
+                                           |  gnd = 40                                 
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching instance)                     |Instance: cmfbxcf3                         
+                                           |  out = 4                                  
+                                           |  vdda = 40                                
+                                           |  cm = 2                                   
+                                           |  gnd = 40                                 
+                                           |                                           
+(no matching instance)                     |Instance: cmfbxcf4                         
+                                           |  out = 4                                  
+                                           |  vdda = 40                                
+                                           |  cm = 2                                   
+                                           |  gnd = 40                                 
+---------------------------------------------------------------------------------------
+Netlists do not match.
+Netlists do not match.
