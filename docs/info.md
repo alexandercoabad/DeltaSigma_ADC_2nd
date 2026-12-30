@@ -4,8 +4,25 @@ This file is used to generate your project datasheet.
 
 ## How it works
 
-A 3rd-order cascaded integrator-comb (CIC) decimator for the 1-bit output of a 2nd-order switched-capacitor delta-sigma modulator
-(the digital half of an open-source Sky130 delta-sigma ADC; the analog modulator is a separate design and is not in this tile).
+A fully differential **second-order switched-capacitor delta-sigma ADC** (Sky130, 3.3 V thick-oxide `g5v0d10v5` devices, OSR 256, 1.024 MHz clock, 2 kHz band, aimed at 12 bits) with an on-chip **3rd-order CIC decimator** (R = 256) that sends a 16-bit code serially. The layout is hand made (Magic) and placed and routed with an own grid router in a 2x2 analog tile with VAPWR (319.24 x 225.76 um): four OTAs on a self-biased inverter, 20 sampling switches, two capacitor arrays, four CMFB half cells, a 2 pF vcm MOS capacitor, a common-mode replica, a StrongARM comparator, level shifters (3.3 V to 1.8 V for the comparator output, four 1.8 V to 3.3 V for the clock phases) and the decimator macro with its clock generator. The tile status is under "Tile status" below. **All performance numbers on this page are from schematic-level simulation; nothing has been measured on silicon.**
+
+### Pins of the tile
+| pin | function |
+|---|---|
+| `ua[0]` | `vinp`: positive analog input, centred on the on-chip common mode (about 1.65 V) |
+| `ua[1]` | `vinn`: negative analog input |
+| `ua[2]` | `vrp`: positive reference (the simulations use Vref = 0.3 V, so about the common mode + 0.3 V) |
+| `ua[3]` | `vrn`: negative reference (about the common mode - 0.3 V) |
+| `clk` | 1.024 MHz clock of the decimator |
+| `ui_in[1]` | `CLKGEN_IN`: input of the on-chip two-phase clock generator, the same 1.024 MHz clock as `clk` (wire both to the same source) |
+| `rst_n`, `ena` | reset (low = reset) and enable of the decimator |
+| `uo_out[0]` | `SDO`: 16-bit code, MSB first, one bit per clock |
+| `uo_out[1]` | `FS`: frame sync, high during the MSB |
+| `VAPWR` / `VDPWR` / `VGND` | 3.3 V analog supply / 1.8 V digital supply (decimator and clock generator) / ground |
+
+The common mode (about 1.65 V) is made on the chip by a replica of the OTA and is not available on a pin. `ua[4]`, `ua[5]` are not connected. `ui_in[0]` is not used (the comparator output reaches the decimator inside the tile). The other unused outputs (`uo_out[2..7]`, `uio_out[0..7]`, `uio_oe[0..7]`) are tied to VGND.
+
+### The decimator
 
 - Input: one bit per clock on `ui[0]` (1 = high).
 - Three integrators run at the clock rate, one shared comb subtractor is used three times per output word in a ring of delay registers (decimation ratio R = 256, 25-bit modular two's-complement arithmetic). The word widths are pruned (Hogenauer): integrator 3 is 24 bits and the combs 21 bits, which saves 24 % of the flip-flops against the full-width filter (`docs/CIC3_PRUNED.md`).
@@ -13,20 +30,28 @@ A 3rd-order cascaded integrator-comb (CIC) decimator for the 1-bit output of a 2
 - R is the localparam `LOG2R` of `src/project.v` (8: R = 256, the default; 9: R = 512, 28-bit words, one word per 512 clocks).
 - With the intended 1.024 MHz clock the output rate is 4 kS/s (2 kHz signal band). The design is synchronous, so it also works at any lower clock; at 2.048 MHz the output rate is 8 kS/s for a 4 kHz band.
 
-An all-ones input gives code 65535, all-zeros gives 0, and an alternating 0101... stream gives 32768. Because of the pruning the Verilog is within 1 LSB of the 16-bit code of the full-width Python model in `test/cic_model.py` (the cocotb test uses `TOL = 1`; on modulator records 344 of 381 words are identical and the rms difference is 0.31 LSB; with `P3 = PC = 0` it is bit-exact). On 12 modulator records the output SNDR differs by at most 0.5 dB from the full-width filter. Tile: 1x1, hardened with SYNTH_ADDER_TYPE RCA and density 70 (GDS run 152: 60.9 % utilisation, 168 flip-flops, precheck 19 of 19, gate-level test 5 of 5; `docs/CIC3_1X1.md`).
+An all-ones input gives code 65535, all-zeros gives 0, and an alternating 0101... stream gives 32768. Because of the pruning the Verilog is within 1 LSB of the 16-bit code of the full-width Python model in `test/cic_model.py` (the cocotb test uses `TOL = 1`; on modulator records 344 of 381 words are identical and the rms difference is 0.31 LSB; with `P3 = PC = 0` it is bit-exact). On 12 modulator records the output SNDR differs by at most 0.5 dB from the full-width filter. As a stand-alone macro: 1x1, hardened with SYNTH_ADDER_TYPE RCA and density 70 (GDS run 152: 60.9 % utilisation, 168 flip-flops, precheck 19 of 19, gate-level test 5 of 5; `docs/CIC3_1X1.md`).
 The first three output codes after reset are the filter filling up and should be ignored.
 
 ## How to test
 
+**Whole tile (not yet tried; no silicon):**
+1. Supply VAPWR 3.3 V (analog, simulated at 2.97 to 3.63 V), VDPWR 1.8 V and ground.
+2. Put the same 1.024 MHz clock (1.8 V swing, as the decimator macro is on the 1.8 V rail) on `clk` and `ui_in[1]`.
+3. Hold `rst_n` low for a few clocks, then release it, with `ena` high.
+4. Apply a differential input on `ua[0]`, `ua[1]` around about 1.65 V (the simulations use up to 0.25 V per side) and the references on `ua[2]`, `ua[3]`. The input and reference pins go through the pad path of the tile (below 500 ohm, 5 pF); the input source resistance has not been studied for this loop.
+5. Sample `SDO` and `FS` as in step 3 of the decimator test below. The first three output codes after reset are the filter filling up.
+
+**Decimator alone (RTL / macro test, drives the bit input directly):**
 1. Hold `rst_n` low for a few clocks, then release it.
-2. Drive a bitstream into `ui[0]`, one bit per clock edge, for example the 1-bit comparator output of a delta-sigma modulator, or a pattern from a microcontroller.
+2. Drive a bitstream into `ui[0]`, one bit per clock edge, for example the 1-bit comparator output of a delta-sigma modulator, or a pattern from a microcontroller. (In the full tile `ui_in[0]` is not a pin you drive: the comparator output goes to the macro inside the tile.)
 3. Sample `SDO` on every clock (the same clock that drives `clk`); when `FS` is high, that sample is the MSB, and the next 15 samples are the remaining bits. Words arrive every 256 clocks.
 
 The cocotb tests in `test/` check the pin mapping, compare every received word with the model for a 2nd-order delta-sigma bitstream of a sine, check the DC levels, the frame sync and the clock-generator phases.
 
 ## External hardware
 
-None for the decimator alone. For a full ADC it needs a delta-sigma modulator driving `ui[0]` from a comparator output, and a receiver that samples `SDO` with the same clock. The tile's pins use the IO supply of the board (3.3 V on the Tiny Tapeout demo board; the specification lists 1.71-5.5 V, inputs are not 5 V tolerant), so a 3.3 V comparator output can drive `ui[0]` directly; check the voltage levels of your own board.
+For the tile: a 3.3 V supply, a 1.8 V supply, a 1.024 MHz clock, a differential analog source with a common mode of about 1.65 V, two reference voltages, and a receiver that samples `SDO` and `FS` with the same clock. For the decimator alone (RTL): a bitstream on `ui[0]` and a receiver for `SDO`. The tile's pins use the IO supply of the board (3.3 V on the Tiny Tapeout demo board; the specification lists 1.71-5.5 V, inputs are not 5 V tolerant), so a 3.3 V comparator output can drive `ui[0]` directly; check the voltage levels of your own board.
 
 ## Clock generator
 
@@ -35,14 +60,20 @@ Its clock input is `ui_in[1]`, not `clk`: wire it to the same clock as `clk`. Wi
 The RTL simulation (`make -C test`) uses `test/clkgen_sc_sim.v`, a behavioural model with the same ports; the gate-level test uses the real cells from the hardened netlist.
 The generator was characterised for the 1.024 MHz first-order modulator; its timing at the clock of this decimator has not been re-checked for the 2nd-order loop (see `docs/CIC3_NOTES.md`).
 
-## Analog modulator status (separate design, not in this tile)
+## Tile status (30 December 2026)
 
-The decimator is meant for the 2nd-order switched-capacitor modulator of this repository (`sim/`, `model/`); only transistor-level simulation exists for it, no layout of the analog half yet.
+- **Tiny Tapeout precheck: 19 of 19 on the submitted GDS** (`gds` run #216, commit a1c96f3; `ci` run #215, reproduce and container jobs, green). The tile without the ties of the unused outputs passed in run #202 (commit 0b3b684) after two failed attempts at the nwell-to-urpm check (`docs/PRECHECK_NWELL_URPM.md`).
+- Top cell `tt_um_alexandercoabad_dsm2_adc`, `info.yaml`: `tiles: 2x2`, `analog_pins: 4`, `uses_vapwr: true`, workflow `custom_gds`. 39 blocks placed (47,763 um2 = 66.3 % of the die, no overlaps), 48 nets routed on met3 and met4 (no met5), the 22 unused outputs routed to VGND. KLayout sky130A DRC (feol, beol, offgrid) 0 items; a metal-only connectivity check finds no open and no short.
+- **Not done:** LVS with devices, parasitic extraction, any simulation of the laid-out tile (the loop was not re-run with the laid-out comparator, the 8/24 switch or the routed wires); power wires are 0.34 um wide with no straps (IR drop and electromigration unchecked); the CMFB pfet lost one guard-ring bar (not simulated); which CMFB half belongs to which integrator is an assumption; coupling of the 150 to 300 um clock-phase wires into analog nodes is unchecked; no measurement on silicon.
+
+## Analog modulator status (in the tile since 29 December)
+
+The numbers below are from transistor-level simulation of the schematic (`sim/`, `model/`), not of the layout.
 
 **State on 28 December 2026 (the results are split into two papers):**
 
 - **Paper 1, 1.8 V (`paper/paper1_1v8.tex`):** the 12-bit target (about 74 dB at the decimated output) is met in simulation from 0 C at 1.62 V, at about 1.70 V at -20 C and with VDD of at least 1.74 V at -40 C; below 0 C at 1.62 V it is not met (headroom of the self-biased inverter OTA). Specification: minimum supply 1.74 V at low temperature.
-- **Paper 2, 3.3 V thick-oxide loop (`paper/paper2_3v3.tex`, `docs/V33_RESULTS.md`, `docs/V33_STABILITY.md`):** same topology, devices `g5v0d10v5`, 2.97 to 3.63 V. At 0.25 V per side (0.83 of Vref = 0.3 V; half scale is 0.15 V) the decimated output is 84.3 to 89.5 dB at all nine corners (ss/tt/ff x -40/27/125 C), 0.5 to 5.7 mW, with kT/C, reference noise and an injected OTA-noise model; the loop works down to 2.7 V and fails at 2.5 V. With loop capacitors at a quarter of the 1.8 V values and a 10 pF vcm capacitor, OTA noise and lumped mismatch, ss/-40 gives 84.5 to 88.8 dB. OTA noise costs 1.7 to 3.3 dB in the loop. The vcm capacitor can be 2 pF: output 85.5 to 87.8 dB for none, 1, 2 and 5 pF at ss/-40 C and tt/125 C (`docs/V33_VCM_CAP.md`; the 2 pF thick-oxide MOS capacitor is laid out at 30.05 x 30.59 um = 919 um2 against 6,342 um2 for 10 pF MIM; `docs/V33_LAYOUT_VCMCAP.md`). The CMFB half cell (inverter + 1 MOhm) is laid out at 28.66 x 28.685 um = 822 um2, DRC, LVS and KLayout clean (`docs/V33_LAYOUT_CMFB_v3.md`), and a 1.8 V to 3.3 V up level shifter at 29.2 x 16.8 um. The blocks measured so far total about 48,000 um2 (66.6 % of the 2x2 die); area sum 57 to 62 % of the tile at caps x0.25 (67 to 72 % at set C). The capacitor arrays of layout1 use met5, which the Tiny Tapeout analog specification does not allow, and a placement of the real block GDS in the tile exists (47,763 um2 = 66.3 % of the die, no overlaps, not routed; `docs/V33_TOP_PLACEMENT.md`). Not shown: small capacitors with mismatch at the warm corners (solver stops, a 1 fF node capacitance removes them), layout, parasitics, clock-phase timing at 3.3 V, silicon. The claim is the 12-bit level in simulation; 13 bits is marginal at the warm corners and 14 bits is not supported.
+- **Paper 2, 3.3 V thick-oxide loop (`paper/paper2_3v3.tex`, `docs/V33_RESULTS.md`, `docs/V33_STABILITY.md`):** same topology, devices `g5v0d10v5`, 2.97 to 3.63 V. At 0.25 V per side (0.83 of Vref = 0.3 V; half scale is 0.15 V) the decimated output is 84.3 to 89.5 dB at all nine corners (ss/tt/ff x -40/27/125 C), 0.5 to 5.7 mW, with kT/C, reference noise and an injected OTA-noise model; the loop works down to 2.7 V and fails at 2.5 V. With loop capacitors at a quarter of the 1.8 V values and a 10 pF vcm capacitor, OTA noise and lumped mismatch, ss/-40 gives 84.5 to 88.8 dB. OTA noise costs 1.7 to 3.3 dB in the loop. The vcm capacitor can be 2 pF: output 85.5 to 87.8 dB for none, 1, 2 and 5 pF at ss/-40 C and tt/125 C (`docs/V33_VCM_CAP.md`; the 2 pF thick-oxide MOS capacitor is laid out at 30.05 x 30.59 um = 919 um2 against 6,342 um2 for 10 pF MIM; `docs/V33_LAYOUT_VCMCAP.md`). The CMFB half cell (inverter + 1 MOhm) is laid out at 28.66 x 28.685 um = 822 um2, DRC, LVS and KLayout clean (`docs/V33_LAYOUT_CMFB_v3.md`), and a 1.8 V to 3.3 V up level shifter at 29.2 x 16.8 um. The blocks measured so far total about 48,000 um2 (66.6 % of the 2x2 die); area sum 57 to 62 % of the tile at caps x0.25 (67 to 72 % at set C). The capacitor arrays were redrawn on met4 (the specification forbids met5; `docs/V33_CAP_SIDE_MET5.md`) and the tile is placed, routed and through the precheck (see "Tile status"; `docs/V33_TOP_PLACEMENT.md`). Not shown: small capacitors with mismatch at the warm corners (solver stops, a 1 fF node capacitance removes them), the loop with the laid-out blocks and wires, parasitics, clock-phase timing at 3.3 V, silicon. The claim is the 12-bit level in simulation; 13 bits is marginal at the warm corners and 14 bits is not supported.
 - Both papers are simulation only: one run per case, no silicon.
 
 **Earlier state, 27 December 2026 (1.8 V loop):**

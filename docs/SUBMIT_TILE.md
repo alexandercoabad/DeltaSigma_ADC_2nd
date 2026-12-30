@@ -25,7 +25,10 @@ Everything else is untouched.
 ## NOT checked here (the GitHub run decides)
 - Tiny Tapeout precheck (this is what the `precheck` job runs), Magic DRC, antenna rules.
 - LVS with devices, parasitic extraction, any simulation of the laid-out loop. The routing session verified only that the pins of every net are joined as listed (48 nets), not that the netlist is right.
-- Power wires are 0.34 um (no straps): IR drop and electromigration unchecked. Unused outputs are not tied.
+- Power wires are 0.34 um (no straps): IR drop and electromigration unchecked.
+
+## Result (30 Dec 2026)
+The GitHub precheck passed 19 of 19: run #202 (commit 0b3b684) and, after the 22 unused outputs were routed to VGND, run #216 (commit a1c96f3, `ci` run #215 also green). The precheck and its Magic DRC listed above under "NOT checked here" are therefore answered (antenna rules are not reported separately); LVS with devices, extraction and simulation are still not done.
 
 ## If a job fails
 - `fpga.yaml` (if it exists in the repo) builds from `info.yaml` and does not support analog projects: disable it (rename to `fpga.yaml.disabled`).
