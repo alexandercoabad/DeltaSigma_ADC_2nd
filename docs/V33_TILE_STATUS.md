@@ -14,14 +14,15 @@
 - Run 7: only `nwell_urpm` failed. The nwell of the CMFB pfet `sky130_fd_pr__pfet_g5v0d10v5_TRN9GB` was 0.1 um from the urpm of the sense resistor (0.7 um needed), in all four CMFB halves.
 - Run 8: my first fix trimmed the nwell only. That cut the n-tap guard ring out of the well and Magic DRC failed (nwell.1, diff/tap.17, diff/tap.19). I had run the KLayout FEOL deck and my own spacing check, not the whole-tile Magic DRC the precheck uses.
 - Run #202 (no ties yet) and #216 (with ties): the right guard-ring bar of that pfet was removed and the well trimmed to 0.345 um beyond the new tap edge. All 19 checks pass. (`tools/finalize_tile.py` makes these changes, plus the cell rename, a 10 nm met4 clip and the pin-purpose shapes and labels.)
+- 30 Dec, after LVS: that fix had left the nwell of the four CMFB core pfets floating (the parent cell's li1 contact on the removed bar no longer touched the ring). One li1 strap restores the tie; run #222 (commit af2b86d) passes 19 of 19, GDS md5 74860a7378b956b3feeb186af1cc5a11.
 - Also: replacing `src/project.v` with the tile stub broke the RTL test job; the stub is now `src/tile_stub.v` and the custom_gds workflow points to it.
 
 ## What the pass does not show
-- No LVS with devices, no parasitic extraction, no simulation of the laid-out tile. The loop has not been run with the laid-out comparator (a different design from the simulated latch), the 8/24 switch as drawn, or the routed wires.
+- LVS covers the wiring and the CMFB cell only (decimator black-boxed, `layout/top/lvs/`); no parasitic extraction, no simulation of the laid-out tile. The loop has not been run with the laid-out comparator (a different design from the simulated latch), the 8/24 switch as drawn, or the routed wires.
 - Power wires are 0.34 um with no straps: IR drop and electromigration unchecked.
-- The CMFB pfet lost one guard-ring bar; not simulated.
+- The CMFB pfet lost one n-tap guard-ring bar (body tie restored by a strap); the effect is not simulated.
 - CMFB half to integrator assignment is an assumption (A in netlist_top.py). Coupling of the 150 to 300 um clock-phase wires into analog nodes is unchecked.
 - The 12-bit statement stays: "at the 12-bit level in transistor-level simulation at 0.25 V per side, before mismatch, layout and silicon".
 
 ## Next
-Extracted simulation of the tile (LVS with devices first), then re-simulate the loop with the laid-out comparator and the 8/24 switch; check the power wiring.
+Extracted simulation of the tile (wiring and CMFB LVS done 30 Dec; decimator and block internals still open), then re-simulate the loop with the laid-out comparator and the 8/24 switch; check the power wiring.

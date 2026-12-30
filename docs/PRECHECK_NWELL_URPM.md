@@ -16,4 +16,4 @@ LVS (Magic extraction + netgen, cmfb cell vs `cmfb_half_sch_v3a`) showed that th
 
 Fix (`tools/fix_cmfb_body_tie.py`, also in `tools/finalize_tile.py`): one li1 strap x 4.85..5.10, y 0.955..3.595 um in the same pfet cell, from the end of the ring top bar to the parent li1. No tap/nsdm/nwell/hvi change, so nwell-to-urpm is unchanged.
 
-Checked: XOR against the previous GDS: only li1 (67/20), 4 strap places, 2.4 um2. KLayout sky130A_mr feol/beol/offgrid on the whole tile: 0. Magic drc(full) whole tile: no errors. LVS: cmfb vs schematic matches uniquely; whole tile (pfet flattened, decimator black-boxed) matches uniquely. NOT checked here: the real precheck (GitHub); rerun it.
+Checked: XOR against the previous GDS: only li1 (67/20), 4 strap places, 2.4 um2. KLayout sky130A_mr feol/beol/offgrid on the whole tile: 0. Magic drc(full) whole tile: no errors. LVS: cmfb vs schematic matches uniquely; whole tile (pfet flattened, decimator black-boxed) matches uniquely. Precheck: `gds` run #222 (commit af2b86d, 30 Dec) passes 19 of 19 with this fix; GDS md5 74860a7378b956b3feeb186af1cc5a11.
