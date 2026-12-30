@@ -30,5 +30,8 @@ if pc is not None:
         ii=l.find_layer(*ly); r=db.Region(pc.shapes(ii)); rm=db.Region(db.Box(4780,-20000,20000,20000))
         keep=r-r.interacting(rm); pc.shapes(ii).clear(); pc.shapes(ii).insert(keep)
     clip((64,20),5125); clip((75,20),5125)
+    # body tie: the parent (cmfb) lands li1+mcon on the removed bar at local x 5.005..5.400, y 0.955..1.455 um; the ring li1 now ends at x 4.90, so add a li1 strap
+    # (x 4.85..5.10, y 0.955..3.595) from the ring top bar to that parent li1. Without it the nwell of the 4 core pfets floats (found by LVS, 30 Dec 2026).
+    pc.shapes(l.find_layer(67,20)).insert(db.Box(4850,955,5100,3595))
     print('pfet guard-ring right bar removed, nwell trimmed in',pc.name)
 l.write(out); print('pins',n,'top',OLD,'->',NEW)
