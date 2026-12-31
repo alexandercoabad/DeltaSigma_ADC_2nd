@@ -39,6 +39,9 @@ Output SNDR after the CIC3 (median of 16 phases, dB) and in-band strict SNDR fro
 
 What this does not show: wire resistance, the internals of the OTA, switch and latch cells, clock-generator timing and the layout comparator are still not in the model, so this is a capacitance-only check of the 3.3 V loop.
 
+## Layout comparator against the simulated latch (31 Dec 2026)
+The comparator in the tile (`comp_compact`, extracted with wiring capacitance, no wire resistance) was already run on the 3.3 V test bench (`analog/tb_comp_pex.py`, results in `results/analog/comp_postlayout.jsonl`): clock high = evaluate (clock pulse from 0.10 T, 0.40 T wide), q high when inp > inn, one transition on a 0.5 mV ramp up and down (no hysteresis), offset -0.75 to -1.25 mV over ss/ff/sf/fs at 27 C and at ss 125 C 3.0 V and ff -40 C 3.6 V, decision delay 2.1 to 4.1 ns after the clock edge (the simulated latch window `pl` is 0.10 to 0.20 T, about 98 ns), q and qb complementary. The simulated latch in the loop (`real_latch=1`) has the same polarity and evaluate phase and no offset (`lat_vos` 0). So the two agree in function; the differences are the 1 mV offset (shaped by two integrators in a 2nd-order loop, expected to be negligible, not simulated here) and the topology. Not checked: that the clock `cc` delivered by the clock generator to the comparator has the `pl` phase (that is the clock-generator timing item above).
+
 ## Smoke test (local, 300 cycles, tt/27 C, OTA_SCALE 0.5, seed 1)
 Both modes ran to the end (430 of 430 clocks, first solver attempt, about 12 min each; a full 8192-point run is about 4 h). The extra C moved the stage-2 differential swing from 0.66 to 0.78 of Vref; the supply current did not change (1340 uA). 300 cycles are too few for an SNDR, so this only shows that the netlist, the added caps and the solver work. No SNDR claim yet.
 
