@@ -26,3 +26,7 @@
 
 ## Next
 Extracted simulation of the tile (wiring and CMFB LVS done 30 Dec; decimator and block internals still open), then re-simulate the loop with the laid-out comparator and the 8/24 switch; check the power wiring.
+
+## Layout parasitics in the loop (31 Dec 2026)
+
+Tile extracted with Magic; capacitances added to the 3.3 V loop netlist. Workflow `dsm2-v33p` prepared (not yet run); see `docs/V33_PEX_LOOP.md`. Open until it runs: SNDR with and without the extracted C, wire resistance, the layout comparator.
