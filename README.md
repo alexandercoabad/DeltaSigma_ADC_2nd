@@ -2,7 +2,7 @@
 
 # Second-order delta-sigma ADC (OSR 256, Sky130 1.8 V) with a CIC3 decimator
 
-An open-source study and Tiny Tapeout tile for a **second-order, single-bit, switched-capacitor delta-sigma ADC** aimed at 12 bits (about 74 dB) in a 2 kHz band (OSR 256, 1.024 MHz clock), with a **3rd-order CIC decimator (R = 256)**. It follows the first-order 10-bit design in `DeltaSigma_ADC_1v8` and is written to be read and reproduced: every number below comes from a workflow in `.github/workflows/` and a result file in `results/`.
+An open-source study and Tiny Tapeout tile for a **second-order, single-bit, switched-capacitor delta-sigma ADC** aimed at 12 bits (about 74 dB) in a 2 kHz band (OSR 256, 1.024 MHz clock), with a **3rd-order CIC decimator (R = 256)**. It follows the first-order 10-bit design in `DeltaSigma_ADC_1v8` and is written to be read and reproduced: every number below comes from a workflow in `.github/workflows/` and a result file in `results/`. The **1.8 V version of this design, with its own layout, lives in the separate repository [DeltaSigma_ADC_2nd_1v8](https://github.com/alexandercoabad/DeltaSigma_ADC_2nd_1v8)**; this repository carries the 3.3 V tile.
 
 ## Layout
 Link to 3D viewer: https://gds-viewer.tinytapeout.com/?model=https://alexandercoabad.github.io/DeltaSigma_ADC_2nd/tinytapeout.oas&pdk=sky130A
@@ -27,7 +27,7 @@ Copied unchanged from the first-order repo (DeltaSigma_ADC, `layout/blocks`, `la
 Schematics and extracted netlists of the four analog blocks are in `schematics/` (the `*_sch.spice` are the LVS references; the `*_ext.spice` are Magic extractions). `tile_flow/` is the first-order tile assembly flow to adapt (`topdef.py` = blocks, floorplan and nets as data; `top_geom.py` = placement and overlap check; `top_route.py` = router; `check_tile.sh` = DRC/LVS of the tile; `pex/`, `pex_rc/` = extraction notes). `def/` holds the 2x2 3.3 V template (die 319.24 x 225.76 um, 51 pins).
 
 ## Not reusable (drawn new in layout1 or still open)
-switch 8/24 (layout1), set E capacitor arrays and vcm capacitor (layout1), up level shifters, CMFB inverter and sense resistor; all of these were drawn afterwards and are in the routed tile of 29 Dec. The 1.8 V cells of the second-order repo (`ota80`, `vcm80`, `tg16`, `latch`, `mim50`) use 01v8 devices and are not included.
+switch 8/24 (layout1), set E capacitor arrays and vcm capacitor (layout1), up level shifters, CMFB inverter and sense resistor; all of these were drawn afterwards and are in the routed tile of 29 Dec. The 1.8 V cells (`ota80`, `vcm80`, `tg16`, `latch`, `mim50`) use 01v8 devices, are not part of this tile and are in [DeltaSigma_ADC_2nd_1v8](https://github.com/alexandercoabad/DeltaSigma_ADC_2nd_1v8).
 
 ## Caveats
 - The comparator is a different StrongARM from the latch in `sim/dsm2_fd.py` (real_latch); the loop must be re-simulated with this comparator as laid out.
