@@ -1,0 +1,52 @@
+name: dsm2-v33t
+# 1 Jan 2027. (B0, B1 are in dsm2-v33s.) Was: B0, B1: 2 kHz sine (bin 16, 512 clocks per period) for the bit-stream figure: tt/27, extracted capacitances (pex=1), OTA_SCALE 0.5, caps set E, vcm 10 pF, 0.15 V per side (-6 dBFS of Vref) and 0.25 V per side (-1.6 dBFS). Waveform figure only: bin 16 is at the 2 kHz band edge, so the SNDR of these runs is not a result. T0..T3: voice-band check, a 3 kHz tone (bin 24) with osr=128 (band 4 kHz, the decimator would be CIC3 R = 128, 8 kS/s) at ss/-40 2.97 V, tt/27 and tt/125 with 0.25 V per side, and tt/27 with 0.15 V; here the SNDR in the 4 kHz band is the result.
+on:
+  workflow_dispatch:
+    inputs:
+      cm_rs: {description: "CMFB sense resistor (ohm)", default: "1e6"}
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - {n: v33t_ssm40_T0, c: ss, t: "-40", v: "2.97", a: "0.25", ncl: "8192", dc: "0", m: "24", osr: "128"}
+          - {n: v33t_tt27_T1, c: tt, t: "27", v: "3.3", a: "0.25", ncl: "8192", dc: "0", m: "24", osr: "128"}
+          - {n: v33t_tt125_T2, c: tt, t: "125", v: "3.3", a: "0.25", ncl: "8192", dc: "0", m: "24", osr: "128"}
+          - {n: v33t_tt27_T3, c: tt, t: "27", v: "3.3", a: "0.15", ncl: "8192", dc: "0", m: "24", osr: "128"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          DEVSET: "5v0"
+          OTA_SCALE: "0.5"
+        run: |
+          mkdir -p out
+          ( while true; do date +%T; free -m | sed -n 2p; sleep 300; done > out/resources.log 2>&1 & )
+          python3 sim/run_dsm2_fd_pex.py ${{ matrix.pt.c }} ${{ matrix.pt.ncl }} ${{ matrix.pt.m }} out/${{ matrix.pt.n }}.json osr=${{ matrix.pt.osr }} temp=${{ matrix.pt.t }} vdd=${{ matrix.pt.v }} cvcm=10e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=${{ matrix.pt.a }} nfac=2 sref=100e-6 seed=1 cmfb_w=20 cm_rs=${{ inputs.cm_rs }} cs1=8.75e-13 ci1=2.5e-12 cs2=5e-13 ci2=1e-12 pex=1 dc=${{ matrix.pt.dc }} 2>&1 | tee out/log_${{ matrix.pt.n }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "v33t-${{ matrix.pt.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v33t-*
+          merge-multiple: true
+          path: raw
+      - run: ls raw | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v33t-ALL-RAW
+          path: raw/
+          compression-level: 6
