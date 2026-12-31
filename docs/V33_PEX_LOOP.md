@@ -47,3 +47,6 @@ Both modes ran to the end (430 of 430 clocks, first solver attempt, about 12 min
 
 ## Run (done)
 Add the files, then Actions -> `dsm2-v33p` -> Run workflow. The summary reports in-band strict SNDR, output SNDR after the CIC3, HD2/HD3, swing and power for every job.
+
+## Figures and the INL run (31 Dec 2026)
+`paper/make_figs_v33p.py RAW_V33P RAW_V33I OUTDIR` draws `fig_tile_sine` (bit stream over one input period with the input, CIC3 output codes as stems with a sine fit) and `fig_tile_inl` (spectra with and without the extracted C, the 18 runs, and, once `dsm2-v33i` has run, the INL of 17 DC levels and SNDR against level). Workflow `dsm2-v33i` (55 jobs): 17 DC levels from -0.28 to +0.28 V per side at ss/-40, tt/27 and tt/125 (2560 clocks each; code = mean of the CIC3 output after 4 settling samples; INL against the least-squares line in 12-bit LSB) and four sine levels (-1.6, -6, -20, -40 dBFS) at tt/27. `run_dsm2_fd_pex.py dc=1` removes the sine from the input sources. The INL is one run per point, so it contains the loop's run-to-run noise; read it as an upper bound of the static error. The DC mode was checked on the netlist; no INL data yet.
