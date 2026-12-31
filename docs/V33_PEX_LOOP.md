@@ -1,0 +1,28 @@
+# 3.3 V loop with layout parasitics (31 Dec 2026)
+
+**Status: set up and smoke-tested; the full results come from the `dsm2-v33p` Actions run (not yet run).**
+
+## What is simulated
+The final 3.3 V loop (caps set E, vcm 10 pF, 0.25 V per side, bin 5, N = 8192, `real_latch=1`, CMFB inverter + 1 MOhm) at **OTA_SCALE 0.5**, the OTA that is laid out (the earlier set-E runs used 0.25). Three modes of `sim/run_dsm2_fd_pex.py`:
+
+| mode | meaning |
+|---|---|
+| `pex=0` | control, nothing added |
+| `pex=1` | all Magic-extracted tile capacitances added |
+| `pex=2` | as 1, minus the MIM-associated g-out and t-b pairs (they may double count the `cap_mim` devices) |
+
+18 jobs: ss/-40 C 2.97 V, tt/27 C 3.3 V, tt/125 C 3.3 V; seeds 1 and 2; modes 0, 1, 2. Compare mode 1 and 2 with mode 0 of the same corner and seed. The loop is chaotic (solver settings moved earlier results by 3 to 12 dB), so a shift counts only if it is larger than the seed-to-seed spread of the controls.
+
+## Where the capacitances come from
+`tools/pex_label.py` puts a `NET_<name>` label on every pin of the tile GDS, `tools/ext_pex.tcl` runs a flat Magic extraction (`cthresh 0`, `rthresh infinite`), `tools/pex_parasitics.py` writes `sim/pex/pex1_nets.csv` (per-net C to ground/supply and to unlabelled nodes) and `pex1_pairs.csv` (net-to-net coupling, 427 pairs). `run_dsm2_fd_pex.py` maps them onto the nodes of the loop netlist: ground caps on free nodes (23 nodes, 808 fF), floating caps between two free nodes (72 pairs >= 0.2 fF, 830 fF). A coupling to an ideal source (clock phases, vin, vref) or to a net the sim does not have (clock buffers, `qd`, `cc`, `ena`) becomes a ground cap on the other node.
+
+Largest items: g1-out1 157 fF (6.3 % of Ci1), g2-out2 70 fF (7 % of Ci2), t-b 51 to 62 fF (about 6 % of Cs1), 30 fF (6 % of Cs2). They look like one roughly uniform 6 % MIM-associated extra, so they mostly scale the loop gains and leave the ratios alone; mode 2 shows how much the result depends on them. Clock couplings to the analog nodes are at most about 4 fF each; vcm couples 10 fF to p1ab and 7 fF to q (it holds 10 pF).
+
+## Not covered
+Wire resistance; parasitics inside the OTA, TG and latch cells beyond what the extraction puts on these nets; the layout comparator `comp_compact` (the sim keeps its own `real_latch` latch, a different topology whose polarity and timing against the sim phase are unverified); clock-generator timing; the supply IR drop (see `V33_POWER_CHECK.md`, at most about 64 mV worst case).
+
+## Smoke test (local, 300 cycles, tt/27 C, OTA_SCALE 0.5, seed 1)
+Both modes ran to the end (430 of 430 clocks, first solver attempt, about 12 min each; a full 8192-point run is about 4 h). The extra C moved the stage-2 differential swing from 0.66 to 0.78 of Vref; the supply current did not change (1340 uA). 300 cycles are too few for an SNDR, so this only shows that the netlist, the added caps and the solver work. No SNDR claim yet.
+
+## Run
+Add the files, then Actions -> `dsm2-v33p` -> Run workflow. The summary reports in-band strict SNDR, output SNDR after the CIC3, HD2/HD3, swing and power for every job.
