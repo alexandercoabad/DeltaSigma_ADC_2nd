@@ -29,4 +29,4 @@ Extracted simulation of the tile (wiring and CMFB LVS done 30 Dec; decimator and
 
 ## Layout parasitics in the loop (31 Dec 2026)
 
-Tile extracted with Magic; capacitances added to the 3.3 V loop netlist. Workflow `dsm2-v33p` prepared (not yet run); see `docs/V33_PEX_LOOP.md`. Open until it runs: SNDR with and without the extracted C, wire resistance, the layout comparator.
+Tile extracted with Magic; capacitances added to the 3.3 V loop netlist. Workflow `dsm2-v33p` ran (18 of 18): the extracted C changes the output SNDR by -0.5 dB on average, within seed noise (see `docs/V33_PEX_LOOP.md`). Still open: wire resistance, the OTA/switch/latch internals, the layout comparator.

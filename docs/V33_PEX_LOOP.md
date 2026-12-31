@@ -1,6 +1,6 @@
 # 3.3 V loop with layout parasitics (31 Dec 2026)
 
-**Status: set up and smoke-tested; the full results come from the `dsm2-v33p` Actions run (not yet run).**
+**Status: run complete (18 of 18 jobs). Extracted capacitance does not change the SNDR beyond seed noise; see Result.**
 
 ## What is simulated
 The final 3.3 V loop (caps set E, vcm 10 pF, 0.25 V per side, bin 5, N = 8192, `real_latch=1`, CMFB inverter + 1 MOhm) at **OTA_SCALE 0.5**, the OTA that is laid out (the earlier set-E runs used 0.25). Three modes of `sim/run_dsm2_fd_pex.py`:
@@ -21,8 +21,26 @@ Largest items: g1-out1 157 fF (6.3 % of Ci1), g2-out2 70 fF (7 % of Ci2), t-b 51
 ## Not covered
 Wire resistance; parasitics inside the OTA, TG and latch cells beyond what the extraction puts on these nets; the layout comparator `comp_compact` (the sim keeps its own `real_latch` latch, a different topology whose polarity and timing against the sim phase are unverified); clock-generator timing; the supply IR drop (see `V33_POWER_CHECK.md`, at most about 64 mV worst case).
 
+## Result (31 Dec 2026, run dsm2-v33p, 18 of 18 jobs complete, none aborted)
+
+Output SNDR after the CIC3 (median of 16 phases, dB) and in-band strict SNDR from the bit stream; mean of seeds 1 and 2. Full table: `docs/V33_PEX_LOOP_summary.md`.
+
+| corner | output p0 / p1 / p2 | in-band p0 / p1 / p2 | seed-to-seed spread of p0 output |
+|---|---|---|---|
+| ss/-40 C 2.97 V | 88.9 / 87.5 / 87.7 | 84.7 / 84.5 / 85.8 | 1.6 dB |
+| tt/27 C 3.3 V | 87.2 / 86.9 / 86.9 | 83.0 / 83.5 / 82.3 | 2.7 dB |
+| tt/125 C 3.3 V | 86.1 / 86.5 / 86.4 | 80.7 / 81.5 / 81.7 | 2.3 dB |
+
+- The extracted capacitance (p1) and the variant without the MIM-associated pairs (p2) change the output SNDR by -2.0 to +0.6 dB against the control of the same corner and seed (mean -0.5 dB for p1, -0.4 dB for p2), and the in-band figure by -1.8 to +1.5 dB. The control's own seed-to-seed spread is 1.6 to 2.7 dB, so no change is distinguishable from seed noise: **no measurable degradation, and none can be claimed as an improvement either.**
+- Lowest values over the 18 jobs: output 84.9 (p0), 85.5 (p1), 85.2 (p2) dB; in-band 80.4, 81.2, 81.1 dB. All are above the 74 dB (12-bit) target by at least 6 dB in band and 11 dB at the output.
+- p1 against p2 shows the MIM-associated 6 % extra does not matter either.
+- Supply current is unchanged (634 uA ss/-40, 1340 uA tt/27, 1285 uA tt/125), swing 0.90 to 0.98 Vref at stage 2.
+- Two seeds per cell, one run each: a shift below about 2 dB would need more seeds. HD2 stays between -87 and -102 dBc in every job.
+
+What this does not show: wire resistance, the internals of the OTA, switch and latch cells, clock-generator timing and the layout comparator are still not in the model, so this is a capacitance-only check of the 3.3 V loop.
+
 ## Smoke test (local, 300 cycles, tt/27 C, OTA_SCALE 0.5, seed 1)
 Both modes ran to the end (430 of 430 clocks, first solver attempt, about 12 min each; a full 8192-point run is about 4 h). The extra C moved the stage-2 differential swing from 0.66 to 0.78 of Vref; the supply current did not change (1340 uA). 300 cycles are too few for an SNDR, so this only shows that the netlist, the added caps and the solver work. No SNDR claim yet.
 
-## Run
+## Run (done)
 Add the files, then Actions -> `dsm2-v33p` -> Run workflow. The summary reports in-band strict SNDR, output SNDR after the CIC3, HD2/HD3, swing and power for every job.
