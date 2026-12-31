@@ -1,0 +1,89 @@
+name: dsm2-v33p
+# 31 Dec 2026. 3.3 V LOOP WITH LAYOUT PARASITICS. Paired runs of the final 3.3 V loop (caps set E, vcm 10 pF, 0.25 V per side, bin 5, N = 8192, real_latch, CMFB inverter + 1 MOhm) at OTA_SCALE 0.5 (the scale that is laid out): p0 = control (no extra C), p1 = Magic-extracted tile capacitances added (sim/pex/*.csv), p2 = p1 without the MIM-associated g-out / t-b pairs (possible double count with the cap_mim devices). 3 corners x seeds 1, 2 x p0/p1/p2 = 18 jobs. Read: p1 and p2 against p0 of the same corner and seed. The loop is chaotic (solver settings moved results by 3 to 12 dB), so only a shift larger than the seed-to-seed spread counts. Not covered: wire resistance, the layout comparator, clock-generator timing.
+on:
+  workflow_dispatch:
+    inputs:
+      cm_rs: {description: "CMFB sense resistor (ohm)", default: "1e6"}
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - {n: v33p_ssm40_s1_p0, c: ss, t: "-40", v: "2.97", s: "1", p: "0"}
+          - {n: v33p_ssm40_s1_p1, c: ss, t: "-40", v: "2.97", s: "1", p: "1"}
+          - {n: v33p_ssm40_s1_p2, c: ss, t: "-40", v: "2.97", s: "1", p: "2"}
+          - {n: v33p_ssm40_s2_p0, c: ss, t: "-40", v: "2.97", s: "2", p: "0"}
+          - {n: v33p_ssm40_s2_p1, c: ss, t: "-40", v: "2.97", s: "2", p: "1"}
+          - {n: v33p_ssm40_s2_p2, c: ss, t: "-40", v: "2.97", s: "2", p: "2"}
+          - {n: v33p_tt27_s1_p0, c: tt, t: "27", v: "3.3", s: "1", p: "0"}
+          - {n: v33p_tt27_s1_p1, c: tt, t: "27", v: "3.3", s: "1", p: "1"}
+          - {n: v33p_tt27_s1_p2, c: tt, t: "27", v: "3.3", s: "1", p: "2"}
+          - {n: v33p_tt27_s2_p0, c: tt, t: "27", v: "3.3", s: "2", p: "0"}
+          - {n: v33p_tt27_s2_p1, c: tt, t: "27", v: "3.3", s: "2", p: "1"}
+          - {n: v33p_tt27_s2_p2, c: tt, t: "27", v: "3.3", s: "2", p: "2"}
+          - {n: v33p_tt125_s1_p0, c: tt, t: "125", v: "3.3", s: "1", p: "0"}
+          - {n: v33p_tt125_s1_p1, c: tt, t: "125", v: "3.3", s: "1", p: "1"}
+          - {n: v33p_tt125_s1_p2, c: tt, t: "125", v: "3.3", s: "1", p: "2"}
+          - {n: v33p_tt125_s2_p0, c: tt, t: "125", v: "3.3", s: "2", p: "0"}
+          - {n: v33p_tt125_s2_p1, c: tt, t: "125", v: "3.3", s: "2", p: "1"}
+          - {n: v33p_tt125_s2_p2, c: tt, t: "125", v: "3.3", s: "2", p: "2"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          DEVSET: "5v0"
+          OTA_SCALE: "0.5"
+        run: |
+          mkdir -p out
+          ( while true; do date +%T; free -m | sed -n 2p; sleep 300; done > out/resources.log 2>&1 & )
+          python3 sim/run_dsm2_fd_pex.py ${{ matrix.pt.c }} 8192 5 out/${{ matrix.pt.n }}.json osr=256 temp=${{ matrix.pt.t }} vdd=${{ matrix.pt.v }} cvcm=10e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=0.25 nfac=2 sref=100e-6 seed=${{ matrix.pt.s }} cmfb_w=20 cm_rs=${{ inputs.cm_rs }} cs1=8.75e-13 ci1=2.5e-12 cs2=5e-13 ci2=1e-12 pex=${{ matrix.pt.p }} 2>&1 | tee out/log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "v33p-${{ matrix.pt.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v33p-*
+          merge-multiple: true
+          path: raw
+      - run: |
+          ls raw | wc -l
+          python3 sim/hd2tab.py raw | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: output SNDR after the CIC3
+        run: python3 sim/cic3_eval.py "raw/*_bits.npy" 2>&1 | tee -a summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: power, Schreier, harmonics, swing
+        run: |
+          python3 - <<'P' | tee -a summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os, numpy as np
+          print("\n### Power, Schreier FoM (in-band strict SNDR, 2 kHz band), HD2 / HD3, swing\n\n| run | in-band strict SNDR (dB) | HD2 (dBc) | HD3 (dBc) | Idd (uA) | VDD (V) | P (mW) | Schreier (dB) | out1 min / max (V) | out2 min / max (V) | seed |\n|---|---|---|---|---|---|---|---|---|---|---|")
+          for jf in sorted(glob.glob("raw/*.json")):
+              r = json.load(open(jf)); bf = jf[:-5] + "_bits.npy"; n = os.path.basename(jf)[:-5]
+              if r.get("SIM_ABORTED") or not os.path.exists(bf): print(f"| {n} | aborted | | | | | | | | | |"); continue
+              b = np.load(bf).astype(float); N = len(b); M = int(r["M"]); nb = int(r["band_bins"]); w = np.hanning(N+1)[:-1]
+              P = np.abs(np.fft.rfft((b-(b*w).sum()/w.sum())*w))**2; P[0] = 0
+              sig = P[M-1:M+2].sum(); ks = [k for k in range(1, nb+1) if not (M-1 <= k <= M+1)]
+              s = 10*np.log10(sig/P[ks].sum()); h2 = 10*np.log10(P[2*M-1:2*M+2].sum()/sig); h3 = 10*np.log10(P[3*M-1:3*M+2].sum()/sig)
+              pw = r['Idd_uA_mean']*1e-6*r['vdd']
+              print(f"| {n} | {s:.1f} | {h2:.1f} | {h3:.1f} | {r['Idd_uA_mean']:.0f} | {r['vdd']} | {pw*1e3:.2f} | {s+10*np.log10(2000/pw):.1f} | {r['out1_min']:.2f} / {r['out1_max']:.2f} | {r['out2_min']:.2f} / {r['out2_max']:.2f} | {int(r.get('seed',1))} |")
+          P
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v33p-ALL-RAW
+          path: raw/
+          compression-level: 6
+      - uses: actions/upload-artifact@v4
+        with: {name: v33p-summary, path: summary.md}
