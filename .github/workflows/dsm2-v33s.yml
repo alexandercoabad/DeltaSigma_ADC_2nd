@@ -1,13 +1,5 @@
 name: dsm2-v33s
-# 28 Dec: do the solver stops go away with a tiny capacitance at every node? dsm2-v33, v33m, v33n and v33f stop with 'timestep too small' at random clocks (54 to 8,205 of 8,322) on all four retry settings, mostly at warm tt corners and in noise-injected runs. Known aborts: v33f tt/125 seed 3 and tt/27 half step seed 2 (caps set E, OTA_SCALE 0.25), and 6 of 6 tt/125 jobs of v33m.
-# sim/run_dsm2_fd_x.py adds ncap= (explicit capacitor on the OTA outputs and the integrator virtual grounds), cshunt= (ngspice option CSHUNT, a capacitor from every node to ground) and rshunt= (RSHUNT, a resistor from every node to ground). They change the circuit slightly: 1 to 10 fF per node is 0.1 to 1 % of the 0.5 to 2.5 pF loop capacitors.
-# 11 jobs, caps set E, vcm 10 pF, OTA_SCALE 0.25, 3.3 V, bin 5, 0.25 V per side:
-#  1 tt/125 seed 3, no option (control, expected to abort again: it did in v33f)
-#  2-5 same run with ncap 5 fF, cshunt 1 fF, cshunt 10 fF, rshunt 1e12 ohm
-#  6-7 tt/27 half step seed 2 (aborted in v33f) with ncap 5 fF and cshunt 1 fF
-#  8 tt/125 seed 4 with cshunt 1 fF: it finished without options in v33f (output 85.5 dB, strict 80.0), so this row shows whether the option changes the result
-#  9-11 tt/125 with OTA noise (ota_vn=1), no option / cshunt 1 fF / ncap 5 fF: the noise-injected warm case that stopped in v33m and v33n
-# Read: (a) which options turn an abort into a finished run; (b) for finished runs, the OUTPUT SNDR against the option-free runs (v33f: tt/125 84.3 to 85.9 dB output, 78.4 to 80.0 strict); a change of more than 2 dB means the option is not neutral and the result cannot be used. A run that finishes only because of an option is a result of the loop with that option.
+# 1 Jan 2027. 2 kHz sine (bin 16, 512 clocks per period) for the bit-stream figure: tt/27, extracted capacitances (pex=1), OTA_SCALE 0.5, caps set E, vcm 10 pF, 0.15 V per side (-6 dBFS of Vref) and 0.25 V per side (-1.6 dBFS). Waveform figure only: bin 16 is at the 2 kHz band edge, so the SNDR of these runs is not a result.
 on:
   workflow_dispatch:
     inputs:
@@ -20,17 +12,8 @@ jobs:
       fail-fast: false
       matrix:
         pt:
-          - {n: v33s_t125_s3_ctl, c: tt, t: "125", v: "3.3", a: "0.25", m: "5", sc: "0.25", cv: "10e-12", x: "cs1=8.75e-13 ci1=2.5e-12 cs2=5e-13 ci2=1e-12 seed=3"}
-          - {n: v33s_t125_s3_ncap5f, c: tt, t: "125", v: "3.3", a: "0.25", m: "5", sc: "0.25", cv: "10e-12", x: "cs1=8.75e-13 ci1=2.5e-12 cs2=5e-13 ci2=1e-12 seed=3 ncap=5e-15"}
-          - {n: v33s_t125_s3_cs1f, c: tt, t: "125", v: "3.3", a: "0.25", m: "5", sc: "0.25", cv: "10e-12", x: "cs1=8.75e-13 ci1=2.5e-12 cs2=5e-13 ci2=1e-12 seed=3 cshunt=1e-15"}
-          - {n: v33s_t125_s3_cs10f, c: tt, t: "125", v: "3.3", a: "0.25", m: "5", sc: "0.25", cv: "10e-12", x: "cs1=8.75e-13 ci1=2.5e-12 cs2=5e-13 ci2=1e-12 seed=3 cshunt=10e-15"}
-          - {n: v33s_t125_s3_rs12, c: tt, t: "125", v: "3.3", a: "0.25", m: "5", sc: "0.25", cv: "10e-12", x: "cs1=8.75e-13 ci1=2.5e-12 cs2=5e-13 ci2=1e-12 seed=3 rshunt=1e12"}
-          - {n: v33s_t27_dt400_s2_ncap5f, c: tt, t: "27", v: "3.3", a: "0.25", m: "5", sc: "0.25", cv: "10e-12", x: "cs1=8.75e-13 ci1=2.5e-12 cs2=5e-13 ci2=1e-12 dtdiv=400 seed=2 ncap=5e-15"}
-          - {n: v33s_t27_dt400_s2_cs1f, c: tt, t: "27", v: "3.3", a: "0.25", m: "5", sc: "0.25", cv: "10e-12", x: "cs1=8.75e-13 ci1=2.5e-12 cs2=5e-13 ci2=1e-12 dtdiv=400 seed=2 cshunt=1e-15"}
-          - {n: v33s_t125_s4_cs1f, c: tt, t: "125", v: "3.3", a: "0.25", m: "5", sc: "0.25", cv: "10e-12", x: "cs1=8.75e-13 ci1=2.5e-12 cs2=5e-13 ci2=1e-12 seed=4 cshunt=1e-15"}
-          - {n: v33s_t125_vn1_ctl, c: tt, t: "125", v: "3.3", a: "0.25", m: "5", sc: "0.25", cv: "10e-12", x: "cs1=8.75e-13 ci1=2.5e-12 cs2=5e-13 ci2=1e-12 seed=1 ota_vn=1"}
-          - {n: v33s_t125_vn1_cs1f, c: tt, t: "125", v: "3.3", a: "0.25", m: "5", sc: "0.25", cv: "10e-12", x: "cs1=8.75e-13 ci1=2.5e-12 cs2=5e-13 ci2=1e-12 seed=1 ota_vn=1 cshunt=1e-15"}
-          - {n: v33s_t125_vn1_ncap5f, c: tt, t: "125", v: "3.3", a: "0.25", m: "5", sc: "0.25", cv: "10e-12", x: "cs1=8.75e-13 ci1=2.5e-12 cs2=5e-13 ci2=1e-12 seed=1 ota_vn=1 ncap=5e-15"}
+          - {n: v33s_tt27_B0, c: tt, t: "27", v: "3.3", a: "0.15", ncl: "8192", dc: "0", m: "16"}
+          - {n: v33s_tt27_B1, c: tt, t: "27", v: "3.3", a: "0.25", ncl: "8192", dc: "0", m: "16"}
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
@@ -41,11 +24,11 @@ jobs:
           SIMTIMEOUT: "20000"
           OMP_NUM_THREADS: "1"
           DEVSET: "5v0"
-          OTA_SCALE: ${{ matrix.pt.sc }}
+          OTA_SCALE: "0.5"
         run: |
           mkdir -p out
           ( while true; do date +%T; free -m | sed -n 2p; sleep 300; done > out/resources.log 2>&1 & )
-          python3 sim/run_dsm2_fd_x.py ${{ matrix.pt.c }} 8192 ${{ matrix.pt.m }} out/${{ matrix.pt.n }}.json osr=256 temp=${{ matrix.pt.t }} vdd=${{ matrix.pt.v }} cvcm=${{ matrix.pt.cv }} real_latch=1 tg_scale=16 vref=0.3 vin_amp=${{ matrix.pt.a }} nfac=2 sref=100e-6 seed=1 cmfb_w=20 cm_rs=${{ inputs.cm_rs }} ${{ matrix.pt.x }} 2>&1 | tee out/log.txt
+          python3 sim/run_dsm2_fd_pex.py ${{ matrix.pt.c }} ${{ matrix.pt.ncl }} ${{ matrix.pt.m }} out/${{ matrix.pt.n }}.json osr=256 temp=${{ matrix.pt.t }} vdd=${{ matrix.pt.v }} cvcm=10e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=${{ matrix.pt.a }} nfac=2 sref=100e-6 seed=1 cmfb_w=20 cm_rs=${{ inputs.cm_rs }} cs1=8.75e-13 ci1=2.5e-12 cs2=5e-13 ci2=1e-12 pex=1 dc=${{ matrix.pt.dc }} 2>&1 | tee out/log_${{ matrix.pt.n }}.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: "v33s-${{ matrix.pt.n }}", path: out/}
@@ -54,37 +37,14 @@ jobs:
     if: always()
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - run: pip install numpy
       - uses: actions/download-artifact@v4
         with:
           pattern: v33s-*
           merge-multiple: true
           path: raw
-      - run: |
-          ls raw | wc -l
-          python3 sim/hd2tab.py raw | tee summary.md >> "$GITHUB_STEP_SUMMARY"
-      - name: output SNDR after the CIC3
-        run: python3 sim/cic3_eval.py "raw/*_bits.npy" 2>&1 | tee -a summary.md >> "$GITHUB_STEP_SUMMARY" || true
-      - name: power, Schreier, harmonics, swing
-        run: |
-          python3 - <<'P' | tee -a summary.md >> "$GITHUB_STEP_SUMMARY"
-          import glob, json, os, numpy as np
-          print("\n### Power, Schreier FoM (in-band strict SNDR, 2 kHz band), HD2 / HD3, swing\n\n| run | in-band strict SNDR (dB) | HD2 (dBc) | HD3 (dBc) | Idd (uA) | VDD (V) | P (mW) | Schreier (dB) | out1 min / max (V) | out2 min / max (V) | seed |\n|---|---|---|---|---|---|---|---|---|---|---|")
-          for jf in sorted(glob.glob("raw/*.json")):
-              r = json.load(open(jf)); bf = jf[:-5] + "_bits.npy"; n = os.path.basename(jf)[:-5]
-              if r.get("SIM_ABORTED") or not os.path.exists(bf): print(f"| {n} | aborted | | | | | | | | | |"); continue
-              b = np.load(bf).astype(float); N = len(b); M = int(r["M"]); nb = int(r["band_bins"]); w = np.hanning(N+1)[:-1]
-              P = np.abs(np.fft.rfft((b-(b*w).sum()/w.sum())*w))**2; P[0] = 0
-              sig = P[M-1:M+2].sum(); ks = [k for k in range(1, nb+1) if not (M-1 <= k <= M+1)]
-              s = 10*np.log10(sig/P[ks].sum()); h2 = 10*np.log10(P[2*M-1:2*M+2].sum()/sig); h3 = 10*np.log10(P[3*M-1:3*M+2].sum()/sig)
-              pw = r['Idd_uA_mean']*1e-6*r['vdd']
-              print(f"| {n} | {s:.1f} | {h2:.1f} | {h3:.1f} | {r['Idd_uA_mean']:.0f} | {r['vdd']} | {pw*1e3:.2f} | {s+10*np.log10(2000/pw):.1f} | {r['out1_min']:.2f} / {r['out1_max']:.2f} | {r['out2_min']:.2f} / {r['out2_max']:.2f} | {int(r.get('seed',1))} |")
-          P
+      - run: ls raw | wc -l
       - uses: actions/upload-artifact@v4
         with:
           name: v33s-ALL-RAW
           path: raw/
           compression-level: 6
-      - uses: actions/upload-artifact@v4
-        with: {name: v33s-summary, path: summary.md}
