@@ -1,0 +1,103 @@
+name: dsm2-v33i
+# 31 Dec 2026. INL, DC transfer and SNDR against level of the 3.3 V loop with the tile's extracted capacitances (pex=1, OTA_SCALE 0.5, caps set E, vcm 10 pF). L00..L16: 17 DC inputs from -0.28 to +0.28 V per side (Vref 0.3 V), 2560 clocks each (the code is the mean of the CIC3 output after 4 settling samples), at ss/-40, tt/27, tt/125; A0..A3: sine amplitudes 0.25, 0.15, 0.03, 0.003 V per side (-1.6, -6, -20, -40 dBFS of Vref), 8192 clocks, tt/27. Read: INL = deviation from the least-squares line, in 12-bit LSB; one run per point, so it includes the loop's run-to-run noise.
+on:
+  workflow_dispatch:
+    inputs:
+      cm_rs: {description: "CMFB sense resistor (ohm)", default: "1e6"}
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - {n: v33i_ssm40_L00, c: ss, t: "-40", v: "2.97", a: "-0.28", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_ssm40_L01, c: ss, t: "-40", v: "2.97", a: "-0.245", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_ssm40_L02, c: ss, t: "-40", v: "2.97", a: "-0.21", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_ssm40_L03, c: ss, t: "-40", v: "2.97", a: "-0.175", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_ssm40_L04, c: ss, t: "-40", v: "2.97", a: "-0.14", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_ssm40_L05, c: ss, t: "-40", v: "2.97", a: "-0.105", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_ssm40_L06, c: ss, t: "-40", v: "2.97", a: "-0.07", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_ssm40_L07, c: ss, t: "-40", v: "2.97", a: "-0.035", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_ssm40_L08, c: ss, t: "-40", v: "2.97", a: "0.0", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_ssm40_L09, c: ss, t: "-40", v: "2.97", a: "0.035", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_ssm40_L10, c: ss, t: "-40", v: "2.97", a: "0.07", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_ssm40_L11, c: ss, t: "-40", v: "2.97", a: "0.105", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_ssm40_L12, c: ss, t: "-40", v: "2.97", a: "0.14", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_ssm40_L13, c: ss, t: "-40", v: "2.97", a: "0.175", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_ssm40_L14, c: ss, t: "-40", v: "2.97", a: "0.21", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_ssm40_L15, c: ss, t: "-40", v: "2.97", a: "0.245", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_ssm40_L16, c: ss, t: "-40", v: "2.97", a: "0.28", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt27_L00, c: tt, t: "27", v: "3.3", a: "-0.28", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt27_L01, c: tt, t: "27", v: "3.3", a: "-0.245", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt27_L02, c: tt, t: "27", v: "3.3", a: "-0.21", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt27_L03, c: tt, t: "27", v: "3.3", a: "-0.175", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt27_L04, c: tt, t: "27", v: "3.3", a: "-0.14", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt27_L05, c: tt, t: "27", v: "3.3", a: "-0.105", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt27_L06, c: tt, t: "27", v: "3.3", a: "-0.07", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt27_L07, c: tt, t: "27", v: "3.3", a: "-0.035", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt27_L08, c: tt, t: "27", v: "3.3", a: "0.0", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt27_L09, c: tt, t: "27", v: "3.3", a: "0.035", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt27_L10, c: tt, t: "27", v: "3.3", a: "0.07", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt27_L11, c: tt, t: "27", v: "3.3", a: "0.105", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt27_L12, c: tt, t: "27", v: "3.3", a: "0.14", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt27_L13, c: tt, t: "27", v: "3.3", a: "0.175", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt27_L14, c: tt, t: "27", v: "3.3", a: "0.21", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt27_L15, c: tt, t: "27", v: "3.3", a: "0.245", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt27_L16, c: tt, t: "27", v: "3.3", a: "0.28", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt125_L00, c: tt, t: "125", v: "3.3", a: "-0.28", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt125_L01, c: tt, t: "125", v: "3.3", a: "-0.245", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt125_L02, c: tt, t: "125", v: "3.3", a: "-0.21", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt125_L03, c: tt, t: "125", v: "3.3", a: "-0.175", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt125_L04, c: tt, t: "125", v: "3.3", a: "-0.14", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt125_L05, c: tt, t: "125", v: "3.3", a: "-0.105", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt125_L06, c: tt, t: "125", v: "3.3", a: "-0.07", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt125_L07, c: tt, t: "125", v: "3.3", a: "-0.035", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt125_L08, c: tt, t: "125", v: "3.3", a: "0.0", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt125_L09, c: tt, t: "125", v: "3.3", a: "0.035", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt125_L10, c: tt, t: "125", v: "3.3", a: "0.07", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt125_L11, c: tt, t: "125", v: "3.3", a: "0.105", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt125_L12, c: tt, t: "125", v: "3.3", a: "0.14", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt125_L13, c: tt, t: "125", v: "3.3", a: "0.175", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt125_L14, c: tt, t: "125", v: "3.3", a: "0.21", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt125_L15, c: tt, t: "125", v: "3.3", a: "0.245", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt125_L16, c: tt, t: "125", v: "3.3", a: "0.28", N: "2560", dc: "1", m: "5"}
+          - {n: v33i_tt27_A0, c: tt, t: "27", v: "3.3", a: "0.25", N: "8192", dc: "0", m: "5"}
+          - {n: v33i_tt27_A1, c: tt, t: "27", v: "3.3", a: "0.15", N: "8192", dc: "0", m: "5"}
+          - {n: v33i_tt27_A2, c: tt, t: "27", v: "3.3", a: "0.03", N: "8192", dc: "0", m: "5"}
+          - {n: v33i_tt27_A3, c: tt, t: "27", v: "3.3", a: "0.003", N: "8192", dc: "0", m: "5"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ngspice && pip install numpy
+      - run: git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_pr.git
+      - name: run
+        env:
+          SKY130PR: ${{ github.workspace }}/skywater-pdk-libs-sky130_fd_pr
+          SIMTIMEOUT: "20000"
+          OMP_NUM_THREADS: "1"
+          DEVSET: "5v0"
+          OTA_SCALE: "0.5"
+        run: |
+          mkdir -p out
+          ( while true; do date +%T; free -m | sed -n 2p; sleep 300; done > out/resources.log 2>&1 & )
+          python3 sim/run_dsm2_fd_pex.py ${{ matrix.pt.c }} ${{ matrix.pt.N }} ${{ matrix.pt.m }} out/${{ matrix.pt.n }}.json osr=256 temp=${{ matrix.pt.t }} vdd=${{ matrix.pt.v }} cvcm=10e-12 real_latch=1 tg_scale=16 vref=0.3 vin_amp=${{ matrix.pt.a }} nfac=2 sref=100e-6 seed=1 cmfb_w=20 cm_rs=${{ inputs.cm_rs }} cs1=8.75e-13 ci1=2.5e-12 cs2=5e-13 ci2=1e-12 pex=1 dc=${{ matrix.pt.dc }} 2>&1 | tee out/log_${{ matrix.pt.n }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "v33i-${{ matrix.pt.n }}", path: out/}
+  collect:
+    needs: [t]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v33i-*
+          merge-multiple: true
+          path: raw
+      - run: ls raw | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v33i-ALL-RAW
+          path: raw/
+          compression-level: 6
