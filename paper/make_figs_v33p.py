@@ -13,6 +13,7 @@ def cic(bits, phase=0, outw=16):
 def spec(b, M=5):
     b = np.asarray(b, float); N = len(b); w = np.hanning(N+1)[:-1]; P = np.abs(np.fft.rfft((b-(b*w).sum()/w.sum())*w))**2; P[0] = 0
     return P/P[M-1:M+2].sum()
+def sj(prefix): return json.load(open(prefix + '.json'))['SNDR_dB']      # SNDR of the run itself (strict in-band), as in the summary tables
 def strict(b, M=5, osr=256):
     b = np.asarray(b, float); N = len(b); w = np.hanning(N+1)[:-1]; nb = N//(2*osr); P = np.abs(np.fft.rfft((b-(b*w).sum()/w.sum())*w))**2; P[0] = 0
     ks = [k for k in range(1, nb+1) if not (M-1 <= k <= M+1)]; return 10*np.log10(P[M-1:M+2].sum()/P[ks].sum())
@@ -44,7 +45,7 @@ for k_, lab, c in C:
         x, y = np.array(sorted(pts)).T; p = np.polyfit(x, y, 1); inl[k_] = (x, (y - np.polyval(p, x))*2**12)
 lv = []
 for f in sorted(glob.glob(f'{rawi}/v33i_tt27_A*_bits.npy')):
-    j = json.load(open(f.replace('_bits.npy', '.json'))); lv.append((20*np.log10(j['vin_amp']/VREF), strict(np.load(f))))
+    j = json.load(open(f.replace('_bits.npy', '.json'))); lv.append((20*np.log10(j['vin_amp']/VREF), j['SNDR_dB']))
 names = (['inl'] if inl else []) + ['spec'] + (['lev'] if len(lv) >= 3 else []) + ['runs']
 fig, axs = plt.subplots(1, len(names), figsize=(1.8*len(names), 1.9)); ax = dict(zip(names, np.atleast_1d(axs))); L = {n: '(%s)' % 'abcd'[i] for i, n in enumerate(names)}
 if inl:
@@ -55,7 +56,7 @@ if inl:
 a = ax['spec']; a.set_title(L['spec'] + ' spectra, TT/27', fontsize=7)
 for case, lab, c in ((0, 'control', BL), (1, 'extracted C', RD)):
     bb = np.load(f'{raw}/v33p_tt27_s1_p{case}_bits.npy'); P = spec(bb); fr = np.arange(len(P))*FCLK/len(bb)
-    a.semilogx(fr[1:], 10*np.log10(np.convolve(P[1:], np.ones(4)/4, 'same') + 1e-20), color=c, lw=0.7, label=f'{lab}, {strict(bb):.1f} dB')
+    a.semilogx(fr[1:], 10*np.log10(np.convolve(P[1:], np.ones(4)/4, 'same') + 1e-20), color=c, lw=0.7, label=f'{lab}, {sj(f"{raw}/v33p_tt27_s1_p{case}"):.1f} dB')
 a.axvline(2000, color='0.5', lw=0.5, ls='--'); a.set_xlim(100, FCLK/2); a.set_ylim(-130, 0); a.set_xlabel('frequency (Hz)'); a.set_ylabel('dB rel. tone'); a.legend(fontsize=5.5, frameon=False, loc='upper right')
 if 'lev' in ax:
     a = ax['lev']; a.set_title(L['lev'] + ' SNDR against level', fontsize=7); a.set_xlabel('input level (dBFS of $V_{ref}$)'); a.set_ylabel('SNDR, 2 kHz band (dB)')
@@ -65,7 +66,7 @@ x0 = 0
 for k_, lab, c in C:
     for s in (1, 2):
         for p, mk in ((0, 'o'), (1, 's'), (2, '^')):
-            a.plot(x0 + p*0.25, strict(np.load(f'{raw}/v33p_{k_}_s{s}_p{p}_bits.npy')), mk, ms=3, color=c, mfc='none' if p == 0 else c)
+            a.plot(x0 + p*0.25, sj(f'{raw}/v33p_{k_}_s{s}_p{p}'), mk, ms=3, color=c, mfc='none' if p == 0 else c)
         x0 += 1
 a.set_xticks([0.25 + i for i in range(6)]); a.set_xticklabels(['SS\ns1', 'SS\ns2', 'T27\ns1', 'T27\ns2', 'T125\ns1', 'T125\ns2'], fontsize=5.5); a.set_ylim(70, 92)
 a.plot([], [], 'o', mfc='none', color='0.3', ms=3, label='control'); a.plot([], [], 's', color='0.3', ms=3, label='extracted C'); a.plot([], [], '^', color='0.3', ms=3, label='no MIM pairs'); a.legend(fontsize=5, frameon=False, loc='upper right')

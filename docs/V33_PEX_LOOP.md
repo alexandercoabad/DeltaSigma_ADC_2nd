@@ -49,4 +49,18 @@ Both modes ran to the end (430 of 430 clocks, first solver attempt, about 12 min
 Add the files, then Actions -> `dsm2-v33p` -> Run workflow. The summary reports in-band strict SNDR, output SNDR after the CIC3, HD2/HD3, swing and power for every job.
 
 ## Figures and the INL run (31 Dec 2026)
-`paper/make_figs_v33p.py RAW_V33P RAW_V33I OUTDIR` draws `fig_tile_sine` (bit stream over one input period with the input, CIC3 output codes as stems with a sine fit) and `fig_tile_inl` (spectra with and without the extracted C, the 18 runs, and, once `dsm2-v33i` has run, the INL of 17 DC levels and SNDR against level). Workflow `dsm2-v33i` (55 jobs): 17 DC levels from -0.28 to +0.28 V per side at ss/-40, tt/27 and tt/125 (2560 clocks each; code = mean of the CIC3 output after 4 settling samples; INL against the least-squares line in 12-bit LSB) and four sine levels (-1.6, -6, -20, -40 dBFS) at tt/27. `run_dsm2_fd_pex.py dc=1` removes the sine from the input sources. The INL is one run per point, so it contains the loop's run-to-run noise; read it as an upper bound of the static error. The DC mode was checked on the netlist; no INL data yet.
+`paper/make_figs_v33p.py RAW_V33P RAW_V33I OUTDIR` draws `fig_tile_sine` (bit stream over one input period with the input, CIC3 output codes as stems with a sine fit) and `fig_tile_inl` (spectra with and without the extracted C, the 18 runs, and, once `dsm2-v33i` has run, the INL of 17 DC levels and SNDR against level). Workflow `dsm2-v33i` (55 jobs): 17 DC levels from -0.28 to +0.28 V per side at ss/-40, tt/27 and tt/125 (2560 clocks each; code = mean of the CIC3 output after 4 settling samples; INL against the least-squares line in 12-bit LSB) and four sine levels (-1.6, -6, -20, -40 dBFS) at tt/27. `run_dsm2_fd_pex.py dc=1` removes the sine from the input sources. The INL is one run per point, so it contains the loop's run-to-run noise; read it as an upper bound of the static error. 
+
+## Result of dsm2-v33i (1 Jan 2027, 55 of 55 jobs complete, none aborted)
+
+INL (12-bit LSB, against the least-squares line of 17 DC inputs from -0.28 to +0.28 V per side, one run per point, extracted capacitances, OTA_SCALE 0.5):
+
+| corner | max INL | rms INL | gain (code/2^16 per V per side) | gain error against 1.667 |
+|---|---|---|---|---|
+| ss/-40 C 2.97 V | 0.12 | 0.06 | 1.651 | -0.9 % |
+| tt/27 C 3.3 V | 0.19 | 0.09 | 1.641 | -1.5 % |
+| tt/125 C 3.3 V | 0.34 | 0.16 | 1.638 | -1.7 % |
+
+The INL is a smooth S-shape; the code scatter among the six averaged outputs of a level is at most one 16-bit code. The ideal gain 1/(0.6 V) assumes Vref = 0.3 V per side. This is a DC test: it does not show noise or dynamic nonlinearity.
+
+SNDR against level (tt/27, extracted C, strict in band): 83.9 dB at -1.6 dBFS (0.25 V per side), 83.6 at -6, 70.5 at -20, 49.6 at -40. Slope about 1 below -6 dBFS, flat above; extrapolating -40 dBFS to 0 dB gives a dynamic range of about 90 dB in the 2 kHz band.
