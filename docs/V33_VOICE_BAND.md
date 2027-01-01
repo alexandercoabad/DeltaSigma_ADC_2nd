@@ -23,8 +23,20 @@ The hardened macro is CIC3 with R = 256, so the output is 4 kS/s and the usable 
 - Not done: the serial output (`cic3q_ser`, OUTW = 16: the top 16 of 22 bits) and `project.v` at LOG2R = 7, the gate-level and fault tests, the hardening of the macro (Tiny Tapeout GitHub flow) and its placement in the tile. The macro footprint should shrink slightly (3 fewer register bits per stage), so the tile floorplan can stay, but every step after the RTL (hardening, tile route, DRC, LVS, precheck, power check) would have to be run again. The frame is 16 bits in 128 clocks, so the serial output still fits.
 - Passband droop of the CIC3 (sinc^3) is -8.3 dB at 3.4 kHz with R = 128 (f / fs_out = 0.425) and -11.7 dB at the 4 kHz band edge, the same as -11.7 dB at 2 kHz with R = 256 today. The macro does not correct it, so a voice application needs a compensation filter after the decimator, and the SNDR figures above (bit-stream, before the filter) do not include it.
 
-## 3. Tone check in the voice band (workflow dsm2-v33s, jobs T0 to T3)
-A 3 kHz tone (bin 24) with osr=128 (band 4 kHz) at SS/-40 (2.97 V), TT/27, TT/125 (0.25 V per side) and TT/27 (0.15 V). Results go here after the run; the target is at least 74 dB in the 4 kHz band.
+## 3. Tone check in the voice band (workflow dsm2-v33t, 4 jobs, none aborted; 1 Jan 2027)
+A 3 kHz tone (bin 24, N = 8192) with osr=128 (band 4 kHz), extracted capacitances, OTA_SCALE 0.5:
+
+| corner | input per side | SNDR of the bit stream, 4 kHz band | after CIC3 R = 128 (sine fit, median of 16 phases) |
+|---|---|---|---|
+| SS/-40 C 2.97 V | 0.25 V (-1.6 dBFS) | 83.8 | 79.3 |
+| TT/27 C 3.3 V | 0.25 V | 83.7 | 79.8 |
+| TT/125 C 3.3 V | 0.25 V | 82.0 | 79.1 |
+| TT/27 C 3.3 V | 0.15 V (-6 dBFS) | 79.4 | 75.2 |
+
+All are above the 74 dB target; the smallest margin is 1.2 dB (output, -6 dBFS). The output figures come from a fit to 60 samples at 8 kS/s and include the CIC3 droop (-6.3 dB at 3 kHz), so they are a check, not a measurement. One run each, so a shift of 2 to 3 dB is within the run-to-run spread seen elsewhere. Not included: a compensation filter for the droop, the hardened R = 128 decimator, and a loop at 2.048 MHz.
+
+## 3b. 2 kHz waveform (workflow dsm2-v33s, 2 jobs)
+TT/27 C, 2 kHz tone (bin 16, 512 clocks per period) at -6 dBFS (0.15 V per side) and -1.6 dBFS: in-band SNDR 84.0 and 87.3 dB. The -6 dBFS run is Fig. 2a of the paper (the bit stream and the ideal input sine over one period). The 2 kHz tone sits at the band edge, so these SNDR values are not a result.
 
 ## 4. Other approach (not pursued)
 Doubling the clock to 2.048 MHz at OSR 256 also gives 4 kHz without a new decimator, but halves the settling time, and the 1.8 V clock generator and level shifters were not checked at that rate.
