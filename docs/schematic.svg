@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1640 1330" width="1640" height="1330"><rect width="1640" height="1330" fill="#fff"/>
+<text x="820.0" y="40" font-size="30" text-anchor="middle" font-family="serif" font-style="" fill="#111">Second-order switched-capacitor delta-sigma ADC with decimator</text>
+<text x="820.0" y="66" font-size="17" text-anchor="middle" font-family="serif" font-style="italic" fill="#444">Teaching schematic of the 3.3 V thick-oxide Sky130 design (single-ended drawing; the tile is pseudo-differential)</text>
+<text x="40" y="108" font-size="22" text-anchor="start" font-family="serif" font-style="" fill="#111">(a) System view: modulator and decimator</text>
+<text x="40" y="216" font-size="20" text-anchor="start" font-family="serif" font-style="italic" fill="#111">Vin</text>
+<line x1="75" y1="210" x2="118" y2="210" stroke="#111" stroke-width="2" />
+<polygon points="118.0,210.0 107.9,214.3 107.9,205.7" fill="#111"/>
+<circle cx="135" cy="210" r="16" fill="#fff" stroke="#111" stroke-width="2"/>
+<line x1="119" y1="210" x2="151" y2="210" stroke="#111" stroke-width="1.3" />
+<line x1="135" y1="194" x2="135" y2="226" stroke="#111" stroke-width="1.3" />
+<text x="119" y="188" font-size="18" text-anchor="middle" font-family="serif" font-style="" fill="#111">+</text>
+<text x="150" y="244" font-size="20" text-anchor="middle" font-family="serif" font-style="" fill="#111">−</text>
+<line x1="151" y1="210" x2="205" y2="210" stroke="#111" stroke-width="2" />
+<polygon points="205.0,210.0 194.9,214.3 194.9,205.7" fill="#111"/>
+<rect x="205" y="168.0" width="150" height="84" rx="0" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="280.0" y="202" font-size="19" text-anchor="middle" font-family="serif" font-style="" fill="#111">Integrator 1</text>
+<text x="280.0" y="224" font-size="17" text-anchor="middle" font-family="serif" font-style="italic" fill="#111">Cs1/Ci1 · 1/(z−1)</text>
+<text x="280" y="154" font-size="15" text-anchor="middle" font-family="serif" font-style="italic" fill="#444">a₁ = 0.875/2.5 = 0.35</text>
+<line x1="355" y1="210" x2="418" y2="210" stroke="#111" stroke-width="2" />
+<polygon points="418.0,210.0 407.9,214.3 407.9,205.7" fill="#111"/>
+<circle cx="435" cy="210" r="16" fill="#fff" stroke="#111" stroke-width="2"/>
+<line x1="419" y1="210" x2="451" y2="210" stroke="#111" stroke-width="1.3" />
+<line x1="435" y1="194" x2="435" y2="226" stroke="#111" stroke-width="1.3" />
+<text x="419" y="188" font-size="18" text-anchor="middle" font-family="serif" font-style="" fill="#111">+</text>
+<text x="450" y="244" font-size="20" text-anchor="middle" font-family="serif" font-style="" fill="#111">−</text>
+<line x1="451" y1="210" x2="505" y2="210" stroke="#111" stroke-width="2" />
+<polygon points="505.0,210.0 494.9,214.3 494.9,205.7" fill="#111"/>
+<rect x="505" y="168.0" width="150" height="84" rx="0" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="580.0" y="202" font-size="19" text-anchor="middle" font-family="serif" font-style="" fill="#111">Integrator 2</text>
+<text x="580.0" y="224" font-size="17" text-anchor="middle" font-family="serif" font-style="italic" fill="#111">Cs2/Ci2 · 1/(z−1)</text>
+<text x="580" y="154" font-size="15" text-anchor="middle" font-family="serif" font-style="italic" fill="#444">a₂ = 0.5/1 = 0.5</text>
+<line x1="655" y1="210" x2="718" y2="210" stroke="#111" stroke-width="2" />
+<polygon points="718.0,210.0 707.9,214.3 707.9,205.7" fill="#111"/>
+<rect x="718" y="168" width="160" height="84" rx="0" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="798" y="202" font-size="19" text-anchor="middle" font-family="serif" font-style="" fill="#111">1-bit quantizer</text>
+<text x="798" y="224" font-size="16" text-anchor="middle" font-family="serif" font-style="italic" fill="#111">clocked comparator</text>
+<text x="798" y="154" font-size="15" text-anchor="middle" font-family="serif" font-style="italic" fill="#444">adds error e[n]</text>
+<line x1="878" y1="210" x2="960" y2="210" stroke="#111" stroke-width="2" />
+<polygon points="960.0,210.0 949.9,214.3 949.9,205.7" fill="#111"/>
+<text x="919" y="198" font-size="16" text-anchor="middle" font-family="serif" font-style="italic" fill="#111">y[n] = ±1</text>
+<text x="919" y="246" font-size="14" text-anchor="middle" font-family="serif" font-style="italic" fill="#444">at 1.024 MHz</text>
+<circle cx="930" cy="210" r="4" fill="#111"/>
+<rect x="960" y="168.0" width="190" height="84" rx="0" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="1055.0" y="202" font-size="19" text-anchor="middle" font-family="serif" font-style="" fill="#111">CIC3 decimator</text>
+<text x="1055.0" y="224" font-size="17" text-anchor="middle" font-family="serif" font-style="italic" fill="#111">sinc³, ↓ R = 256</text>
+<line x1="1150" y1="210" x2="1240" y2="210" stroke="#111" stroke-width="2" />
+<polygon points="1240.0,210.0 1229.9,214.3 1229.9,205.7" fill="#111"/>
+<text x="1320" y="202" font-size="19" text-anchor="middle" font-family="serif" font-style="" fill="#111">16-bit serial word</text>
+<text x="1320" y="226" font-size="16" text-anchor="middle" font-family="serif" font-style="italic" fill="#111">4 kS/s, 2 kHz band</text>
+<line x1="930" y1="210" x2="930" y2="340" stroke="#111" stroke-width="2" />
+<line x1="930" y1="340" x2="340" y2="340" stroke="#111" stroke-width="2" />
+<rect x="470" y="310" width="160" height="60" rx="0" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="550" y="336" font-size="18" text-anchor="middle" font-family="serif" font-style="" fill="#111">1-bit DAC</text>
+<text x="550" y="358" font-size="15" text-anchor="middle" font-family="serif" font-style="italic" fill="#111">±Vref = ±0.3 V</text>
+<line x1="435" y1="340" x2="435" y2="226" stroke="#111" stroke-width="2" />
+<line x1="135" y1="340" x2="135" y2="226" stroke="#111" stroke-width="2" />
+<circle cx="435" cy="340" r="4" fill="#111"/>
+<line x1="435" y1="340" x2="435" y2="227" stroke="#111" stroke-width="2" />
+<polygon points="435.0,227.0 439.3,237.1 430.7,237.1" fill="#111"/>
+<line x1="135" y1="340" x2="135" y2="227" stroke="#111" stroke-width="2" />
+<polygon points="135.0,227.0 139.3,237.1 130.7,237.1" fill="#111"/>
+<line x1="340" y1="340" x2="135" y2="340" stroke="#111" stroke-width="2" />
+<rect x="470" y="310" width="160" height="60" rx="0" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="550" y="336" font-size="18" text-anchor="middle" font-family="serif" font-style="" fill="#111">1-bit DAC</text>
+<text x="550" y="358" font-size="15" text-anchor="middle" font-family="serif" font-style="italic" fill="#111">±Vref = ±0.3 V</text>
+<text x="40" y="410" font-size="17" text-anchor="start" font-family="serif" font-style="italic" fill="#333">Idea: the loop forces the average of y[n] to follow Vin/Vref. Integrators push quantization noise to high frequency, the CIC3 filter removes it and lowers the rate by 256.</text>
+<text x="40" y="497" font-size="22" text-anchor="start" font-family="serif" font-style="" fill="#111">(b) One switched-capacitor integrator (stage 1; stage 2 is identical with Cs2, Ci2)</text>
+<text x="40" y="666" font-size="20" text-anchor="start" font-family="serif" font-style="italic" fill="#111">Vin</text>
+<line x1="80" y1="660" x2="90" y2="660" stroke="#111" stroke-width="2" />
+<line x1="180" y1="660" x2="190" y2="660" stroke="#111" stroke-width="2" />
+<line x1="90" y1="660" x2="178" y2="646" stroke="#111" stroke-width="2.2" />
+<circle cx="90" cy="660" r="3.5" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<circle cx="180" cy="660" r="3.5" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<text x="135.0" y="638" font-size="17" text-anchor="middle" font-family="serif" font-style="italic" fill="#111">φ₁</text>
+<circle cx="230" cy="660" r="4" fill="#111"/>
+<line x1="190" y1="660" x2="230" y2="660" stroke="#111" stroke-width="2" />
+<line x1="230" y1="660" x2="270" y2="660" stroke="#111" stroke-width="2" />
+<line x1="270" y1="660" x2="285" y2="660" stroke="#111" stroke-width="2" />
+<line x1="299" y1="660" x2="314" y2="660" stroke="#111" stroke-width="2" />
+<line x1="285" y1="644" x2="285" y2="676" stroke="#111" stroke-width="3" />
+<line x1="299" y1="644" x2="299" y2="676" stroke="#111" stroke-width="3" />
+<text x="292" y="634" font-size="18" text-anchor="middle" font-family="serif" font-style="italic" fill="#111">Cs</text>
+<line x1="314" y1="660" x2="395" y2="660" stroke="#111" stroke-width="2" />
+<circle cx="395" cy="660" r="4" fill="#111"/>
+<text x="230" y="634" font-size="18" text-anchor="middle" font-family="serif" font-style="italic" fill="#111">A</text>
+<text x="395" y="634" font-size="18" text-anchor="middle" font-family="serif" font-style="italic" fill="#111">B</text>
+<line x1="230" y1="660" x2="230" y2="710" stroke="#111" stroke-width="2" />
+<line x1="230" y1="710" x2="230" y2="720" stroke="#111" stroke-width="2" />
+<line x1="230" y1="770" x2="230" y2="780" stroke="#111" stroke-width="2" />
+<line x1="230" y1="720" x2="216" y2="768" stroke="#111" stroke-width="2.2" />
+<circle cx="230" cy="720" r="3.5" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<circle cx="230" cy="770" r="3.5" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<text x="206" y="749.0" font-size="17" text-anchor="end" font-family="serif" font-style="italic" fill="#111">φ₂</text>
+<line x1="230" y1="780" x2="230" y2="800" stroke="#111" stroke-width="2" />
+<text x="230" y="824" font-size="17" text-anchor="middle" font-family="serif" font-style="italic" fill="#111">±Vref (DAC)</text>
+<line x1="395" y1="660" x2="395" y2="710" stroke="#111" stroke-width="2" />
+<line x1="395" y1="710" x2="395" y2="720" stroke="#111" stroke-width="2" />
+<line x1="395" y1="770" x2="395" y2="780" stroke="#111" stroke-width="2" />
+<line x1="395" y1="720" x2="409" y2="768" stroke="#111" stroke-width="2.2" />
+<circle cx="395" cy="720" r="3.5" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<circle cx="395" cy="770" r="3.5" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<text x="419" y="749.0" font-size="17" text-anchor="start" font-family="serif" font-style="italic" fill="#111">φ₁ₐ</text>
+<line x1="395" y1="780" x2="395" y2="800" stroke="#111" stroke-width="2" />
+<line x1="395" y1="800" x2="395" y2="810" stroke="#111" stroke-width="2" />
+<line x1="381" y1="810" x2="409" y2="810" stroke="#111" stroke-width="2" />
+<line x1="386" y1="816" x2="404" y2="816" stroke="#111" stroke-width="2" />
+<line x1="391" y1="822" x2="399" y2="822" stroke="#111" stroke-width="2" />
+<text x="395" y="850" font-size="17" text-anchor="middle" font-family="serif" font-style="italic" fill="#111">vcm</text>
+<line x1="395" y1="660" x2="420" y2="660" stroke="#111" stroke-width="2" />
+<line x1="420" y1="660" x2="430" y2="660" stroke="#111" stroke-width="2" />
+<line x1="520" y1="660" x2="530" y2="660" stroke="#111" stroke-width="2" />
+<line x1="430" y1="660" x2="518" y2="646" stroke="#111" stroke-width="2.2" />
+<circle cx="430" cy="660" r="3.5" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<circle cx="520" cy="660" r="3.5" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<text x="475.0" y="638" font-size="17" text-anchor="middle" font-family="serif" font-style="italic" fill="#111">φ₂</text>
+<line x1="530" y1="660" x2="570" y2="660" stroke="#111" stroke-width="2" />
+<circle cx="570" cy="660" r="4" fill="#111"/>
+<text x="560" y="690" font-size="15" text-anchor="end" font-family="serif" font-style="italic" fill="#444">virtual ground</text>
+<polygon points="610,605 610,735 750,670" fill="#fff" stroke="#111" stroke-width="2.5"/>
+<text x="626" y="640" font-size="22" text-anchor="start" font-family="serif" font-style="" fill="#111">−</text>
+<text x="626" y="710" font-size="22" text-anchor="start" font-family="serif" font-style="" fill="#111">+</text>
+<line x1="570" y1="660" x2="610" y2="660" stroke="#111" stroke-width="2" />
+<line x1="610" y1="702" x2="582" y2="702" stroke="#111" stroke-width="2" />
+<line x1="582" y1="702" x2="582" y2="712" stroke="#111" stroke-width="2" />
+<line x1="568" y1="712" x2="596" y2="712" stroke="#111" stroke-width="2" />
+<line x1="573" y1="718" x2="591" y2="718" stroke="#111" stroke-width="2" />
+<line x1="578" y1="724" x2="586" y2="724" stroke="#111" stroke-width="2" />
+<text x="680" y="675" font-size="18" text-anchor="middle" font-family="serif" font-style="" fill="#111">OTA</text>
+<text x="680" y="765" font-size="14" text-anchor="middle" font-family="serif" font-style="italic" fill="#444">inverter OTA, thick-oxide</text>
+<line x1="750" y1="670" x2="840" y2="670" stroke="#111" stroke-width="2" />
+<circle cx="790" cy="670" r="4" fill="#111"/>
+<text x="860" y="676" font-size="20" text-anchor="start" font-family="serif" font-style="italic" fill="#111">V₁</text>
+<line x1="570" y1="660" x2="570" y2="565" stroke="#111" stroke-width="2" />
+<line x1="570" y1="565" x2="790" y2="565" stroke="#111" stroke-width="2" />
+<line x1="790" y1="565" x2="790" y2="670" stroke="#111" stroke-width="2" />
+<rect x="650.0" y="549" width="60" height="32" fill="#fff"/>
+<line x1="658.0" y1="565" x2="673.0" y2="565" stroke="#111" stroke-width="2" />
+<line x1="687.0" y1="565" x2="702.0" y2="565" stroke="#111" stroke-width="2" />
+<line x1="673.0" y1="549" x2="673.0" y2="581" stroke="#111" stroke-width="3" />
+<line x1="687.0" y1="549" x2="687.0" y2="581" stroke="#111" stroke-width="3" />
+<text x="680.0" y="539" font-size="18" text-anchor="middle" font-family="serif" font-style="italic" fill="#111">Ci</text>
+<text x="40" y="890" font-size="16" text-anchor="start" font-family="serif" font-style="italic" fill="#333">φ₁ (sample): Cs charges to Vin. φ₁ₐ opens slightly before φ₁ (bottom-plate sampling) to reduce charge injection.</text>
+<text x="40" y="914" font-size="16" text-anchor="start" font-family="serif" font-style="italic" fill="#333">φ₂ (transfer): Cs is switched to ±Vref and to the virtual ground; the charge (Vin − DAC)·Cs moves to Ci.   V₁[n] = V₁[n−1] + (Cs/Ci)(Vin − DAC).</text>
+<text x="960" y="497" font-size="22" text-anchor="start" font-family="serif" font-style="" fill="#111">(c) Two-phase non-overlapping clock (period T = 976.6 ns)</text>
+<text x="990" y="567" font-size="20" text-anchor="start" font-family="serif" font-style="italic" fill="#1f4e9c">φ₁ₐ</text>
+<polyline points="1030,589 1034.5714285714287,589 1034.5714285714287,549 1304.2857142857142,549 1304.2857142857142,589 1590.0,589" fill="none" stroke="#1f4e9c" stroke-width="2.4"/>
+<text x="990" y="637" font-size="20" text-anchor="start" font-family="serif" font-style="italic" fill="#1f4e9c">φ₁</text>
+<polyline points="1030,659 1041.4285714285713,659 1041.4285714285713,619 1315.7142857142858,619 1315.7142857142858,659 1590.0,659" fill="none" stroke="#1f4e9c" stroke-width="2.4"/>
+<text x="990" y="707" font-size="20" text-anchor="start" font-family="serif" font-style="italic" fill="#b23a1b">φ₂</text>
+<polyline points="1030,729 1332.857142857143,729 1332.857142857143,689 1587.142857142857,689 1587.142857142857,729 1590.0,729" fill="none" stroke="#b23a1b" stroke-width="2.4"/>
+<text x="1169.4285714285713" y="539" font-size="15" text-anchor="middle" font-family="serif" font-style="italic" fill="#444">sample</text>
+<text x="1460.0" y="679" font-size="15" text-anchor="middle" font-family="serif" font-style="italic" fill="#444">transfer</text>
+<text x="1201.4285714285713" y="755" font-size="16" text-anchor="middle" font-family="serif" font-style="italic" fill="#333">φ₁ₐ falls before φ₁; φ₁ and φ₂ never overlap (gaps drawn exaggerated)</text>
+<text x="1201.4285714285713" y="777" font-size="15" text-anchor="middle" font-family="serif" font-style="italic" fill="#555">simulated gap 0.13 ns (worst corner, 50 % crossing) to 4.6 ns</text>
+<text x="40" y="975" font-size="22" text-anchor="start" font-family="serif" font-style="" fill="#111">(d) Design values (final 3.3 V simulation set)</text>
+<rect x="40" y="991" width="900" height="36" fill="#f2f2f2"/>
+<text x="52" y="1015" font-size="18" text-anchor="start" font-family="serif" font-style="italic" fill="#111">Clock fclk</text>
+<text x="330" y="1015" font-size="18" text-anchor="start" font-family="serif" font-style="" fill="#111">1.024 MHz  (1.8 V generator, level-shifted to 3.3 V)</text>
+<text x="52" y="1053" font-size="18" text-anchor="start" font-family="serif" font-style="italic" fill="#111">Oversampling ratio</text>
+<text x="330" y="1053" font-size="18" text-anchor="start" font-family="serif" font-style="" fill="#111">OSR = 256 → 4 kS/s output, 2 kHz band</text>
+<rect x="40" y="1067" width="900" height="36" fill="#f2f2f2"/>
+<text x="52" y="1091" font-size="18" text-anchor="start" font-family="serif" font-style="italic" fill="#111">Supply / devices</text>
+<text x="330" y="1091" font-size="18" text-anchor="start" font-family="serif" font-style="" fill="#111">3.3 V, thick-oxide 5 V devices (g5v0d10v5)</text>
+<text x="52" y="1129" font-size="18" text-anchor="start" font-family="serif" font-style="italic" fill="#111">Loop capacitors per side</text>
+<text x="330" y="1129" font-size="18" text-anchor="start" font-family="serif" font-style="" fill="#111">Cs1 0.875, Ci1 2.5, Cs2 0.5, Ci2 1 pF;  vcm 10 pF</text>
+<rect x="40" y="1143" width="900" height="36" fill="#f2f2f2"/>
+<text x="52" y="1167" font-size="18" text-anchor="start" font-family="serif" font-style="italic" fill="#111">Reference / input</text>
+<text x="330" y="1167" font-size="18" text-anchor="start" font-family="serif" font-style="" fill="#111">Vref = 0.3 V per side; test input 0.25 V per side</text>
+<text x="52" y="1205" font-size="18" text-anchor="start" font-family="serif" font-style="italic" fill="#111">Result (simulation)</text>
+<text x="330" y="1205" font-size="18" text-anchor="start" font-family="serif" font-style="" fill="#111">84 to 89 dB SNDR after CIC3 over the corners; 12-bit INL ≤ 0.34 LSB</text>
+<rect x="40" y="1219" width="900" height="36" fill="#f2f2f2"/>
+<text x="52" y="1243" font-size="18" text-anchor="start" font-family="serif" font-style="italic" fill="#111">Quantization-limited SQNR</text>
+<text x="330" y="1243" font-size="18" text-anchor="start" font-family="serif" font-style="" fill="#111">≈ 115 dB ideal, so kT/C noise dominates</text>
+<text x="980" y="975" font-size="22" text-anchor="start" font-family="serif" font-style="" fill="#111">(e) Where each block sits in the tile</text>
+<text x="980" y="1015" font-size="18" text-anchor="start" font-family="serif" font-style="italic" fill="#111">Switches:</text>
+<text x="1095" y="1015" font-size="17" text-anchor="start" font-family="serif" font-style="" fill="#111">transmission gates, 20 in total (p₁, p₁ₐ, p₂ and complements)</text>
+<text x="980" y="1055" font-size="18" text-anchor="start" font-family="serif" font-style="italic" fill="#111">OTAs:</text>
+<text x="1095" y="1055" font-size="17" text-anchor="start" font-family="serif" font-style="" fill="#111">inverter OTAs, laid out at scale 0.5</text>
+<text x="980" y="1095" font-size="18" text-anchor="start" font-family="serif" font-style="italic" fill="#111">Comparator:</text>
+<text x="1095" y="1095" font-size="17" text-anchor="start" font-family="serif" font-style="" fill="#111">dynamic latch + SR latch, clock from the generator</text>
+<text x="980" y="1135" font-size="18" text-anchor="start" font-family="serif" font-style="italic" fill="#111">Clock path:</text>
+<text x="1095" y="1135" font-size="17" text-anchor="start" font-family="serif" font-style="" fill="#111">1.8 V generator → 4 level shifters → 3.3 V phases</text>
+<text x="980" y="1175" font-size="18" text-anchor="start" font-family="serif" font-style="italic" fill="#111">Decimator:</text>
+<text x="1095" y="1175" font-size="17" text-anchor="start" font-family="serif" font-style="" fill="#111">CIC3 macro, 1.8 V, R = 256, 16-bit serial out</text>
+</svg>

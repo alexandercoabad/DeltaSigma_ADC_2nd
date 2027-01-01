@@ -22,18 +22,22 @@ The 1.8\,V second-order loop of~\cite{p1} gives 12 bits (74\,dB) at its decimate
 
 \section{Loop and Method}
 \begin{figure}[t]\centering
-\begin{tikzpicture}[>=Stealth,node distance=5mm,blk/.style={draw,minimum height=7mm,minimum width=11mm,font=\scriptsize,inner sep=2pt},sm/.style={circle,draw,inner sep=0.5pt,font=\scriptsize}]
-\node[sm](s){$\Sigma$};
-\node[blk,right=of s](i1){$\int a_1$};
-\node[blk,right=of i1](i2){$\int a_2$};
+\begin{tikzpicture}[>=Stealth,node distance=3.6mm,blk/.style={draw,minimum height=6.5mm,minimum width=9mm,font=\scriptsize,inner sep=2pt},sm/.style={circle,draw,inner sep=0.3pt,font=\scriptsize}]
+\node[sm](s1){$\Sigma$};
+\node[blk,right=of s1](i1){$\int a_1$};
+\node[sm,right=of i1](s2){$\Sigma$};
+\node[blk,right=of s2](i2){$\int a_2$};
 \node[blk,right=of i2](q){1 bit};
-\node[blk,right=5mm of q](d){CIC3};
-\node[right=3mm of d,font=\scriptsize,align=left](o){16-bit\\serial};
-\draw[<-](s)--++(-8mm,0)node[left,font=\scriptsize]{$V_\mathrm{in}$};
-\draw[->](s)--(i1);\draw[->](i1)--(i2);\draw[->](i2)--(q);\draw[->](q)--(d);\draw[->](d)--(o);
-\draw[->](q.south)--++(0,-6mm)-|(s.south)node[pos=0.25,below,font=\scriptsize]{DAC $\pm V_\mathrm{ref}$};
+\node[blk,right=4mm of q](d){CIC3};
+\node[right=2mm of d,font=\scriptsize,align=left](o){16-bit\\serial};
+\node[blk,below=5mm of i2,xshift=-1mm](dac){DAC $\pm V_\mathrm{ref}$};
+\draw[<-](s1)--++(-7mm,0)node[left,font=\scriptsize]{$V_\mathrm{in}$};
+\draw[->](s1)--(i1);\draw[->](i1)--(s2);\draw[->](s2)--(i2);\draw[->](i2)--(q);\draw[->](q)--(d);\draw[->](d)--(o);
+\path(q.east)++(2mm,0)coordinate(t);\fill(t)circle(0.6pt);
+\draw(t)|-(dac.east);\draw(dac.west)--(s2|-dac.west)coordinate(j);\fill(j)circle(0.6pt);
+\draw[->](j)--(s2.south)node[pos=0.55,right,font=\tiny]{$-$};\draw[->](j)-|(s1.south)node[pos=0.95,right,font=\tiny]{$-$};
 \end{tikzpicture}
-\caption{Second-order loop of~\cite{p1}; in this paper only the devices (thick oxide) and the rail (3.3\,V) differ.}\label{fig:arch}\end{figure}
+\caption{Second-order loop of~\cite{p1} as simulated here: each of the two integrators sums its input and the 1-bit DAC ($\pm V_\mathrm{ref}$) with the gain $a_i=C_{si}/C_{ii}$ (0.35 and 0.5 for the capacitors used here); only the devices (thick oxide) and the rail (3.3\,V) differ from~\cite{p1}.}\label{fig:arch}\end{figure}
 The topology, switch sizing (16$\times$ transmission gates), pseudo-differential structure with transistor common-mode feedback (1\,M$\Omega$ sense resistors), $V_\mathrm{ref}=0.3$\,V and the Python CIC3 model are those of~\cite{p1}. Only three things change: devices are \texttt{sky130\_fd\_pr\_\_nfet\_g5v0d10v5} and \texttt{pfet\_g5v0d10v5} with OTA $L=2$\,\textmu m (the minimum is 0.5\,\textmu m); the OTA core is 16/64\,\textmu m at \texttt{OTA\_SCALE} 0.5 (8/32\,\textmu m at 0.25); and the rail is 2.97, 3.3 or 3.63\,V. The input is 0.25\,V per side (0.83 of $V_\mathrm{ref}$) unless called half scale (0.15\,V). Runs are ngspice transients of 8192 clocks, simulated in GitHub Actions. SNDR uses a Hann window, tone on bin 5 (625\,Hz), signal = three tone bins, noise and distortion = the other bins up to 2\,kHz; ``output'' is the same measure after the CIC3 (16-bit word, median over 16 decimation phases), ``strict'' is the in-band value before it. ENOB $=(\mathrm{SNDR}-1.76)/6.02$, so 74\,dB is 12 bits. kT/C ($n_\mathrm{fac}=2$) and 100\,\textmu V reference noise are injected once per clock. Single run per row unless stated.
 
 \emph{OTA noise.} A static \texttt{.noise} run of one stage gives 7.7\,\textmu V rms over 1\,Hz to 2\,kHz at SS/$-40$\,\textdegree C, 2.97\,V (12.4\,\textmu V to 512\,kHz) and 9.1\,\textmu V at TT/125\,\textdegree C, mostly flicker. A wrapper adds a coloured Gaussian voltage, one value per clock, from a five-point PSD table, in series with the gate of each core device; its rms matches the static numbers (7.68 and 12.43\,\textmu V). One value per clock folds the whole spectrum into the sampling band, as a sampled loop does, but the PSD is coarse; a result within 3\,dB of 74\,dB would be marginal.

@@ -136,3 +136,8 @@ The loop is a discrete-time switched-capacitor (SC) modulator. This suits a 2 kH
 - **Mature design rules.** The design, simulation, layout and decimator flow of a 2nd-order SC modulator is well established.
 
 Costs: each integrator must settle in about half a clock period, so the OTA caps the clock and with it the band (see `docs/V33_VOICE_BAND.md`); the capacitors set the tile area (the 3.3 V tile is 2x2 largely for them); the OTA draws static current (0.5 to 5.7 mW); and the switches need care for on-resistance and charge injection. Compared with a VCO-based ADC, SC trades bandwidth and area for accuracy and predictability. This is general design background plus the results above; no VCO-ADC was simulated here.
+
+## Teaching schematic
+A textbook-style schematic of the loop (system view, one switched-capacitor integrator, two-phase clock, design values): [`docs/schematic.png`](docs/schematic.png), editable source [`docs/schematic.svg`](docs/schematic.svg). It is drawn single-ended for clarity; the tile is pseudo-differential.
+
+![Schematic of the second-order switched-capacitor delta-sigma ADC](docs/schematic.png)
