@@ -126,3 +126,13 @@ This is a Tiny Tapeout Verilog project. Documentation of the tile: `docs/info.md
 
 ## Clock phases at 3.3 V (simulated)
 The 1.8 V clock generator, the four 1.8 V to 3.3 V `up` shifters and the 20 switch gates as load were simulated on their own in 13 corner and supply combinations with extracted wire capacitance (`sim/clk33/`, `docs/V33_CLOCK_PHASES.md`). Every non-overlap gap is positive: at least 0.13 ns at the 50 % criterion, 1.17 ns with gate thresholds. Not covered: wire resistance, the generator's macro wiring, supply bounce, and the loop run with these edges. A 4 kHz voice band needs a CIC3 at R = 128 (RTL in `docs/V33_VOICE_BAND.md`, not hardened).
+
+## Why switched-capacitor
+The loop is a discrete-time switched-capacitor (SC) modulator. This suits a 2 kHz, 12-bit-class converter:
+- **Accuracy from capacitor ratios.** The loop coefficients (Cs1/Ci1, Cs2/Ci2) depend on matched on-chip capacitors, not on absolute resistor or capacitor values. The 12-bit static INL is at most 0.12, 0.19 and 0.34 LSB (ss/-40, tt/27, tt/125) with no calibration.
+- **Known noise.** The sampling noise is kT/C, set by the capacitor size, which is how the capacitor sets were chosen.
+- **Behaviour follows the clock.** The time constants scale with the clock frequency, not with the process corner, so the SNDR holds across corners (84.3 to 89.5 dB over nine corners at 2.97 to 3.63 V).
+- **Linear parts in plain CMOS.** MIM capacitors have a very small voltage coefficient, no precision resistors are needed, and the switches are transmission gates. With a 1-bit quantizer the feedback DAC is inherently linear.
+- **Mature design rules.** The design, simulation, layout and decimator flow of a 2nd-order SC modulator is well established.
+
+Costs: each integrator must settle in about half a clock period, so the OTA caps the clock and with it the band (see `docs/V33_VOICE_BAND.md`); the capacitors set the tile area (the 3.3 V tile is 2x2 largely for them); the OTA draws static current (0.5 to 5.7 mW); and the switches need care for on-resistance and charge injection. Compared with a VCO-based ADC, SC trades bandwidth and area for accuracy and predictability. This is general design background plus the results above; no VCO-ADC was simulated here.

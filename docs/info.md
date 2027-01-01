@@ -92,3 +92,6 @@ The numbers below are from transistor-level simulation of the schematic (`sim/`,
 
 ## Clock-phase check (3.3 V)
 Generator plus up shifters plus 20 switch gates, 13 corner and supply combinations: all non-overlap gaps positive (minimum 0.13 ns at 50 %, 1.17 ns with gate thresholds). See `docs/V33_CLOCK_PHASES.md`.
+
+## Why switched-capacitor
+Accuracy comes from capacitor ratios (12-bit INL at most 0.12 / 0.19 / 0.34 LSB at ss/-40, tt/27, tt/125, no calibration); the noise is kT/C and is set by the capacitor size; the time constants follow the clock, so the SNDR holds across corners (84.3 to 89.5 dB over nine corners); MIM capacitors and transmission gates are linear in plain CMOS; a 1-bit feedback DAC is inherently linear. Costs: OTA settling limits the clock and the band, the capacitors set the tile area, the OTA draws static current (0.5 to 5.7 mW), and the switches need care for on-resistance and charge injection. See the README for the comparison with a VCO-based ADC.
