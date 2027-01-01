@@ -123,3 +123,6 @@ Apache-2.0 (see `LICENSE`). Alexander Co Abad, Department of Electronics, Comput
 
 ## Tiny Tapeout
 This is a Tiny Tapeout Verilog project. Documentation of the tile: `docs/info.md`; pin map and tests: `test/README.md`; more at https://tinytapeout.com.
+
+## Clock phases at 3.3 V (simulated)
+The 1.8 V clock generator, the four 1.8 V to 3.3 V `up` shifters and the 20 switch gates as load were simulated on their own in 13 corner and supply combinations with extracted wire capacitance (`sim/clk33/`, `docs/V33_CLOCK_PHASES.md`). Every non-overlap gap is positive: at least 0.13 ns at the 50 % criterion, 1.17 ns with gate thresholds. Not covered: wire resistance, the generator's macro wiring, supply bounce, and the loop run with these edges. A 4 kHz voice band needs a CIC3 at R = 128 (RTL in `docs/V33_VOICE_BAND.md`, not hardened).

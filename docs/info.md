@@ -89,3 +89,6 @@ The numbers below are from transistor-level simulation of the schematic (`sim/`,
 - Common-source OTA (PMOS current-source load): decimated output 32 to 75 dB in 28 runs, only ff/-40 passes: negative. Push-pull OTA: 39 to 70 dB, 199 to 353 uA: negative. 5T OTA of tt-vco-adc: static screen only, in-loop run failed for an unfound reason: inconclusive (`docs/OTA5T_SCREEN.md`).
 - tt-vco-adc (Z. Zhang, arXiv:2612.18739) is cited in the paper; see `docs/RELATED_WORK.md`.
 - **Temperature map at 1.62 V (27 Dec, 12 runs):** 12 bits holds from 0 C (half scale) and at 27 C (83 %); fails for ss at -20 C (73.0/66.4 dB) and -30 C (69.8/57.0 dB). Supply 1.70 V restores -30 C (76.1 dB). See `docs/TMIN_FINDING.md`.
+
+## Clock-phase check (3.3 V)
+Generator plus up shifters plus 20 switch gates, 13 corner and supply combinations: all non-overlap gaps positive (minimum 0.13 ns at 50 %, 1.17 ns with gate thresholds). See `docs/V33_CLOCK_PHASES.md`.
