@@ -1,8 +1,12 @@
-"""run_dsm2_fd_pex.py with the six switch phases (p1, p1b, p1a, p1ab, p2, p2b) replaced by the waveforms simulated for the 3.3 V clock path
+"""run_dsm2_fd_pex.py with the six switch phases (p1, p1b, p1a, p1ab, p2, p2b) replaced by trapezoids fitted to the waveforms simulated for the 3.3 V clock path
 (1.8 V clock generator -> four 1.8 V to 3.3 V up shifters -> the 20 switch gates as load, wire C from the extraction; sim/clk33/tb_clk33.py).
-usage: same arguments as run_dsm2_fd_pex.py plus   clk=<sim/clk33/pwl_*.csv>   (made by tools/clk_pwl.py; one clock period, repeated).
-The latch phases pl / plb stay ideal, so the comparator clock of the layout is still not covered. Everything else (extracted C, seeds, ...) as in the pex runs."""
+usage: same arguments as run_dsm2_fd_pex.py plus   clk=<sim/clk33/pwl_*.csv>   (made by tools/clk_pwl.py; one clock period).
+Each phase becomes a PULSE source whose two edges have the simulated 50 % crossing times and the simulated 10-90 % transition times (scaled to 0-100 %), levels 0 and VDD,
+so the non-overlap gaps and the skews of the generator are kept; the overshoot of a few tens of mV and the edge shape are not. (A PWL table of the whole period repeated with r=0
+made ngspice stop with 'timestep too small' within 9 to 1000 clocks, see docs/V33_CLOCK_LOOP.md.) The latch phases pl / plb stay ideal.
+The fitted parameters are printed to stderr."""
 import os, sys, re, runpy, csv
+import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, 'common'))
 keep = []; clk = None
 for a in sys.argv[1:]:
@@ -10,22 +14,39 @@ for a in sys.argv[1:]:
     else: keep.append(a)
 assert clk, 'clk=<csv> is required'
 rows = list(csv.DictReader(open(clk if os.path.isabs(clk) else os.path.join(os.getcwd(), clk))))
-MINDT = float(os.environ.get('CLK_MINDT_NS', 0.1))   # ns; points closer than this are dropped (ngspice breakpoints)
-_r = []
-for r in rows:                                   # PWL times must strictly increase
-    if not _r or float(r['t_ns']) > float(_r[-1]['t_ns']) + MINDT: _r.append(r)
-if float(rows[-1]['t_ns']) != float(_r[-1]['t_ns']): _r[-1] = rows[-1]        # keep the closing point
-rows = _r
+tns = np.array([float(r['t_ns']) for r in rows]); TNS = float(tns[-1])
+NAMES = ('p1', 'p1b', 'p1a', 'p1ab', 'p2', 'p2b'); W = {n: np.array([float(r[n]) for r in rows]) for n in NAMES}
+def cross(t, v, thr):
+    """(time, direction) of every crossing of thr, linear interpolation"""
+    out = []
+    for i in np.where(np.diff(np.sign(v - thr)) != 0)[0]:
+        out.append((t[i] + (thr - v[i])/(v[i+1] - v[i])*(t[i+1] - t[i]), 1 if v[i+1] > v[i] else -1))
+    return out
+def fit(n):
+    v = W[n]; lo, hi = float(v.min()), float(v.max()); vd = hi - lo
+    c = cross(tns, v, lo + 0.5*vd)
+    assert len(c) == 2 and c[0][1] != c[1][1], f'{n}: expected one pulse per period, got {c}'
+    def slew(tc, d):                                     # 10-90 % time of the edge near tc, scaled to a 0-100 % ramp
+        a = [t for t, dd in cross(tns, v, lo + 0.1*vd) if dd == d and abs(t - tc) < 20]; b = [t for t, dd in cross(tns, v, lo + 0.9*vd) if dd == d and abs(t - tc) < 20]
+        return abs(b[0] - a[0])/0.8
+    (t1, d1), (t2, d2) = c; s1, s2 = slew(t1, d1), slew(t2, d2)
+    return dict(first=d1, t1=t1, s1=s1, t2=t2, s2=s2)
+P = {n: fit(n) for n in NAMES}
+def phases_src(vdd):
+    s = ''
+    for n in NAMES:
+        f = P[n]; lo, hi = (0.0, vdd) if f['first'] > 0 else (vdd, 0.0)
+        td = (f['t1'] - f['s1']/2) % TNS; pw = (f['t2'] - f['s2']/2) - (f['t1'] + f['s1']/2) if f['t2'] > f['t1'] else 0
+        s += f"V{n} {n} 0 PULSE({lo} {hi} {td*1e-9:.6g} {f['s1']*1e-9:.4g} {f['s2']*1e-9:.4g} {pw*1e-9:.6g} {TNS*1e-9:.8g})\n"
+    return s
+for n in NAMES: print('[clk]', n, {k: round(float(x), 3) for k, x in P[n].items()}, file=sys.stderr)
 os.environ.setdefault('DEVSET', '1v8')
 import dsm2_fd
 orig = dsm2_fd.phases
-def phases(*a, **k):
-    s = orig(*a, **k)
+def phases(T, vdd, *a, **k):
+    s = orig(T, vdd, *a, **k)
     s = re.sub(r'^V(p1a|p1ab|p1|p1b|p2|p2b) .*\n', '', s, flags=re.M)        # ideal sources of the six switch phases (one line each)
-    for n in ('p1', 'p1b', 'p1a', 'p1ab', 'p2', 'p2b'):
-        pts = ' '.join(f"{float(r['t_ns'])*1e-9:.10g} {float(r[n]):.5g}" for r in rows)
-        s += f"V{n} {n} 0 PWL({pts} r=0)\n"
-    return s
+    return s + phases_src(vdd)
 dsm2_fd.phases = phases
 sys.argv = [os.path.join(HERE, 'run_dsm2_fd_pex.py')] + keep
 runpy.run_path(sys.argv[0], run_name='__main__')
