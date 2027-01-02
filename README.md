@@ -141,3 +141,6 @@ Costs: each integrator must settle in about half a clock period, so the OTA caps
 A textbook-style schematic of the loop (system view, one switched-capacitor integrator, two-phase clock, design values): [`docs/schematic.png`](docs/schematic.png), editable source [`docs/schematic.svg`](docs/schematic.svg). It is drawn single-ended for clarity; the tile is pseudo-differential.
 
 ![Schematic of the second-order switched-capacitor delta-sigma ADC](docs/schematic.png)
+
+## AI disclosure
+Claude (Anthropic; free account, used through Claude Code) wrote the simulation and analysis scripts, the workflow files and the figures, and drafted and edited the paper, the README and the other documents in this repository (including the layout-checking and parasitic-extraction helper scripts). The author, Alexander Co Abad, specified the design, directed and reviewed the work, and is responsible for its content. Results in this repository are simulation results unless stated otherwise; nothing is measured on silicon. The same statement is in the Acknowledgment of the paper (IEEE policy on AI-generated content).
