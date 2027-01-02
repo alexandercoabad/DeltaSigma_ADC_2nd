@@ -144,3 +144,7 @@ A textbook-style schematic of the loop (system view, one switched-capacitor inte
 
 ## AI disclosure
 Claude (Anthropic; free account, used through Claude Code) wrote the simulation and analysis scripts, the workflow files and the figures, and drafted and edited the paper, the README and the other documents in this repository (including the layout-checking and parasitic-extraction helper scripts). The author, Alexander Co Abad, specified the design, directed and reviewed the work, and is responsible for its content. Results in this repository are simulation results unless stated otherwise; nothing is measured on silicon. The same statement is in the Acknowledgment of the paper (IEEE policy on AI-generated content).
+
+## Prior work by the same author
+
+The inverter-as-amplifier idea follows National Semiconductor AN-88 ("CMOS linear applications", 1973) and the earlier Tiny Tapeout tile `tt_um_alexandercoabad_mixedsignal` (A. C. Abad and I. R. Sta. Rita, shuttle TTSKY25a, [chip page](https://tinytapeout.com/chips/ttsky25a/tt_um_alexandercoabad_mixedsignal), [repo](https://github.com/alexandercoabad/mixedsignal)(https://github.com/alexandercoabad/mixedsignal): a single-ended feedback-biased inverter amplifier with a 4-to-1 resistor-selecting analog mux, 1.8 V devices). The ADC here is a different circuit: a fully differential inverter OTA with transistor CMFB inside a switched-capacitor delta-sigma loop, on thick-oxide devices at 3.3 V. The paper cites both (references AN-88 and the tile).

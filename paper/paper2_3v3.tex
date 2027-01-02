@@ -18,7 +18,7 @@ delta-sigma, switched-capacitor, thick-oxide, Sky130, Tiny Tapeout, open-source 
 \end{IEEEkeywords}
 
 \section{Introduction}
-The 1.8\,V second-order loop of~\cite{p1} gives 12 bits (74\,dB) at its decimated output in simulation, but not at SS/$-40$\,\textdegree C and 1.62\,V: the self-biased inverter OTA draws about 1\,\textmu A there because $V_{GS,n}+V_{SG,p}$ leaves no room, the third harmonic grows and the decimator, which has no guard band, folds it into the band. A common-source stage, a push-pull stage, wider headers and low-threshold devices did not help; a minimum supply of 1.74\,V does~\cite{p1}. The open VCO-based converter~\cite{vco} specifies its 12-bit result down to $-20$\,\textdegree C only. A Tiny Tapeout analog tile can use a 3.3\,V analog rail (\texttt{VAPWR}), as my first-order 3.3\,V tile does~\cite{v33tile}, so the question here is simple: if only the devices and the supply change, does the cold failure go away, and what does it cost in power and area?
+The 1.8\,V second-order loop of~\cite{p1} gives 12 bits (74\,dB) at its decimated output in simulation, but not at SS/$-40$\,\textdegree C and 1.62\,V: the self-biased inverter OTA draws about 1\,\textmu A there because $V_{GS,n}+V_{SG,p}$ leaves no room, the third harmonic grows and the decimator, which has no guard band, folds it into the band. A common-source stage, a push-pull stage, wider headers and low-threshold devices did not help; a minimum supply of 1.74\,V does~\cite{p1}. The open VCO ADC~\cite{vco} specifies 12 bits down to $-20$\,\textdegree C only. A Tiny Tapeout analog tile can use a 3.3\,V analog rail (\texttt{VAPWR}), as my first-order 3.3\,V tile does~\cite{v33tile}, The inverter amplifier follows AN-88~\cite{an88} and my earlier tile~\cite{mix}, so the question is simple: if only the devices and the supply change, does the cold failure go away, and what does it cost in power and area?
 
 \section{Loop and Method}
 \begin{figure}[t]\centering
@@ -121,9 +121,11 @@ Changing only the devices and the supply removes the cold headroom failure of th
 Claude (Anthropic; free account, via Claude Code) wrote the scripts and figures and drafted and edited all sections; the author directed the work and is responsible for it.
 
 \begin{thebibliography}{9}
-\bibitem{p1} A.~C. Abad, ``A second-order switched-capacitor delta-sigma ADC at OSR 256 with CIC3 decimation in Sky130: transistor-level loop results at 1.8\,V and what limited them,'' paper 1, repository \texttt{DeltaSigma\_ADC\_2nd}, 2026.
-\bibitem{v33tile} A.~C. Abad, ``A first-order switched-capacitor delta-sigma ADC at 3.3\,V with CIC2 decimation on a Tiny Tapeout analog tile,'' repository \texttt{DeltaSigma\_ADC}, 2026.
-\bibitem{vco} Z.~Zhang, ``A 1.8-V second-order VCO $\Delta\Sigma$ ADC with linear V-to-I and on-chip Sinc$^3$ CIC in 130-nm CMOS,'' arXiv:2612.18739 (ID from the repository), \texttt{github.com/Arcadia-1/tt-vco-adc}.
+\bibitem{p1} A.~C. Abad, ``A second-order SC delta-sigma ADC at OSR 256 with CIC3 decimation in Sky130: loop results at 1.8\,V and what limited them,'' paper 1, repository \texttt{DeltaSigma\_ADC\_2nd}, 2026.
+\bibitem{v33tile} A.~C. Abad, ``A first-order SC delta-sigma ADC at 3.3\,V with CIC2 decimation on a Tiny Tapeout tile,'' repository \texttt{DeltaSigma\_ADC}, 2026.
+\bibitem{an88} National Semiconductor, ``CMOS linear applications,'' Application Note AN-88, Jul. 1973.
+\bibitem{mix} A.~C. Abad and I.~R. Sta.~Rita, ``Inverter biased for linear mode,'' TTSKY25a, \texttt{github.com/alexandercoabad/mixedsignal}.
+\bibitem{vco} Z.~Zhang, ``A 1.8-V second-order VCO $\Delta\Sigma$ ADC with linear V-to-I and on-chip Sinc$^3$ CIC in 130-nm CMOS,'' arXiv:2612.18739, \texttt{github.com/Arcadia-1/tt-vco-adc}.
 \bibitem{schreier} R.~Schreier and G.~C. Temes, \emph{Understanding Delta-Sigma Data Converters}. Wiley-IEEE Press, 2005.
 \bibitem{hog} E.~B. Hogenauer, ``An economical class of digital filters for decimation and interpolation,'' \emph{IEEE Trans. Acoust., Speech, Signal Process.}, vol.~ASSP-29, no.~2, pp. 155--162, Apr. 1981.
 \end{thebibliography}
