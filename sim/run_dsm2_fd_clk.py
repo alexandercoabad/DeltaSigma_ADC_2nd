@@ -12,9 +12,11 @@ vcm_lag_us=<us>  (2 Jan 2027) the behavioural input and reference sources Bvinp/
 import os, sys, re, runpy, csv
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, 'common'))
-keep = []; clk = None; lag = 0.0; slew_min = 0.0     # ns; floor for the edge times, 0 = as fitted
+keep = []; clk = None; lag = 0.0; slew_min = 0.0; pin_r = 0.0; rshunt = 0.0     # ns; floor for the edge times, 0 = as fitted
 for a in sys.argv[1:]:
     if a.startswith('clk='): clk = a.split('=', 1)[1]
+    elif a.startswith('rshunt='): rshunt = float(a.split('=', 1)[1])    # ohm, ngspice .options rshunt: a resistor from every node to ground (floating nodes in the dead time)
+    elif a.startswith('pin_r='): pin_r = float(a.split('=', 1)[1])      # ohm, series resistor between each behavioural pin source and its pin (0 = none)
     elif a.startswith('slew_min='): slew_min = float(a.split('=', 1)[1])
     elif a.startswith('vcm_lag_us='): lag = float(a.split('=', 1)[1])*1e-6      # 2 Jan 2027: see the docstring note below (default 0 = off, as in v33k)
     else: keep.append(a)
@@ -64,23 +66,35 @@ if lag > 0:
         i = t.rfind('.end'); return (t[:i] + ex + t[i:]) if i >= 0 else t + ex
     dsm2_fd.netlist = netlist_lag
     print(f'[clk] vcm_lag_us = {lag*1e6:g}', file=sys.stderr)
-# 2 Jan: keep the ngspice output of every call (simlib.run drops stderr and the runner throws the text away), so an aborted run says WHY it stopped.
-# ngspice floods stdout with thousands of 'Reference value' lines after a failure, so those are counted and dropped; the first 60 and the last 150 other lines and all of stderr are kept.
-import simlib, subprocess, tempfile
-_k = [0]
-def run_logged(body, corner='tt', temp=27, outs=(), tag='x', rc=None, timeout=300):
-    _k[0] += 1; od = os.environ.get('NGLOG_DIR', os.getcwd()); fn = os.path.join(od, f'ngspice_attempt{_k[0]:02d}.txt')
-    d = tempfile.mkdtemp(dir=os.environ.get('SIMTMP') or None); out = os.path.join(d, 'out.txt')
-    net = f"* {tag}\n" + simlib.mylib.lib(corner, rc) + f".temp {temp}\n" + body.replace('OUT', out) + "\n.end\n"
-    p = os.path.join(d, 't.cir'); open(p, 'w').write(net)
-    r = subprocess.run(['ngspice', '-b', p], capture_output=True, text=True, timeout=timeout)
-    L = r.stdout.splitlines(); keep_l = [x for x in L if 'Reference value' not in x]; nref = len(L) - len(keep_l)
-    a = np.loadtxt(out) if os.path.exists(out) else None
-    t_end = float(a[-1, 0]) if a is not None and len(a) else 0.0
-    txt = f'last time point {t_end:.6e} s ({t_end*1.024e6:.2f} clocks); {nref} "Reference value" lines dropped\n--- stderr ---\n{r.stderr[-4000:]}\n--- stdout (first 60 / last 150 lines without Reference value) ---\n' + '\n'.join(keep_l[:60]) + '\n...\n' + '\n'.join(keep_l[-150:]) + '\n'
-    open(fn, 'w').write(txt)
-    if a is None: raise RuntimeError(r.stdout[-1500:] + r.stderr[-500:])
-    return a, r.stdout
+if pin_r > 0:
+    orig_nl2 = dsm2_fd.netlist
+    def netlist_pin(**kw):
+        t = orig_nl2(**kw)
+        t, n = re.subn(r'^(B(vinp|vinn|vrp|vrn)) (\S+) 0 V =', lambda m: f'{m.group(1)} {m.group(3)}_s 0 V =', t, flags=re.M); assert n == 4, n
+        ex = ''.join(f'Rpin_{x} {x}_s {x} {pin_r:g}\n' for x in ('vinp', 'vinn', 'vrp', 'vrn'))
+        i = t.rfind('.end'); return (t[:i] + '* pin_r: series resistance of the pin sources\n' + ex + t[i:]) if i >= 0 else t + ex
+    dsm2_fd.netlist = netlist_pin
+    print(f'[clk] pin_r = {pin_r:g} ohm', file=sys.stderr)
+if rshunt > 0:
+    orig_nl3 = dsm2_fd.netlist
+    def netlist_rs(**kw):
+        t = orig_nl3(**kw); ex = f'.options rshunt={rshunt:g}\n'
+        i = t.rfind('.end'); return (t[:i] + ex + t[i:]) if i >= 0 else t + ex
+    dsm2_fd.netlist = netlist_rs
+    print(f'[clk] rshunt = {rshunt:g} ohm', file=sys.stderr)
+# 2 Jan: keep the ngspice output of every call (the runner throws it away), so an aborted run says WHY it stopped.
+import simlib
+_run = simlib.run; _k = [0]
+def run_logged(body, *a, **kw):
+    _k[0] += 1; od = os.environ.get('NGLOG_DIR', os.getcwd()); tag = f'ngspice_attempt{_k[0]:02d}'
+    try:
+        r = _run(body, *a, **kw)
+    except Exception as e:
+        open(os.path.join(od, tag + '.txt'), 'w').write(str(e)); raise
+    t_end = float(r[0][-1, 0])
+    clean = re.sub(r'Reference value : *\S+', ' ', r[1]); msgs = re.findall(r'[^\n]*(?:Timestep too small|trouble with|singular matrix|aborted)[^\n]*', clean)
+    open(os.path.join(od, tag + '.txt'), 'w').write(f'last time point {t_end:.6e} s ({t_end*1.024e6:.2f} clocks)\n--- ngspice messages (the "Reference value" lines are removed) ---\n' + '\n'.join(m.strip() for m in msgs[-20:]) + '\n--- ngspice stdout, last 3000 characters without blank lines ---\n' + re.sub(r'\n\s*\n+', '\n', clean)[-3000:])
+    return r
 simlib.run = run_logged
 if clk: print('[clk] slew_min', slew_min, 'ns', file=sys.stderr)
 sys.argv = [os.path.join(HERE, 'run_dsm2_fd_pex.py')] + keep
