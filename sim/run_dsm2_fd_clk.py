@@ -64,18 +64,23 @@ if lag > 0:
         i = t.rfind('.end'); return (t[:i] + ex + t[i:]) if i >= 0 else t + ex
     dsm2_fd.netlist = netlist_lag
     print(f'[clk] vcm_lag_us = {lag*1e6:g}', file=sys.stderr)
-# 2 Jan: keep the ngspice output of every call (the runner throws it away), so an aborted run says WHY it stopped.
-import simlib
-_run = simlib.run; _k = [0]
-def run_logged(body, *a, **kw):
-    _k[0] += 1; od = os.environ.get('NGLOG_DIR', os.getcwd()); tag = f'ngspice_attempt{_k[0]:02d}'
-    try:
-        r = _run(body, *a, **kw)
-    except Exception as e:
-        open(os.path.join(od, tag + '.txt'), 'w').write(str(e)); raise
-    t_end = float(r[0][-1, 0])
-    open(os.path.join(od, tag + '.txt'), 'w').write(f'last time point {t_end:.6e} s ({t_end*1.024e6:.2f} clocks)\n--- ngspice stdout, last 6000 characters ---\n' + r[1][-6000:])
-    return r
+# 2 Jan: keep the ngspice output of every call (simlib.run drops stderr and the runner throws the text away), so an aborted run says WHY it stopped.
+# ngspice floods stdout with thousands of 'Reference value' lines after a failure, so those are counted and dropped; the first 60 and the last 150 other lines and all of stderr are kept.
+import simlib, subprocess, tempfile
+_k = [0]
+def run_logged(body, corner='tt', temp=27, outs=(), tag='x', rc=None, timeout=300):
+    _k[0] += 1; od = os.environ.get('NGLOG_DIR', os.getcwd()); fn = os.path.join(od, f'ngspice_attempt{_k[0]:02d}.txt')
+    d = tempfile.mkdtemp(dir=os.environ.get('SIMTMP') or None); out = os.path.join(d, 'out.txt')
+    net = f"* {tag}\n" + simlib.mylib.lib(corner, rc) + f".temp {temp}\n" + body.replace('OUT', out) + "\n.end\n"
+    p = os.path.join(d, 't.cir'); open(p, 'w').write(net)
+    r = subprocess.run(['ngspice', '-b', p], capture_output=True, text=True, timeout=timeout)
+    L = r.stdout.splitlines(); keep_l = [x for x in L if 'Reference value' not in x]; nref = len(L) - len(keep_l)
+    a = np.loadtxt(out) if os.path.exists(out) else None
+    t_end = float(a[-1, 0]) if a is not None and len(a) else 0.0
+    txt = f'last time point {t_end:.6e} s ({t_end*1.024e6:.2f} clocks); {nref} "Reference value" lines dropped\n--- stderr ---\n{r.stderr[-4000:]}\n--- stdout (first 60 / last 150 lines without Reference value) ---\n' + '\n'.join(keep_l[:60]) + '\n...\n' + '\n'.join(keep_l[-150:]) + '\n'
+    open(fn, 'w').write(txt)
+    if a is None: raise RuntimeError(r.stdout[-1500:] + r.stderr[-500:])
+    return a, r.stdout
 simlib.run = run_logged
 if clk: print('[clk] slew_min', slew_min, 'ns', file=sys.stderr)
 sys.argv = [os.path.join(HERE, 'run_dsm2_fd_pex.py')] + keep
