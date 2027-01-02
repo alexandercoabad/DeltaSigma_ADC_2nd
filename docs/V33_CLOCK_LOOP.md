@@ -11,7 +11,14 @@ First attempt (2 Jan, `dsm2-v33k` as first sent): the whole period as a PWL tabl
 Checks done locally with the trapezoid version (seed 1, N = 256, 386 clocks, first attempt, no abort): tt/27 completes with 1342 uA supply current (1340 uA with ideal phases) and out2 1.46 to 1.97 V; ss/-40 completes with 634 uA and out2 1.13 to 1.58 V. tt/125 was not run (its edge fit works). A 64-point run takes 78 s against 57 s for the ideal-phase control, so an 8192-point job should take about 1 h, against about 40 min. These are smoke tests with too few points for an SNDR.
 
 ## Result of dsm2-v33k (trapezoid edges), 2 Jan
-Of the six jobs, tt/125 seed 1 completed at the first attempt (in-band SNDR 82.2 dB, Idd 1285 uA, out2 1.48 to 2.07 V; ideal-phase runs with extracted C: 81.9 dB, control 81.2 dB), and ss/-40 seed 2 completed at attempt 11. ss/-40 seed 1, tt/27 seed 1 and tt/27 seed 2 were aborted (12 failed attempts each), and the tt/125 seed 2 zip was not received. One completed run per corner is not a result; the only statement is that the completed tt/125 run shows no shift beyond the seed spread.
+Of the six jobs, two completed and four aborted (12 failed attempts each: ss/-40 seed 1, tt/27 seeds 1 and 2, tt/125 seed 2). Completed, in-band SNDR of the run against the ideal-phase runs of the same seed (extracted C, control = without extracted C):
+
+| run | real edges (v33k) | ideal phases, extracted C | control | attempts |
+|---|---|---|---|---|
+| tt/125 seed 1 | 82.2 dB | 81.9 | 81.2 | 1 |
+| ss/-40 seed 2 | 81.9 dB | 84.8 | 83.3 | 11 |
+
+The tt/125 run shows no shift; the ss/-40 run is 2.9 dB below the ideal-phase run and 1.4 dB below the control, at the edge of the seed spread (1.6 to 2.7 dB), and it needed 11 solver attempts, so its trajectory is not comparable. Two runs out of six do not decide whether the clock edges cost anything; the like-for-like set is `dsm2-v33k1`.
 
 Cause of the aborts. ngspice stops with "Timestep too small ... trouble with node bvinn#branch" (or bvrn) at the p1a/p1ab edge. The behavioural pin sources `Bvinp`, `Bvinn`, `Bvrp`, `Bvrn` are written `V = v(vcm) + ...`, so they follow the on-chip vcm node with zero delay, and vcm is tied to the switch network: a zero-delay loop vcm -> source -> switch -> capacitor -> switch -> vcm whose loop gain tends to 1 when the step shrinks (analysis in the aborts zip, checked against the netlist; the same structure is in the passing ideal-phase runs, which have slower edges). Lagging only the two vin sources did not help. Setting trtol=20 or gmin=1e-10 passed the failing points, but any option change changes the trajectory, so that is not a fix. With `vcm_lag_us=2` (the four sources follow a 2 us low-pass of vcm, ideal source + 1 kohm + 2 nF) both failing tt/27 cases passed their former failure points (18.6 us for seed 2; 665 us for seed 1, run to 700 us). A full run with the lag has not been completed locally.
 
